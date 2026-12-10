@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "uuid": "86c049e1-6102-4776-a8f4-b7fd8fca5d7d",
+    "enabled": true
+  },
+  "description": "Mustry TimescaleDB historian, schema historian_ts of the demo database (PowerChart Ultra comparison)."
+}

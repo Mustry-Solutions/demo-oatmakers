@@ -17,3 +17,6 @@ Rules (lab 06):
   gateway's database and production's each keep their own position.
 
 `000001` to `000006` build the demo's simulation schema `oat_demo`.
+`000007` creates the schemas of the two historians PowerChart Ultra compares
+(`historian_ts`, `historian_sql`) and moves older TimescaleDB history in `public`
+to the layout of the TimescaleDB Historian 1.0.x.

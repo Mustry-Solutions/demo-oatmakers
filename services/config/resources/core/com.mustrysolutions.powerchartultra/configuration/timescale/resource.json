@@ -1,0 +1,19 @@
+{
+  "scope": "A",
+  "description": "Oatmakers line signals from the Mustry TimescaleDB historian (schema historian_ts).",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "admin",
+      "timestamp": "2026-11-27T16:35:40Z"
+    },
+    "uuid": "d745ffe8-9b6c-4b79-b8c8-ca9a137fd03f",
+    "lastModificationSignature": "45fea48e3ce29f6d5e4636f6ece594093537ee8fbdcbdae89a6860dc78216e92",
+    "enabled": true
+  }
+}
