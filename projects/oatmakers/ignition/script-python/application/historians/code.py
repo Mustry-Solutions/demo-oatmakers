@@ -267,6 +267,50 @@ def job():
 	return _state['job']
 
 
+def gaps(provider, days=14, minimum=300000, window=6 * 3600000):
+	"""(start, end) ms of every stretch of at least `minimum` ms without a stored point, read from
+	Line 1's temperature (stored with every sample), over the last `days` days. The local gateway
+	stores nothing while the Mac sleeps or the stack is down."""
+	end = system.date.toMillis(system.date.now())
+	t = end - days * DAY
+	last = None
+	found = []
+	while t < end:
+		upto = min(t + window, end)
+		data = system.historian.queryRawPoints([path(provider, 1, 'Temperature')], Date(long(t)), Date(long(upto)),
+			returnFormat='Tall')
+		stamps = sorted(system.date.toMillis(data.getValueAt(i, 'timestamp')) for i in range(data.getRowCount()))
+		for s in stamps:
+			if s < t:
+				continue
+			if last is not None and s - last >= minimum:
+				found.append((last, s))
+			last = s
+		t = upto
+	return found
+
+
+def fillGaps(days=14, providers=PROVIDERS, batch=10000):
+	"""Stores the simulation's samples into every gap gaps() finds: one-second samples where
+	oat_demo.live_sample still has them, minute samples before that."""
+	fine = _ms(system.db.runScalarPrepQuery('SELECT min(at) FROM oat_demo.live_sample', [], DB))
+	report = {'days': days, 'providers': {}}
+	for provider in providers:
+		found = gaps(provider, days)
+		progress = {'points': 0, 'gaps': [[a, b] for a, b in found]}
+		report['providers'][provider] = progress
+		for a, b in found:
+			start = a + 1
+			for n in LINES:
+				if start < fine:
+					_store(provider, n, _rows('sample', n, start, min(fine, b)), 60, batch, progress)
+				if b > fine:
+					_store(provider, n, _rows('live_sample', n, max(start, fine), b), 1, batch, progress)
+		_drain(provider, 200)
+		LOG.info('Gap fill stored %d points in %d gaps of %s' % (progress['points'], len(found), provider))
+	return report
+
+
 # --- notes --------------------------------------------------------------------------
 
 def notes(days=3):
@@ -453,6 +497,16 @@ def chartLibrary(provider, now=None):
 		('demoBobScratch01', 'bob', '', 'Line 01 pressure (my scratch chart)', 'private', [],
 			_chart([_pen(1, P, 1, 'Pressure', line='step'), _pen(2, P, 1, 'State')], now - 24 * HOUR, now, True,
 				'now-24h', axes={'bar': {'min': 0.0, 'max': 3.0}}), ()),
+		# Saved by carol through the chart's Save dialog; the Trends/Conditions page opens it by this id.
+		# A condition and Chain View cannot be put in a view's `initial`, so the page needs a saved chart.
+		('LTj2SHUbKVGeT8L5', 'carol', 'Production', 'Line 01 ramp-ups after a stop', 'everyone', [],
+			_chart([_pen(1, P, 1, 'State', color='#e87ba4'), _pen(2, P, 1, 'Throughput', color='#2a78d6'),
+				_pen(3, P, 1, 'Power', color='#eb6834'),
+				{'id': 'k4', 'kind': 'cond', 'expr': '{State} = "Recovering"', 'name': 'Ramp-up after a stop',
+					'inputs': [{'pen': 'p1', 'name': 'State'}], 'minMs': 120000, 'color': '#c8861d', 'visible': True,
+					'axis': 'auto', 'line': 'step'}],
+				now - 24 * HOUR, now, True, 'now-24h', view={'mode': 'chain', 'cond': 'k4', 'pick': {'last': 10}}),
+			('carol',)),
 	]
 
 

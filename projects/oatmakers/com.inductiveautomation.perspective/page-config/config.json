@@ -123,6 +123,10 @@
     "/trends/live": {
       "title": "Trends: 200 ms live signal",
       "viewPath": "Trends/Live"
+    },
+    "/trends/conditions": {
+      "title": "Trends: conditions and Chain View",
+      "viewPath": "Trends/Conditions"
     }
   },
   "sharedDocks": {
