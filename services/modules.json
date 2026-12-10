@@ -165,17 +165,23 @@
     "certFingerprint": "e5a3cf3f06627c175b68b0122ac8f2c3f9c992e2",
     "licenseAgreementHash": 3266212556
   },
-  "com.mustry.historian.timescaledb": {
-    "filename": "/third-party-modules/TimescaleDB-Historian.modl",
-    "onStartup": "enabled",
-    "certFingerprint": "003f467208c9abf8b178960c01e102bb76a9cc98",
-    "licenseAgreementHash": 106690219
-  },
   "com.mustrysolutions.perspective.components": {
     "filename": "/third-party-modules/Mustry_UI-0.5.2.modl",
     "onStartup": "enabled",
     "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
     "licenseAgreementHash": 2865025977
+  },
+  "com.mustrysolutions.powerchartultra": {
+    "filename": "/third-party-modules/PowerChart-Ultra-1.3.0.modl",
+    "onStartup": "enabled",
+    "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
+    "licenseAgreementHash": 2475625114
+  },
+  "com.mustrysolutions.timescaledb": {
+    "filename": "/third-party-modules/TimescaleDB-Historian-1.0.21.modl",
+    "onStartup": "enabled",
+    "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
+    "licenseAgreementHash": 116409611
   },
   "project-scan-endpoint": {
     "filename": "/third-party-modules/Project-Scan-Endpoint-1.0.0.modl",

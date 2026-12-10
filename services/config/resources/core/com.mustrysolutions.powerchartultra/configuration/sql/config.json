@@ -1,0 +1,28 @@
+{
+  "adminRole": "Administrator",
+  "alarmJournal": "",
+  "browseRoots": [
+    "[default]Historians/SQL"
+  ],
+  "databaseConnection": "OatmakersDemo",
+  "historianProviders": [
+    "SQL"
+  ],
+  "noteRoles": [
+    "Engineer"
+  ],
+  "saveRoles": [
+    "Engineer"
+  ],
+  "shareRoles": [
+    "Lead"
+  ],
+  "stateColors": [
+    "Running \u003d #2e7d32",
+    "Stopped \u003d #b23b34",
+    "Recovering \u003d #b57a17",
+    "Quality hold \u003d #7b4fa0",
+    "Changeover \u003d #4a6f96"
+  ],
+  "tablePrefix": "pcu_sql_"
+}

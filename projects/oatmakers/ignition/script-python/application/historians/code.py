@@ -1,12 +1,14 @@
-"""PowerChart Ultra on the local demo gateway: the same line signals in two historians.
+"""PowerChart Ultra: the same line signals in two historians.
 
 [default]Historians/Timescale/LineN/<signal> historize to the Mustry TimescaleDB historian
 "Timescale" (schema historian_ts of the demo database) and [default]Historians/SQL/LineN/<signal>
 to Ignition's SQL Historian "SQL" (schema historian_sql, connection OatmakersHistorianSQL).
 
-- tick(), from the HistorianFeed timer every second, creates the tags and demo users once and
-  writes the newest one-second sample of oat_demo.live_sample into both trees, with the
-  sample's own timestamp, so live values land in both historians.
+- tick(), from the HistorianFeed timer every second, creates the tags once and writes the
+  newest one-second sample of oat_demo.live_sample into both trees, with the sample's own
+  timestamp, so live values land in both historians. On a gateway whose historians are still
+  empty it then runs setup() once (backfill, notes, one-second data, saved charts, speed
+  reports) on a gateway thread.
 - backfill() loads the recorded history (minute samples, then the one-second window) into both
   through system.historian.storeDataPoints, up to the moment the live feed started.
 - notes() stores batch, changeover and stop notes through system.historian.storeAnnotations.
@@ -14,8 +16,8 @@ to Ignition's SQL Historian "SQL" (schema historian_sql, connection OatmakersHis
 - liveTick(), from the LiveSignal timer every 200 ms, writes one simulated value to
   [default]Historians/Timescale/Live/Signal200ms for the live trend page.
 
-All of it only runs on a gateway started with OATMAKERS_PCU_LOCAL=1 (the local compose
-override): the demo users have a published password, so production never gets them.
+The demo users alice, bob and carol are only created where OATMAKERS_PCU_DEMO_PASSWORD is
+set (the local compose override): their password is published, so production never gets them.
 """
 import threading
 import time
@@ -48,17 +50,12 @@ MAX_PENDING = 200000
 # The demo users' password comes from the local compose override, never from the project.
 PASSWORD = java.lang.System.getenv('OATMAKERS_PCU_DEMO_PASSWORD')
 USERS = (
-	('admin', 'password', 'Gateway', 'Admin', ['Administrator']),
 	('alice', PASSWORD, 'Alice', 'Peeters', ['Operator']),
 	('bob', PASSWORD, 'Bob', 'Janssens', ['Engineer']),
 	('carol', PASSWORD, 'Carol', 'Maes', ['Engineer', 'Lead']),
 )
 _state = {'ready': False, 'last': {}, 'job': None}
 _lock = threading.Lock()
-
-
-def enabled():
-	return java.lang.System.getenv('OATMAKERS_PCU_LOCAL') == '1'
 
 
 def path(provider, line, signal):
@@ -91,11 +88,13 @@ def _tags(provider):
 
 
 def _users():
+	if not PASSWORD:
+		return
 	for role in ('Administrator', 'Operator', 'Engineer', 'Lead'):
 		if role not in (system.user.getRoles('default') or []):
 			system.user.addRole('default', role)
 	for name, password, first, last, roles in USERS:
-		if not password or system.user.getUser('default', name) is not None:
+		if system.user.getUser('default', name) is not None:
 			continue
 		user = system.user.getNewUser('default', name)
 		user.set('password', password)
@@ -150,13 +149,16 @@ def feed():
 
 
 def tick():
-	if not enabled():
-		return
 	try:
 		ensure()
 		feed()
 	except (Exception, JavaException) as exc:
 		LOG.warn('Historian feed: %s' % exc)
+		return
+	try:
+		_setupOnce()
+	except (Exception, JavaException) as exc:
+		LOG.warn('Historians setup check: %s' % exc)
 
 
 # --- backfill -----------------------------------------------------------------------
@@ -313,12 +315,12 @@ def fillGaps(days=14, providers=PROVIDERS, batch=10000):
 
 # --- notes --------------------------------------------------------------------------
 
-def notes(days=3):
+def notes(days=3, providers=PROVIDERS):
 	"""Batch starts, changeover and CIP windows and unplanned stops as historian annotations."""
 	end = liveSince() or system.date.toMillis(system.date.now())
 	start = end - days * DAY
 	result = {}
-	for provider in PROVIDERS:
+	for provider in providers:
 		tags, starts, ends, types, data = [], [], [], [], []
 		for n in LINES:
 			batches = system.db.runPrepQuery('SELECT * FROM oat_demo.plan_batches(?, ?, ?) ORDER BY starts',
@@ -637,37 +639,43 @@ def _report(key):
 	return _state.get(key) or _load().get(key) or {'running': False}
 
 
+def _run(key, work, report):
+	"""Runs work(); its dict lands in _state[key] and, when it did not fail, in REPORT_FILE."""
+	report = dict(report)
+	try:
+		report.update(work())
+	except (Exception, JavaException) as exc:
+		report['error'] = str(exc)
+		LOG.warn('%s failed: %s' % (key, exc))
+	report['running'] = False
+	report['finished'] = system.date.toMillis(system.date.now())
+	_state[key] = report
+	if not report.get('error'):
+		_save(key, report)
+	return report
+
+
 def _start(key, work, **info):
-	"""Runs work() on a gateway thread; its dict lands in _state[key] and in REPORT_FILE."""
+	"""Runs work() on a gateway thread, see _run()."""
 	if (_state.get(key) or {}).get('running'):
 		return _state[key]
 	_state[key] = dict(info, running=True, started=system.date.toMillis(system.date.now()))
-
-	def run():
-		report = dict(_state[key])
-		try:
-			report.update(work())
-		except (Exception, JavaException) as exc:
-			report['error'] = str(exc)
-			LOG.warn('%s failed: %s' % (key, exc))
-		report['running'] = False
-		report['finished'] = system.date.toMillis(system.date.now())
-		_state[key] = report
-		if not report.get('error'):
-			_save(key, report)
-	system.util.invokeAsynchronous(run, description='Historians ' + key)
+	report = _state[key]
+	system.util.invokeAsynchronous(lambda: _run(key, work, report), description='Historians ' + key)
 	return _state[key]
+
+
+def _benchmarkWork(runs):
+	rows = benchmark(runs)
+	for r in rows:
+		r['sqlVsTimescale'] = round(r['SQLMedian'] / r['TimescaleMedian'], 2) if r['TimescaleMedian'] else None
+	return {'results': rows, 'counts': counts(signals=('Temperature', 'State'), lines=(1,), ranges=(1, 7, 30)),
+		'compression': compression()}
 
 
 def startBenchmark(runs=5):
 	"""Runs benchmark() and counts() on a gateway thread; lastBenchmark() reports them."""
-	def work():
-		rows = benchmark(runs)
-		for r in rows:
-			r['sqlVsTimescale'] = round(r['SQLMedian'] / r['TimescaleMedian'], 2) if r['TimescaleMedian'] else None
-		return {'results': rows, 'counts': counts(signals=('Temperature', 'State'), lines=(1,), ranges=(1, 7, 30)),
-			'compression': compression()}
-	return _start('benchmark', work, runs=runs)
+	return _start('benchmark', lambda: _benchmarkWork(runs), runs=runs)
 
 
 def lastBenchmark():
@@ -711,14 +719,14 @@ def _fastValue(i, t):
 	return round(1450.0 + 30.0 * math.sin(s / 5400.0) + 4.0 * math.sin(s / 20.0), 1)
 
 
-def fastBackfill(days=7, batch=30000):
+def fastBackfill(days=7, batch=30000, providers=PROVIDERS):
 	"""Stores `days` of one-second samples of the FAST tags in both historians, up to an hour ago."""
 	ensureFast()
 	end = (system.date.toMillis(system.date.now()) // 1000) * 1000 - 3600000
 	start = end - days * DAY
 	good = QualityCode.Good.getCode()
 	report = {'days': days, 'start': start, 'end': end, 'providers': {}}
-	for provider in PROVIDERS:
+	for provider in providers:
 		progress = {'points': 0, 'started': system.date.toMillis(system.date.now())}
 		report['providers'][provider] = progress
 		_state['fast'] = dict(_state.get('fast') or {}, progress=report)
@@ -785,8 +793,6 @@ def liveValue(t):
 
 
 def liveTick():
-	if not enabled():
-		return
 	try:
 		ensureLive()
 		now = java.lang.System.currentTimeMillis()
@@ -874,6 +880,15 @@ def profile(runs=3):
 
 def startProfile(runs=3, key='profile'):
 	return _start(key, lambda: {'results': profile(runs), 'compression': compression()}, runs=runs)
+
+
+def hasDbTime():
+	"""profile() needs pg_stat_statements, which not every database server loads."""
+	try:
+		_dbTime()
+		return True
+	except (Exception, JavaException):
+		return False
 
 
 def lastProfile(key='profile'):
@@ -1003,3 +1018,91 @@ def speedHeadline(report, prof=None):
 		lines.append('TimescaleDB pulls ahead when there is much to aggregate: %s, %s against %s (%s).'
 			% (best['case'], _fmt(best['TimescaleMs']), _fmt(best['SQLMs']), _ratio(best['TimescaleMs'], best['SQLMs'])))
 	return '\n'.join(lines)
+
+
+# --- first start ----------------------------------------------------------------------
+
+# A gateway whose two historians are still empty (production, a new local stack) fills them
+# once by itself: no one has to call api/historians. Each step only covers what is missing,
+# so a setup that failed halfway, or was cut off by a restart, carries on where it stopped.
+SETUP_RETRY = 30 * 60000
+SETUP_STALE = 6 * HOUR
+_setup = {'checked': 0}
+
+
+def _holds(tag, start, end):
+	data = system.historian.queryRawPoints([tag], Date(long(start)), Date(long(end)), returnFormat='Tall')
+	return data.getRowCount() > 0
+
+
+def _missing(since):
+	"""What setup() still has to do, read from the historians themselves."""
+	# The one-second data ends where the last fastBackfill() stopped.
+	fastEnd = _report('fast').get('end')
+	return {
+		# backfill() starts 90 days before the live feed: look one day after that.
+		'backfill': [p for p in PROVIDERS if not _holds(path(p, 1, 'Temperature'), since - 89 * DAY, since - 88 * DAY)],
+		'fast': [p for p in PROVIDERS if not fastEnd or not system.tag.exists(fastPath(p, FAST[0][0]))
+			or not _holds(fastPath(p, FAST[0][0]), fastEnd - DAY, fastEnd - DAY + 60000)],
+	}
+
+
+def setup():
+	"""Backfill, notes and one-second data where a historian has none, then the saved charts and
+	the speed page's reports."""
+	since = liveSince()
+	if since is None:
+		raise Exception('The live feed has not started yet')
+	missing = _missing(since)
+	report = {'missing': missing}
+	if missing['backfill']:
+		report['backfill'] = backfill(90, missing['backfill'])
+		report['notes'] = notes(3, missing['backfill'])
+	if missing['fast']:
+		_run('fast', lambda: fastBackfill(7, providers=missing['fast']), {'days': 7})
+	report['charts'] = charts()
+	_run('benchmark', lambda: _benchmarkWork(5), {'runs': 5})
+	if hasDbTime():
+		_run('profile', lambda: {'results': profile(3), 'compression': compression()}, {'runs': 3})
+	return report
+
+
+def setupReport():
+	return _report('setup')
+
+
+def _setupOnce():
+	"""From tick(): starts setup() on a gateway thread when the historians still miss something.
+	Checks at most every SETUP_RETRY; a finished setup is kept in REPORT_FILE and never runs again."""
+	now = system.date.toMillis(system.date.now())
+	if _setup.get('done') or now - _setup['checked'] < SETUP_RETRY:
+		return
+	_setup['checked'] = now
+	if (_state.get('setup') or {}).get('running'):
+		return
+	saved = _load().get('setup') or {}
+	if saved.get('finished') and not saved.get('error'):
+		_setup['done'] = True
+		return
+	# A setup a script reload (a project scan) took the state of: its thread still runs.
+	if saved.get('running') and now - (saved.get('started') or 0) < SETUP_STALE:
+		return
+	since = liveSince()
+	if since is None:
+		return
+	missing = _missing(since)
+	if not missing['backfill'] and not missing['fast']:
+		_save('setup', {'finished': now, 'skipped': 'both historians already hold their history'})
+		_setup['done'] = True
+		return
+	LOG.info('Historians setup: %s' % missing)
+	started = dict(running=True, started=now)
+	_save('setup', started)
+	_state['setup'] = started
+
+	def run():
+		report = _run('setup', setup, started)
+		if report.get('error'):
+			# Kept, so the next check retries instead of waiting for SETUP_STALE.
+			_save('setup', report)
+	system.util.invokeAsynchronous(run, description='Historians setup')
