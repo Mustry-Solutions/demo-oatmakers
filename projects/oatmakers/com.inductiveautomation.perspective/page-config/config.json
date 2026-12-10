@@ -91,6 +91,38 @@
     "/line-stops": {
       "title": "Line stops",
       "viewPath": "Pages/LineStops"
+    },
+    "/trends": {
+      "title": "Trends: both historians",
+      "viewPath": "Trends/Compare"
+    },
+    "/trends/timescale": {
+      "title": "Trends: TimescaleDB historian",
+      "viewPath": "Trends/Timescale"
+    },
+    "/trends/timescale/:chartId": {
+      "title": "Trend: TimescaleDB historian",
+      "viewPath": "Trends/Timescale"
+    },
+    "/trends/sql": {
+      "title": "Trends: SQL Historian",
+      "viewPath": "Trends/SQL"
+    },
+    "/trends/sql/:chartId": {
+      "title": "Trend: SQL Historian",
+      "viewPath": "Trends/SQL"
+    },
+    "/trends/dashboard": {
+      "title": "Trends: dashboard",
+      "viewPath": "Trends/Dashboard"
+    },
+    "/trends/speed": {
+      "title": "Historian speed",
+      "viewPath": "Trends/Speed"
+    },
+    "/trends/live": {
+      "title": "Trends: 200 ms live signal",
+      "viewPath": "Trends/Live"
     }
   },
   "sharedDocks": {

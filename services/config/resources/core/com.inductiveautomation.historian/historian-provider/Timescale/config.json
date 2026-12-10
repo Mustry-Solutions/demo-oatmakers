@@ -1,0 +1,20 @@
+{
+  "profile": {
+    "type": "timescaledb-historian"
+  },
+  "settings": {
+    "jdbcUrl": "jdbc:postgresql://postgres:5432/ignition?currentSchema=historian_ts,public",
+    "username": "ignition",
+    "password": {
+      "type": "Referenced",
+      "data": {
+        "providerName": "environment",
+        "secretName": "POSTGRES_PASSWORD"
+      }
+    },
+    "timeoutMs": 5000,
+    "batchSize": 100,
+    "batchIntervalMs": 5000,
+    "debugLogging": false
+  }
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "dataType": "Float8",
+    "documentation": "One-second history for the historian speed comparison (no live values).",
+    "engUnit": "A",
+    "formatString": "0.0",
+    "historicalDeadband": 0.0,
+    "historicalDeadbandStyle": "Discrete",
+    "historyEnabled": true,
+    "historyProvider": "SQL",
+    "name": "MotorCurrent",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "One-second history for the historian speed comparison (no live values).",
+    "engUnit": "rpm",
+    "formatString": "0",
+    "historicalDeadband": 0.0,
+    "historicalDeadbandStyle": "Discrete",
+    "historyEnabled": true,
+    "historyProvider": "SQL",
+    "name": "RollerSpeed",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "documentation": "One-second history for the historian speed comparison (no live values).",
+    "engUnit": "mm/s",
+    "formatString": "0.00",
+    "historicalDeadband": 0.0,
+    "historicalDeadbandStyle": "Discrete",
+    "historyEnabled": true,
+    "historyProvider": "SQL",
+    "name": "Vibration",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

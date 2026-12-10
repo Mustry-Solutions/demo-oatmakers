@@ -1,0 +1,232 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column",
+              "style": {}
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Trends: 200 ms live signal",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Auth"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": "10px",
+                "alignItems": "center"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "User"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.props.auth.authenticated}, 'Signed in as ' + {session.props.auth.user.userName}, 'Not signed in: explore only')"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignIn"
+                },
+                "props": {
+                  "text": "Sign in",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "login",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignOut"
+                },
+                "props": {
+                  "text": "Sign out",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "logout",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "mustrysolutions.powerchartultra.chart",
+        "version": 0,
+        "meta": {
+          "name": "PowerChartUltra"
+        },
+        "props": {
+          "configuration": "live",
+          "liveDelivery": "responsive",
+          "chartUrl": "",
+          "newChartUrl": "",
+          "urlState": false,
+          "urlKey": "live",
+          "timeZone": "Europe/Brussels",
+          "initial": {
+            "pens": [
+              {
+                "path": "[default]Historians/Timescale/Live/Signal200ms",
+                "name": "Simulated signal (200 ms)",
+                "unit": "%",
+                "format": "0.00"
+              }
+            ],
+            "span": "1m",
+            "live": true,
+            "stacked": false
+          },
+          "panel": {
+            "open": false,
+            "width": 300
+          }
+        },
+        "position": {
+          "grow": 1,
+          "basis": "560px",
+          "shrink": 0
+        }
+      }
+    ]
+  }
+}

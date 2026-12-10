@@ -1,0 +1,379 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column",
+              "style": {}
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Trends: both historians side by side",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Auth"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": "10px",
+                "alignItems": "center"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "User"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.props.auth.authenticated}, 'Signed in as ' + {session.props.auth.user.userName}, 'Not signed in: explore only')"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignIn"
+                },
+                "props": {
+                  "text": "Sign in",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "login",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignOut"
+                },
+                "props": {
+                  "text": "Sign out",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "logout",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Columns"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "gap": "18px",
+            "alignItems": "stretch"
+          },
+          "wrap": "wrap"
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "ColTimescale"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "minHeight": "620px"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "560px",
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Heading"
+                },
+                "props": {
+                  "text": "TimescaleDB historian",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "ChartTimescale"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "urlKey": "timescale",
+                  "timeZone": "Europe/Brussels",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Temperature"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Moisture"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Throughput"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/GoodThroughput"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/State"
+                      }
+                    ],
+                    "span": "1d",
+                    "live": true,
+                    "stacked": true
+                  },
+                  "panel": {
+                    "open": false,
+                    "width": 300
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "480px",
+                  "shrink": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "ColSQL"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "minHeight": "620px"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "560px",
+              "shrink": 1
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Heading"
+                },
+                "props": {
+                  "text": "SQL Historian",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "ChartSQL"
+                },
+                "props": {
+                  "configuration": "sql",
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "urlKey": "sql",
+                  "timeZone": "Europe/Brussels",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/SQL/Line1/Temperature"
+                      },
+                      {
+                        "path": "[default]Historians/SQL/Line1/Moisture"
+                      },
+                      {
+                        "path": "[default]Historians/SQL/Line1/Throughput"
+                      },
+                      {
+                        "path": "[default]Historians/SQL/Line1/GoodThroughput"
+                      },
+                      {
+                        "path": "[default]Historians/SQL/Line1/State"
+                      }
+                    ],
+                    "span": "1d",
+                    "live": true,
+                    "stacked": true
+                  },
+                  "panel": {
+                    "open": false,
+                    "width": 300
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "480px",
+                  "shrink": 0
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

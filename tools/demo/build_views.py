@@ -235,6 +235,9 @@ page('Pages/Settings','Settings','Choose how the demo looks for this session.',[
  panel('Appearance','Theme','Standard follows high-performance HMI practice. Hello Kitty is the pink edition.',[theme_picker],grow=0)],live_header=False)
 
 routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada/Overview'),('/production','Production planning','Pages/Production'),('/performance','Performance','Pages/Performance'),('/line-stops','Line stops','Pages/LineStops'),('/quality','Quality & traceability','Pages/Quality'),('/operator','Batch output','Pages/Operator')]
+# PowerChart Ultra trends: the views under Trends/ are made by hand (not generated);
+# their routes and the Trends menu entry are generated here.
+trend_routes=[('/trends','Trends: both historians','Trends/Compare'),('/trends/timescale','Trends: TimescaleDB historian','Trends/Timescale'),('/trends/timescale/:chartId','Trend: TimescaleDB historian','Trends/Timescale'),('/trends/sql','Trends: SQL Historian','Trends/SQL'),('/trends/sql/:chartId','Trend: SQL Historian','Trends/SQL'),('/trends/dashboard','Trends: dashboard','Trends/Dashboard'),('/trends/speed','Historian speed','Trends/Speed'),('/trends/live','Trends: 200 ms live signal','Trends/Live')]
 logo=base64.b64encode((ROOT/'tools/demo/scada-assets/oatmakers-logo.svg').read_bytes()).decode()
 kitty=base64.b64encode((ROOT/'tools/demo/scada-assets/hello-kitty.png').read_bytes()).decode()
 brand=node('ia.display.image','Brand',{'source':'data:image/svg+xml;base64,'+logo,'altText':'Oatmakers','fit':{'mode':'contain'},'style':{'classes':'Demo/BrandLogo'}},basis='74px')
@@ -249,6 +252,7 @@ groups={}
 for route,title,_ in scada_routes:groups.setdefault(next(a[3] for a in AREAS if a[1]==route),[]).append(item(title,route))
 scada_menu=[item('Plant overview','/scada','material/dashboard')]+[item(g,icon=i,children=children) for (g,children),i in zip(groups.items(),['material/local_shipping','material/grain','material/layers','material/archive','material/build'])]
 menu_items=[item('Factory overview','/','material/home'),item('SCADA',icon='material/device_hub',children=scada_menu)]+[item(t,r,i) for (r,t,_),i in zip(routes[2:],['material/event','material/timeline','material/report','material/verified_user','material/assignment'])]
+menu_items.append(item('Trends',icon='material/show_chart',children=[item(t,r) for r,t in [('/trends','Both historians'),('/trends/timescale','TimescaleDB historian'),('/trends/sql','SQL Historian'),('/trends/dashboard','Dashboard'),('/trends/speed','Historian speed'),('/trends/live','Live 200 ms')]]))
 menu=node('ia.navigation.menutree','Menu',{'items':menu_items,'layoutAlignment':'left','backActionText':'Back','style':{'classes':'Demo/Menu'}},basis='auto',grow=1)
 menu['propConfig']={'props.items':bind_script('page.props.path','\titems = system.util.jsonDecode('+json.dumps(json.dumps(menu_items))+')\n\tdef mark(nodes):\n\t\tfound = False\n\t\tfor n in nodes:\n\t\t\tchild = mark(n["items"])\n\t\t\tactive = n["target"] == value\n\t\t\tn["style"]["classes"] = "Demo/MenuActive" if active else ("Demo/MenuTrail" if child else "")\n\t\t\tfound = found or active or child\n\t\treturn found\n\tmark(items)\n\treturn items')}
 nav.append(menu)
@@ -259,7 +263,7 @@ def nav_icon(b,path):
 nav += [nav_icon(button('Settings','Settings',page='/settings',classes='Demo/NavButton'),'/settings'),nav_icon(button('Health','Demo health',page='/demo/health',classes='Demo/NavButton'),'/demo/health'),label('Footer','Mustry Solutions','Demo/NavFooter')]
 view('Docks/Sidenav',theme_root(flex('root',nav,classes='Demo/Navigation')),height=900)
 config=json.loads((P/'page-config/config.json').read_text());config['pages'].pop('/components',None)
-for route,title,path in routes+scada_routes:config['pages'][route]={'title':title,'viewPath':path}
+for route,title,path in routes+scada_routes+trend_routes:config['pages'][route]={'title':title,'viewPath':path}
 config['pages']['/process']={'title':'SCADA','viewPath':'Pages/Scada/Overview'};config['pages']['/demo/health']={'title':'Demo health','viewPath':'Pages/Health'};config['pages']['/settings']={'title':'Settings','viewPath':'Pages/Settings'}
 config['pages']['/observatory']['viewPath']='Pages/Observatory';config['pages']['/makeramaigreatagain']['viewPath']='Pages/MakeRamaiGreatAgain'
 config['pages']['/oee']={'title':'Performance','viewPath':'Pages/Performance'};config['pages']['/demo/input-fields']={'title':'Batch output','viewPath':'Pages/Operator'}

@@ -1,0 +1,602 @@
+{
+  "custom": {},
+  "params": {
+    "case": "",
+    "read": "",
+    "tsText": "",
+    "sqlText": "",
+    "tsDbText": "",
+    "sqlDbText": "",
+    "tsDbPct": 0,
+    "tsRestPct": 0,
+    "sqlDbPct": 0,
+    "sqlRestPct": 0,
+    "verdict": "",
+    "rows": ""
+  },
+  "propConfig": {
+    "params.case": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.read": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tsText": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sqlText": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tsDbText": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sqlDbText": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tsDbPct": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tsRestPct": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sqlDbPct": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sqlRestPct": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.verdict": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.rows": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1100,
+      "height": 48
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "alignItems": "center",
+      "style": {
+        "gap": "14px",
+        "borderBottom": "1px solid var(--demo-line)",
+        "padding": "0 4px"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Case"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "gap": "0px"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "210px"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Case"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "fontSize": "13px",
+                "color": "var(--demo-ink)",
+                "fontWeight": 600
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.case}"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Read"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "fontSize": "11px",
+                "color": "var(--demo-muted)"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.read}"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Timescale"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "gap": "10px"
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "180px"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Numbers"
+            },
+            "props": {
+              "direction": "column",
+              "alignItems": "flex-end",
+              "justify": "center",
+              "style": {
+                "gap": "0px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "110px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Ms"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "fontSize": "13px",
+                    "color": "var(--demo-ink)",
+                    "fontWeight": 700,
+                    "textAlign": "right",
+                    "fontVariantNumeric": "tabular-nums"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsText}"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Db"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "fontSize": "11px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "right",
+                    "fontVariantNumeric": "tabular-nums"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsDbText}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Track"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "backgroundColor": "rgba(127,127,127,0.10)",
+                "height": "12px",
+                "borderRadius": "2px",
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "60px"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Db"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "var(--demo-accent)",
+                    "height": "12px"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0%"
+                },
+                "children": [],
+                "propConfig": {
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsDbPct} + '%'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Rest"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "var(--demo-accent)",
+                    "opacity": 0.35,
+                    "height": "12px"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0%"
+                },
+                "children": [],
+                "propConfig": {
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsRestPct} + '%'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "SQL"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "gap": "10px"
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "180px"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Numbers"
+            },
+            "props": {
+              "direction": "column",
+              "alignItems": "flex-end",
+              "justify": "center",
+              "style": {
+                "gap": "0px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "110px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Ms"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "fontSize": "13px",
+                    "color": "var(--demo-ink)",
+                    "fontWeight": 700,
+                    "textAlign": "right",
+                    "fontVariantNumeric": "tabular-nums"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlText}"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Db"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "fontSize": "11px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "right",
+                    "fontVariantNumeric": "tabular-nums"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlDbText}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Track"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "backgroundColor": "rgba(127,127,127,0.10)",
+                "height": "12px",
+                "borderRadius": "2px",
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "60px"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Db"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "#7d8a95",
+                    "height": "12px"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0%"
+                },
+                "children": [],
+                "propConfig": {
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlDbPct} + '%'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Rest"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "#7d8a95",
+                    "opacity": 0.35,
+                    "height": "12px"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0%"
+                },
+                "children": [],
+                "propConfig": {
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlRestPct} + '%'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "version": 0,
+        "meta": {
+          "name": "Verdict"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "13px",
+            "color": "var(--demo-ink)"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "150px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.verdict}"
+              }
+            }
+          },
+          "props.style.fontWeight": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.params.verdict} = 'About the same', 400, 700)"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "version": 0,
+        "meta": {
+          "name": "Rows"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "11px",
+            "color": "var(--demo-muted)",
+            "textAlign": "right",
+            "fontVariantNumeric": "tabular-nums"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "120px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.rows}"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
