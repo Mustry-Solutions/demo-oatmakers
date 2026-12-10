@@ -56,6 +56,7 @@ scripts/validate.sh
 # pip install iglint==0.1.0
 iglint check
 python3 tests/demo/test_database.py
+python3 tests/demo/test_historian_migration.py
 python3 tests/test_deploy_payload.py
 ```
 
