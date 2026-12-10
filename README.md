@@ -89,6 +89,7 @@ python3 tools/demo/check_generated.py   # generated views match tools/demo/build
 python3 tools/demo/validate.py
 python3 tests/demo/test_view_startup.py
 python3 tests/demo/test_database.py
+python3 tests/demo/test_historian_migration.py  # needs Docker
 python3 tests/test_deploy_payload.py    # needs PyYAML
 ```
 

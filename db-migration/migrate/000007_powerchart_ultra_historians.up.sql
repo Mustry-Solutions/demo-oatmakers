@@ -11,6 +11,12 @@ CREATE SCHEMA IF NOT EXISTS historian_sql;
 -- over with the module's own migrate-tsdb-data-to-sqlh-columns.sql, limited to `public`.
 -- The old tables stay as tsdb_data_old and tsdb_annotations_old. The module recreates the
 -- rollups, compression and integer-now function when it starts.
+--
+-- The gateway keeps writing history while this runs, so each old table is locked before it
+-- is read. golang-migrate runs this file as one statement batch, in one transaction, so the
+-- locks hold until the renames commit. Without them, a row written after the copy started
+-- would stay behind in tsdb_data_old and fail the row count check, and an annotation written
+-- after the empty check would be dropped. Writes wait until the migration commits.
 DO $$
 DECLARE
     old_count bigint;
@@ -23,6 +29,7 @@ BEGIN
                   WHERE table_schema = 'public' AND table_name = 'tsdb_data' AND column_name = 't_stamp') THEN
         RAISE NOTICE 'public.tsdb_data already has the 1.0.x layout.';
     ELSE
+        LOCK TABLE public.tsdb_data IN ACCESS EXCLUSIVE MODE;
         DROP MATERIALIZED VIEW IF EXISTS public.tsdb_data_hourly CASCADE;
         DROP MATERIALIZED VIEW IF EXISTS public.tsdb_data_5min CASCADE;
 
@@ -80,6 +87,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM information_schema.columns
                WHERE table_schema = 'public' AND table_name = 'tsdb_annotations'
                  AND column_name = 'annotation_id') THEN
+        LOCK TABLE public.tsdb_annotations IN ACCESS EXCLUSIVE MODE;
         IF NOT EXISTS (SELECT 1 FROM public.tsdb_annotations) THEN
             DROP TABLE public.tsdb_annotations;
         ELSE
