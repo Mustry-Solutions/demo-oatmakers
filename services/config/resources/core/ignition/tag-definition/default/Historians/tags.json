@@ -1,9 +1,0 @@
-[
-  {
-    "dataType": "DateTime",
-    "documentation": "When the live feed first wrote these tags: backfill() stops here.",
-    "name": "_LiveSince",
-    "tagType": "AtomicTag",
-    "valueSource": "memory"
-  }
-]
