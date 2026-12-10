@@ -23,6 +23,10 @@ BEGIN
                   WHERE table_schema = 'public' AND table_name = 'tsdb_data' AND column_name = 't_stamp') THEN
         RAISE NOTICE 'public.tsdb_data already has the 1.0.x layout.';
     ELSE
+        -- The running module keeps storing until the gateway restarts with the new one: hold
+        -- its inserts until this transaction ends, so the copy and the count agree. They then
+        -- land in tsdb_data_old.
+        LOCK TABLE public.tsdb_data IN EXCLUSIVE MODE;
         DROP MATERIALIZED VIEW IF EXISTS public.tsdb_data_hourly CASCADE;
         DROP MATERIALIZED VIEW IF EXISTS public.tsdb_data_5min CASCADE;
 
