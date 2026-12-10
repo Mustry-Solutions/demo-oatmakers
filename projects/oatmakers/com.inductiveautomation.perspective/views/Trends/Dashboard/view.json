@@ -1,0 +1,1003 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1100
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column",
+              "style": {}
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Trends: dashboard tiles",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Auth"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": "10px",
+                "alignItems": "center"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "User"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.props.auth.authenticated}, 'Signed in as ' + {session.props.auth.user.userName}, 'Not signed in: explore only')"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignIn"
+                },
+                "props": {
+                  "text": "Sign in",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "login",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignOut"
+                },
+                "props": {
+                  "text": "Sign out",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "logout",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Bar"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "gap": "10px",
+            "overflow": "visible",
+            "position": "relative",
+            "zIndex": 5
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Label"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "props": {
+              "text": "Time range of every tile",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            }
+          },
+          {
+            "type": "mustrysolutions.powerchartultra.timerange",
+            "version": 0,
+            "meta": {
+              "name": "TimeRange"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "props": {
+              "from": "now-8h",
+              "to": "now",
+              "value": {
+                "from": "now-8h",
+                "to": "now"
+              },
+              "timeZone": "Europe/Brussels",
+              "maxRangeDays": 92,
+              "style": {
+                "classes": ""
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Tiles"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "gap": "18px"
+          },
+          "wrap": "wrap"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line1Process"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Rolling line 01: temperature and moisture",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Temperature"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Moisture"
+                      }
+                    ],
+                    "span": "8h",
+                    "live": true,
+                    "stacked": false
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line1Output"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Rolling line 01: throughput, total and good",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Throughput"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/GoodThroughput"
+                      }
+                    ],
+                    "span": "8h",
+                    "live": true,
+                    "stacked": false
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line1State"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Rolling line 01: state and power",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line1/State"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line1/Power"
+                      }
+                    ],
+                    "span": "1d",
+                    "live": true,
+                    "stacked": true
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line2Process"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Cutting line 02: temperature and moisture",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line2/Temperature"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line2/Moisture"
+                      }
+                    ],
+                    "span": "8h",
+                    "live": true,
+                    "stacked": false
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line2Output"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Cutting line 02: throughput, total and good",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line2/Throughput"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line2/GoodThroughput"
+                      }
+                    ],
+                    "span": "8h",
+                    "live": true,
+                    "stacked": false
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line2State"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Cutting line 02: state and power",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line2/State"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line2/Power"
+                      }
+                    ],
+                    "span": "1d",
+                    "live": true,
+                    "stacked": true
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line3Process"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Milling line 03: temperature and moisture",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line3/Temperature"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line3/Moisture"
+                      }
+                    ],
+                    "span": "8h",
+                    "live": true,
+                    "stacked": false
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line3Output"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Milling line 03: throughput, total and good",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line3/Throughput"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line3/GoodThroughput"
+                      }
+                    ],
+                    "span": "8h",
+                    "live": true,
+                    "stacked": false
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Line3State"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "360px",
+                "boxSizing": "border-box"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "440px",
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Milling line 03: state and power",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "mustrysolutions.powerchartultra.chart",
+                "version": 0,
+                "meta": {
+                  "name": "Chart"
+                },
+                "props": {
+                  "configuration": "timescale",
+                  "display": "clean",
+                  "legend": true,
+                  "timeZone": "Europe/Brussels",
+                  "urlState": false,
+                  "chartUrl": "",
+                  "newChartUrl": "",
+                  "initial": {
+                    "pens": [
+                      {
+                        "path": "[default]Historians/Timescale/Line3/State"
+                      },
+                      {
+                        "path": "[default]Historians/Timescale/Line3/Power"
+                      }
+                    ],
+                    "span": "1d",
+                    "live": true,
+                    "stacked": true
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.range": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "/root/Bar/TimeRange.props.value"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "custom": {},
+  "params": {
+    "range": "",
+    "read": "",
+    "tsText": "",
+    "sqlText": "",
+    "tsPct": 0,
+    "sqlPct": 0,
+    "verdict": "",
+    "rows": ""
+  },
+  "propConfig": {
+    "params.range": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.read": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tsText": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sqlText": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tsPct": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sqlPct": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.verdict": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.rows": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1100,
+      "height": 40
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "alignItems": "center",
+      "style": {
+        "gap": "14px",
+        "borderBottom": "1px solid var(--demo-line)",
+        "padding": "0 4px"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.display.label",
+        "version": 0,
+        "meta": {
+          "name": "Range"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "13px",
+            "color": "var(--demo-ink)"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "80px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.range}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "version": 0,
+        "meta": {
+          "name": "Read"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "13px",
+            "color": "var(--demo-ink)"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "92px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.read}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Timescale"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "gap": "10px"
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "180px"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Numbers"
+            },
+            "props": {
+              "direction": "column",
+              "alignItems": "flex-end",
+              "justify": "center",
+              "style": {
+                "gap": "0px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "78px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Ms"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "fontSize": "13px",
+                    "color": "var(--demo-ink)",
+                    "fontWeight": 700,
+                    "textAlign": "right",
+                    "fontVariantNumeric": "tabular-nums"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsText}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Track"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "backgroundColor": "rgba(127,127,127,0.10)",
+                "height": "12px",
+                "borderRadius": "2px",
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "60px"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Db"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "var(--demo-accent)",
+                    "height": "12px"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0%"
+                },
+                "children": [],
+                "propConfig": {
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsPct} + '%'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "SQL"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "gap": "10px"
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "180px"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Numbers"
+            },
+            "props": {
+              "direction": "column",
+              "alignItems": "flex-end",
+              "justify": "center",
+              "style": {
+                "gap": "0px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "78px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Ms"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "fontSize": "13px",
+                    "color": "var(--demo-ink)",
+                    "fontWeight": 700,
+                    "textAlign": "right",
+                    "fontVariantNumeric": "tabular-nums"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlText}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Track"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "backgroundColor": "rgba(127,127,127,0.10)",
+                "height": "12px",
+                "borderRadius": "2px",
+                "overflow": "hidden"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "60px"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Db"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "#7d8a95",
+                    "height": "12px"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0%"
+                },
+                "children": [],
+                "propConfig": {
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlPct} + '%'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "version": 0,
+        "meta": {
+          "name": "Verdict"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "13px",
+            "color": "var(--demo-ink)"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "170px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.verdict}"
+              }
+            }
+          },
+          "props.style.fontWeight": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.params.verdict} = 'About the same', 400, 700)"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "version": 0,
+        "meta": {
+          "name": "Rows"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "fontSize": "11px",
+            "color": "var(--demo-muted)",
+            "textAlign": "right",
+            "fontVariantNumeric": "tabular-nums"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "120px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.rows}"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1481 @@
+{
+  "custom": {
+    "report": {
+      "running": false
+    },
+    "profile": {
+      "running": false
+    },
+    "showCold": false
+  },
+  "params": {},
+  "propConfig": {
+    "custom.report": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(2000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.historians.lastBenchmark()"
+          }
+        ]
+      }
+    },
+    "custom.profile": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(2000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.historians.lastProfile()"
+          }
+        ]
+      }
+    },
+    "custom.showCold": {
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1700
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column",
+              "style": {}
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Historian speed: TimescaleDB vs SQL Historian",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Auth"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": "10px",
+                "alignItems": "center"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "User"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.props.auth.authenticated}, 'Signed in as ' + {session.props.auth.user.userName}, 'Not signed in: explore only')"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignIn"
+                },
+                "props": {
+                  "text": "Sign in",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "login",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignOut"
+                },
+                "props": {
+                  "text": "Sign out",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "logout",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Headline"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Title"
+            },
+            "props": {
+              "text": "In short",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Text"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Body",
+                "whiteSpace": "pre-line"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr-struct",
+                  "config": {
+                    "waitOnAll": true,
+                    "struct": {
+                      "report": "{view.custom.report}",
+                      "profile": "{view.custom.profile}"
+                    }
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn application.historians.speedHeadline(value['report'], value['profile'])"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "ReadTimes"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Actions"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "gap": "14px"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "Run"
+                },
+                "props": {
+                  "text": "Run the comparison (5 runs each)",
+                  "style": {
+                    "classes": "Demo/Button"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{view.custom.report.running}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.historians.startBenchmark(5)\n\tself.view.refreshBinding(\"custom.report\")"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Status"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 1,
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.report"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\tif value.get('running'):\n\t\treturn 'Running: raw and aggregated reads over 1 hour, 1 day, 7 days and 30 days, the historians taking turns...'\n\tif value.get('error'):\n\t\treturn 'Failed: ' + value['error']\n\tif value.get('finished'):\n\t\treturn 'Last run ' + system.date.format(system.date.fromMillis(value['finished']), 'd MMM yyyy HH:mm') + ', median of ' + str(value.get('runs')) + ' runs each.'\n\treturn 'Not run yet.'"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Title"
+            },
+            "props": {
+              "text": "Read times: Rolling line 01, 7 tags",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Hint"
+            },
+            "props": {
+              "text": "Median of 5 reads, in ms. Raw: every stored point (queryRawPoints). Aggregated: 1000 slices with their average, the last value for the state (queryAggregatedPoints), about what a trend 1000 pixels wide asks for. Both bars of a row share one scale: the slower read fills its bar.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Head"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "gap": "14px",
+                "padding": "0 4px 6px",
+                "borderBottom": "1px solid var(--demo-line)"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H0"
+                },
+                "props": {
+                  "text": "RANGE",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "left"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "80px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H1"
+                },
+                "props": {
+                  "text": "READ",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "left"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "92px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "TimescaleKey"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "gap": "6px"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "180px"
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "version": 0,
+                    "meta": {
+                      "name": "Swatch"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "backgroundColor": "var(--demo-accent)",
+                        "width": "10px",
+                        "height": "10px",
+                        "borderRadius": "2px"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "version": 0,
+                    "meta": {
+                      "name": "Text"
+                    },
+                    "props": {
+                      "text": "TIMESCALEDB HISTORIAN",
+                      "style": {
+                        "fontSize": "12px",
+                        "fontWeight": 700,
+                        "color": "var(--demo-muted)"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "SqlKey"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "gap": "6px"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "180px"
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "version": 0,
+                    "meta": {
+                      "name": "Swatch"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "backgroundColor": "#7d8a95",
+                        "width": "10px",
+                        "height": "10px",
+                        "borderRadius": "2px"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "version": 0,
+                    "meta": {
+                      "name": "Text"
+                    },
+                    "props": {
+                      "text": "SQL HISTORIAN",
+                      "style": {
+                        "fontSize": "12px",
+                        "fontWeight": 700,
+                        "color": "var(--demo-muted)"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H4"
+                },
+                "props": {
+                  "text": "DIFFERENCE",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "left"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "170px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H5"
+                },
+                "props": {
+                  "text": "ROWS",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "right"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "120px"
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.display.flex-repeater",
+            "version": 0,
+            "meta": {
+              "name": "Rows"
+            },
+            "props": {
+              "path": "Trends/SpeedRow",
+              "direction": "column",
+              "instances": [],
+              "elementPosition": {
+                "grow": 0,
+                "shrink": 0,
+                "basis": "40px"
+              },
+              "style": {
+                "overflow": "visible"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.instances": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.report"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn [dict(r, instanceStyle={'classes': ''}, instancePosition={}) for r in application.historians.speedRows(value)]"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.checkbox",
+            "version": 0,
+            "meta": {
+              "name": "ShowCold"
+            },
+            "props": {
+              "text": "Show the first (cold) read of each",
+              "selected": false,
+              "style": {
+                "fontSize": "12px",
+                "color": "var(--demo-muted)"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.showCold",
+                    "bidirectional": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.table",
+            "version": 0,
+            "meta": {
+              "name": "Cold"
+            },
+            "props": {
+              "data": [],
+              "columns": [
+                {
+                  "field": "range",
+                  "header": {
+                    "title": "Range"
+                  },
+                  "width": 90,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "read",
+                  "header": {
+                    "title": "Read"
+                  },
+                  "width": 110,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "timescale",
+                  "header": {
+                    "title": "Timescale, first read"
+                  },
+                  "width": 160,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "sql",
+                  "header": {
+                    "title": "SQL, first read"
+                  },
+                  "width": 160,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                }
+              ],
+              "rows": {
+                "height": 30
+              },
+              "pager": {
+                "bottom": false
+              },
+              "virtualized": false,
+              "style": {
+                "fontSize": "12px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.report"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn application.historians.coldRows(value)"
+                    }
+                  ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.showCold}"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Heavy"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Actions"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "gap": "14px"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "Run"
+                },
+                "props": {
+                  "text": "Run the heavier reads (3 runs each)",
+                  "style": {
+                    "classes": "Demo/Button"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{view.custom.profile.running}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.historians.startProfile(3)\n\tself.view.refreshBinding(\"custom.profile\")"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Status"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 1,
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.profile"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\tif value.get('running'):\n\t\treturn 'Running: 6 heavier reads on both historians, timing the database as well...'\n\tif value.get('error'):\n\t\treturn 'Failed: ' + value['error']\n\tif value.get('finished'):\n\t\treturn 'Last run ' + system.date.format(system.date.fromMillis(value['finished']), 'd MMM yyyy HH:mm') + ', median of ' + str(value.get('runs')) + ' runs each.'\n\treturn 'Not run yet.'"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Title"
+            },
+            "props": {
+              "text": "Heavier reads, and where the time goes",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Hint"
+            },
+            "props": {
+              "text": "Median of 3 reads. Solid: time the database spent on the historian's own queries (pg_stat_statements). Light: the rest, Ignition's historian layer and the transfer of the rows to the gateway. The 1-second data is 3 tags sampled every second for 7 days, in both historians.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Head"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "gap": "14px",
+                "padding": "0 4px 6px",
+                "borderBottom": "1px solid var(--demo-line)"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H0"
+                },
+                "props": {
+                  "text": "READ",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "left"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "210px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "TimescaleKey"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "gap": "6px"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "180px"
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "version": 0,
+                    "meta": {
+                      "name": "Swatch"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "backgroundColor": "var(--demo-accent)",
+                        "width": "10px",
+                        "height": "10px",
+                        "borderRadius": "2px"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "version": 0,
+                    "meta": {
+                      "name": "Text"
+                    },
+                    "props": {
+                      "text": "TIMESCALEDB HISTORIAN",
+                      "style": {
+                        "fontSize": "12px",
+                        "fontWeight": 700,
+                        "color": "var(--demo-muted)"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "SqlKey"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "gap": "6px"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "180px"
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "version": 0,
+                    "meta": {
+                      "name": "Swatch"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "backgroundColor": "#7d8a95",
+                        "width": "10px",
+                        "height": "10px",
+                        "borderRadius": "2px"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "version": 0,
+                    "meta": {
+                      "name": "Text"
+                    },
+                    "props": {
+                      "text": "SQL HISTORIAN",
+                      "style": {
+                        "fontSize": "12px",
+                        "fontWeight": 700,
+                        "color": "var(--demo-muted)"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H3"
+                },
+                "props": {
+                  "text": "DIFFERENCE",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "left"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "150px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "H4"
+                },
+                "props": {
+                  "text": "ROWS",
+                  "style": {
+                    "fontSize": "11px",
+                    "fontWeight": 700,
+                    "letterSpacing": "0.6px",
+                    "color": "var(--demo-muted)",
+                    "textAlign": "right"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "120px"
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.display.flex-repeater",
+            "version": 0,
+            "meta": {
+              "name": "Rows"
+            },
+            "props": {
+              "path": "Trends/SpeedProfileRow",
+              "direction": "column",
+              "instances": [],
+              "elementPosition": {
+                "grow": 0,
+                "shrink": 0,
+                "basis": "48px"
+              },
+              "style": {
+                "overflow": "visible"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.instances": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.profile"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn [dict(r, instanceStyle={'classes': ''}, instancePosition={}) for r in application.historians.profileRows(value)]"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "CompressionTitle"
+            },
+            "props": {
+              "text": "Compression (TimescaleDB only): the same reads with the older chunks compressed and not",
+              "style": {
+                "classes": "Demo/SectionTitle",
+                "fontSize": "14px",
+                "marginTop": "8px"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "CompressionState"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.profile"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\tc = value.get('compression') or {}\n\tif not c:\n\t\treturn ''\n\treturn '%s of %s chunks compressed now. TimescaleDB stores this history in %s, the SQL Historian in %s.' % (c['compressed'], c['chunks'], c['timescaleSize'], c['sqlSize'])"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.table",
+            "version": 0,
+            "meta": {
+              "name": "Compression"
+            },
+            "props": {
+              "data": [],
+              "columns": [
+                {
+                  "field": "case",
+                  "header": {
+                    "title": "Read"
+                  },
+                  "width": 300,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "uncompressed",
+                  "header": {
+                    "title": "Uncompressed"
+                  },
+                  "width": 210,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "compressed",
+                  "header": {
+                    "title": "Compressed"
+                  },
+                  "width": 210,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "verdict",
+                  "header": {
+                    "title": "Difference"
+                  },
+                  "width": 190,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                }
+              ],
+              "rows": {
+                "height": 30
+              },
+              "pager": {
+                "bottom": false
+              },
+              "virtualized": false,
+              "style": {
+                "fontSize": "12px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.profile"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn application.historians.compressionRows()"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Stored"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Title"
+            },
+            "props": {
+              "text": "Stored points over the last 1, 7 and 30 days",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.table",
+            "version": 0,
+            "meta": {
+              "name": "Counts"
+            },
+            "props": {
+              "data": [],
+              "columns": [
+                {
+                  "field": "line",
+                  "header": {
+                    "title": "Line"
+                  },
+                  "width": 60,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "signal",
+                  "header": {
+                    "title": "Signal"
+                  },
+                  "width": 120,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "days",
+                  "header": {
+                    "title": "Days"
+                  },
+                  "width": 60,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "Timescale",
+                  "header": {
+                    "title": "Timescale points"
+                  },
+                  "width": 140,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "SQL",
+                  "header": {
+                    "title": "SQL points"
+                  },
+                  "width": 120,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                },
+                {
+                  "field": "match",
+                  "header": {
+                    "title": "Same"
+                  },
+                  "width": 80,
+                  "sortable": false,
+                  "render": "auto",
+                  "justify": "left"
+                }
+              ],
+              "rows": {
+                "height": 30
+              },
+              "pager": {
+                "bottom": false
+              },
+              "virtualized": false,
+              "style": {
+                "fontSize": "12px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.report"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn value.get('counts') or []"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

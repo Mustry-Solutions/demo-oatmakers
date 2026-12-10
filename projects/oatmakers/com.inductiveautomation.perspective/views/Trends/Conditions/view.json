@@ -1,0 +1,256 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "version": 0,
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "position": {},
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column",
+              "style": {}
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Trends: conditions and Chain View",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Auth"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": "10px",
+                "alignItems": "center"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "User"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.props.auth.authenticated}, 'Signed in as ' + {session.props.auth.user.userName}, 'Not signed in: explore only')"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignIn"
+                },
+                "props": {
+                  "text": "Sign in",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "login",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "version": 0,
+                "meta": {
+                  "name": "SignOut"
+                },
+                "props": {
+                  "text": "Sign out",
+                  "style": {
+                    "classes": "Demo/QuietButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{session.props.auth.authenticated}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "logout",
+                      "scope": "C",
+                      "config": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "RampUps"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel",
+            "gap": "10px",
+            "boxSizing": "border-box"
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 0,
+          "basis": "680px"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Explanation"
+            },
+            "props": {
+              "text": "Rolling line 01 stops every two hours and then ramps up for 15 minutes. The condition {State} = \"Recovering\" (at least 2 min) marks each ramp-up in the lane above the plots, and Chain View puts the last 10 end to end: each narrow grey band is the production time in between, cut out. On the condition's row in the Pens tab, Capsule Time lays the ramp-ups over each other instead.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "mustrysolutions.powerchartultra.chart",
+            "version": 0,
+            "meta": {
+              "name": "Chart"
+            },
+            "props": {
+              "configuration": "timescale",
+              "chartId": "LTj2SHUbKVGeT8L5",
+              "chartUrl": "",
+              "newChartUrl": "",
+              "urlState": false,
+              "timeZone": "Europe/Brussels",
+              "panel": {
+                "open": false,
+                "width": 320
+              }
+            },
+            "position": {
+              "grow": 1,
+              "basis": "560px",
+              "shrink": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
