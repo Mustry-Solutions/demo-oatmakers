@@ -1823,7 +1823,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\")"
+                    "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
                   }
                 }
               },
@@ -1831,7 +1831,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\")"
+                    "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
                   }
                 }
               },
@@ -1839,7 +1839,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\")"
+                    "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
                   }
                 }
               },
@@ -1847,7 +1847,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\")"
+                    "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
                   }
                 }
               },
@@ -1855,7 +1855,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\")"
+                    "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
                   }
                 }
               },
@@ -1863,7 +1863,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\")"
+                    "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
                   }
                 }
               }
@@ -2902,7 +2902,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\")"
+                    "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
                   }
                 }
               },
@@ -2910,7 +2910,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\")"
+                    "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
                   }
                 }
               },
@@ -2918,7 +2918,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\")"
+                    "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
                   }
                 }
               },
@@ -2926,7 +2926,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\")"
+                    "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
                   }
                 }
               },
@@ -2934,7 +2934,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\")"
+                    "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
                   }
                 }
               },
@@ -2942,7 +2942,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\")"
+                    "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
                   }
                 }
               }
@@ -3981,7 +3981,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\")"
+                    "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
                   }
                 }
               },
@@ -3989,7 +3989,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\")"
+                    "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
                   }
                 }
               },
@@ -3997,7 +3997,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\")"
+                    "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
                   }
                 }
               },
@@ -4005,7 +4005,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\")"
+                    "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
                   }
                 }
               },
@@ -4013,7 +4013,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\")"
+                    "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
                   }
                 }
               },
@@ -4021,7 +4021,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\")"
+                    "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
                   }
                 }
               }

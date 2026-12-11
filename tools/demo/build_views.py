@@ -1,6 +1,7 @@
 """Build the operational demo with Mustry UI controls and live SCADA."""
 import base64,copy,json,shutil
 from view_primitives import *
+import build_mustry_pages as mustry
 M='mustrysolutions.perspective.'
 EMPTY_RANGE={'start':0,'end':0,'valid':False,'realtime':False}
 EMPTY_HISTORY={'points':[],'count':0,'message':'Loading recorded history...'}
@@ -12,7 +13,8 @@ METRICS={'rate':('Throughput','Throughput','kg/h'),'temperature':('Temperature',
 def theme_series(n,colours):
     for i,colour in enumerate(colours):
         values={'standard':colour}|{t:c[i] for t,c in THEME_COLORS.items()}
-        for key in ('stroke.color','fill.color'):n['propConfig'][f'props.series[{i}].line.appearance.{key}']=themed(values)
+        # The three line series also follow the line colours chosen on the settings page.
+        for key in ('stroke.color','fill.color'):n['propConfig'][f'props.series[{i}].line.appearance.{key}']=line_colour(i,values) if colours is COLORS else themed(values)
     return n
 
 def bind_script(path,code):
@@ -107,7 +109,7 @@ page('Pages/Overview','What is happening now','Live production rates, shift outp
 # The resource timeline owns its window; only visible batches are fetched.
 resources=[{'id':str(i),'label':name,'group':'Oat processing','color':COLORS[i-1]} for i,name in LINES if i]
 timeline=node(M+'display.resourcetimeline','Timeline',{'config':{'resources':resources,'rowHeight':76,'timezone':'Europe/Brussels','locale':'en-GB','showToolbar':True,'showMiniNav':True,'showLegend':True,'refreshSeconds':5,'editable':False,'selectable':False,'builtInEditor':False,'showExport':True,'categories':[{'id':k,'label':t,'color':c} for k,t,c in [('planned','Scheduled','#9aa3ab'),('running','In production','#4d5862'),('quality','Quality review','#b57a17'),('complete','Completed','#c3cad0'),('stop','Unplanned stop','#b23b34'),('changeover','Changeover / CIP','#7d8891')]],'shifts':[{'label':'Early','start':'06:00'},{'label':'Late','start':'14:00'},{'label':'Night','start':'22:00'}]},'data':{'events':[]},'state':{'zoom':'shift','followNow':True},'style':{'classes':'Demo/PlanningTimeline'}},basis='480px')
-timeline['propConfig']={'props.data.events':prop('view.custom.events')}
+timeline['propConfig']={'props.data.events':prop('view.custom.events')}|{f'props.config.resources[{i}].color':line_colour(i,{'standard':c}) for i,c in enumerate(COLORS)}
 timeline['events']={'component':{'onEventClick':{'type':'script','scope':'G','config':{'script':'\tapplication.demo.showBatch(event.id)'}}}}
 page('Pages/Production','Production planning','Browse shifts, pan through the schedule and open a batch for details.',[
  timeline,label('PlanningHelp','Use Hour, Day, Shift or Week to change the scale. Click a batch to inspect its production and quality record.','Demo/Muted')],custom={'events':[]},config={'custom.events':struct_binding({'start':'{/root/Timeline.props.output.visibleStartMs}','end':'{/root/Timeline.props.output.visibleEndMs}','refresh':'now(5000)'},'\treturn application.demo.timeline(value["start"], value["end"])')})
@@ -175,9 +177,11 @@ batch_cards=[]
 for name,title,key,unit in [('Output','GOOD OUTPUT','good_kg','kg'),('Moisture','PEAK MOISTURE','peak_moisture','%'),('Temperature','AVERAGE TEMPERATURE','temperature','°C')]:
     card=embed(name,'Templates/Cards/Metric',{'title':title,'unit':unit,'hint':''},basis='240px',grow=1)
     card['propConfig']={'props.params.value':bind_script('view.custom.batch','\treturn value.get("'+key+'", "n/a")')};batch_cards.append(card)
-batch_root=flex('root',[bound_label('BatchTitle','view.params.reference','Demo/SectionTitle'),bound_label('Product','view.custom.batch.product','Demo/Subtitle'),bound_label('Status','view.custom.batch.status','Demo/Badge'),flex('Measurements',batch_cards,'row','Demo/Wrap'),qc,bound_label('Result','view.custom.result','Demo/Muted')],classes='Demo/PopupRoot')
+# Where the batch came from and where it went: the Mustry Branching Diagram.
+genealogy,genealogy_empty,genealogy_binding=mustry.genealogy()
+batch_root=flex('root',[bound_label('BatchTitle','view.params.reference','Demo/SectionTitle'),bound_label('Product','view.custom.batch.product','Demo/Subtitle'),bound_label('Status','view.custom.batch.status','Demo/Badge'),flex('Measurements',batch_cards,'row','Demo/Wrap'),qc,bound_label('Result','view.custom.result','Demo/Muted'),genealogy],classes='Demo/PopupRoot')
 theme_root(batch_root)
-view('Popups/BatchDetails',batch_root,params={'reference':''},custom={'batch':{'available':False,'product':'','status':'Loading'},'result':''},config={'custom.batch':bind_script('view.params.reference','\treturn application.demo.batchDetails(value)')},height=400)
+view('Popups/BatchDetails',batch_root,params={'reference':''},custom={'batch':{'available':False,'product':'','status':'Loading'},'result':'','genealogy':genealogy_empty},config={'custom.batch':bind_script('view.params.reference','\treturn application.demo.batchDetails(value)'),'custom.genealogy':genealogy_binding},height=640)
 
 # Record actual output against an existing completed batch.
 reference=node('ia.input.dropdown','Reference',{'options':[],'value':'','placeholder':'Select a completed batch','search':{'enabled':True},'style':{'classes':'Demo/Select'}},basis='42px')
@@ -188,7 +192,8 @@ fields=[label('BatchLabel','Completed batch','Demo/Body'),reference,context]
 for name,title,initial,decimal in [('Quantity','Output quantity (kg)','',True),('Bags','Number of bags','0',False)]:
     fields.append(label(name+'Label',title,'Demo/Body'))
     field=node('ia.input.text-field',name,{'text':initial,'deferUpdates':False,'placeholder':'Enter actual quantity' if decimal else '0 for bulk output','style':{'classes':'Demo/Select','padding':'8px'}},basis='42px')
-    fields.append(field)
+    field['propConfig']={'position.display':expr('!{session.custom.touch}'),'props.text':prop('view.custom.typed.'+name.lower(),True)}
+    fields+=[field,mustry.keypad(name,decimal)]
 fields.append(label('BulkHint','For bulk output, enter 0 bags.','Demo/Muted'))
 notice=label('RecordedNotice','','Demo/Status');notice['propConfig']={'props.text':expr('if({view.custom.selected.recorded} && !{view.custom.saved}, "Output has already been recorded for this batch.", "")')}
 submit=button('Submit','Record output',script='\tif self.view.custom.busy:\n\t\treturn\n\tself.view.custom.busy = True\n\ttry:\n\t\tif not self.view.custom.requestId:\n\t\t\tself.view.custom.requestId = application.demo.newRequestId()\n\t\tself.view.custom.result = application.demo.recordBatchOutput(dict(self.view.custom.values),self.view.custom.requestId)\n\t\tself.view.custom.saved = True\n\t\tself.view.refreshBinding("custom.records")\n\t\tself.view.refreshBinding("custom.batches")\n\texcept (Exception, application.demo.JavaException):\n\t\tself.view.custom.result = "Output could not be recorded. Verify the batch and quantities, then try again."\n\tfinally:\n\t\tself.view.custom.busy = False')
@@ -201,7 +206,7 @@ output_grid['position']={'basis':'0px','grow':1,'shrink':1}
 output_panel=panel('OutputList','Recorded output','',[output_grid],basis='560px',grow=1)
 output_panel['props']['style'].update({'height':'calc(100vh - 215px)','minHeight':'400px','overflow':'hidden'})
 workspace=flex('Workspace',[form,output_panel],'row','Demo/Workspace')
-page('Pages/Operator','Batch output','Record actual production for a completed batch.',[workspace],custom={'values':{},'validation':{'valid':False,'message':'Select a completed batch and enter its output.'},'requestId':'','busy':False,'saved':False,'result':'','batches':[],'records':[],'selected':{'reference':'','product':'','line':'','completed':'','recorded':False}},config={
+page('Pages/Operator','Batch output','Record actual production for a completed batch.',[workspace],custom={'typed':{'quantity':'','bags':'0'},'values':{},'validation':{'valid':False,'message':'Select a completed batch and enter its output.'},'requestId':'','busy':False,'saved':False,'result':'','batches':[],'records':[],'selected':{'reference':'','product':'','line':'','completed':'','recorded':False}},config={
  'custom.values':dict(struct_binding({'reference':'{/root/Workspace/Form/Reference.props.value}','quantity':'{/root/Workspace/Form/Quantity.props.text}','bags':'{/root/Workspace/Form/Bags.props.text}'},'\treturn value'),onChange={'enabled':True,'script':'\tself.custom.requestId = ""\n\tself.custom.saved = False\n\tself.custom.result = ""'}),
  'custom.validation':bind_script('view.custom.values','\treturn application.demo.validateBatchOutput(value)'),
  'custom.batches':struct_binding({'refresh':'now(10000)'},'\treturn application.demo.completedOutputBatches()'),
@@ -231,9 +236,10 @@ page('Pages/Health','Demo health','Data freshness and automatic retention.',[fle
 
 # Session settings: the theme applies to every page, popup and the navigation.
 theme_picker=select('Theme',THEMES,'session.custom.theme',width='40px');theme_picker['props']['style']['maxWidth']='320px'
-page('Pages/Settings','Settings','Choose how the demo looks for this session.',[
- panel('Appearance','Theme','Standard follows high-performance HMI practice. Hello Kitty is the pink edition.',[theme_picker],grow=0)],live_header=False)
+page('Pages/Settings','Settings','How the demo looks and behaves in this session.',[
+ panel('Appearance','Theme','Standard follows high-performance HMI practice. Hello Kitty is the pink edition.',[theme_picker],grow=0)]+mustry.settings(select),live_header=False)
 
+mustry_routes=mustry.build_mustry_pages(page,select)
 routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada/Overview'),('/production','Production planning','Pages/Production'),('/performance','Performance','Pages/Performance'),('/line-stops','Line stops','Pages/LineStops'),('/quality','Quality & traceability','Pages/Quality'),('/operator','Batch output','Pages/Operator')]
 # PowerChart Ultra trends: the views under Trends/ are made by hand (not generated);
 # their routes and the Trends menu entry are generated here.
@@ -252,6 +258,11 @@ groups={}
 for route,title,_ in scada_routes:groups.setdefault(next(a[3] for a in AREAS if a[1]==route),[]).append(item(title,route))
 scada_menu=[item('Plant overview','/scada','material/dashboard')]+[item(g,icon=i,children=children) for (g,children),i in zip(groups.items(),['material/local_shipping','material/grain','material/layers','material/archive','material/build'])]
 menu_items=[item('Factory overview','/','material/home'),item('SCADA',icon='material/device_hub',children=scada_menu)]+[item(t,r,i) for (r,t,_),i in zip(routes[2:],['material/event','material/timeline','material/report','material/verified_user','material/assignment'])]
+# The pages around the other Mustry UI components sit next to the work they belong to.
+def after(title,entry):menu_items.insert(next(i for i,m in enumerate(menu_items) if m['label']['text']==title)+1,entry)
+after('Production planning',item('Maintenance calendar','/maintenance','material/build'))
+after('Quality & traceability',item('Recipes','/recipes','material/tune'))
+after('Batch output',item('Shift team',icon='material/people',children=[item('Shift handover','/handover'),item('Shifts and people','/team')]))
 menu_items.append(item('Trends',icon='material/show_chart',children=[item(t,r) for r,t in [('/trends','Both historians'),('/trends/timescale','TimescaleDB historian'),('/trends/sql','SQL Historian'),('/trends/dashboard','Dashboard'),('/trends/conditions','Conditions and Chain View'),('/trends/speed','Historian speed'),('/trends/live','Live 200 ms')]]))
 menu=node('ia.navigation.menutree','Menu',{'items':menu_items,'layoutAlignment':'left','backActionText':'Back','style':{'classes':'Demo/Menu'}},basis='auto',grow=1)
 menu['propConfig']={'props.items':bind_script('page.props.path','\titems = system.util.jsonDecode('+json.dumps(json.dumps(menu_items))+')\n\tdef mark(nodes):\n\t\tfound = False\n\t\tfor n in nodes:\n\t\t\tchild = mark(n["items"])\n\t\t\tactive = n["target"] == value\n\t\t\tn["style"]["classes"] = "Demo/MenuActive" if active else ("Demo/MenuTrail" if child else "")\n\t\t\tfound = found or active or child\n\t\treturn found\n\tmark(items)\n\treturn items')}
@@ -263,7 +274,7 @@ def nav_icon(b,path):
 nav += [nav_icon(button('Settings','Settings',page='/settings',classes='Demo/NavButton'),'/settings'),nav_icon(button('Health','Demo health',page='/demo/health',classes='Demo/NavButton'),'/demo/health'),label('Footer','Mustry Solutions','Demo/NavFooter')]
 view('Docks/Sidenav',theme_root(flex('root',nav,classes='Demo/Navigation')),height=900)
 config=json.loads((P/'page-config/config.json').read_text());config['pages'].pop('/components',None)
-for route,title,path in routes+scada_routes+trend_routes:config['pages'][route]={'title':title,'viewPath':path}
+for route,title,path in routes+scada_routes+trend_routes+mustry_routes:config['pages'][route]={'title':title,'viewPath':path}
 config['pages']['/process']={'title':'SCADA','viewPath':'Pages/Scada/Overview'};config['pages']['/demo/health']={'title':'Demo health','viewPath':'Pages/Health'};config['pages']['/settings']={'title':'Settings','viewPath':'Pages/Settings'}
 config['pages']['/observatory']['viewPath']='Pages/Observatory';config['pages']['/makeramaigreatagain']['viewPath']='Pages/MakeRamaiGreatAgain'
 config['pages']['/oee']={'title':'Performance','viewPath':'Pages/Performance'};config['pages']['/demo/input-fields']={'title':'Batch output','viewPath':'Pages/Operator'}
@@ -280,10 +291,10 @@ titles={route:definition.get('title','') for route,definition in config['pages']
 where=label('Where','','Hmi/HeaderWhere');where['position']['grow']=1;where['propConfig']={'props.text':bind_script('page.props.path','\ttitles = system.util.jsonDecode('+json.dumps(json.dumps(titles))+')\n\treturn "OATMAKERS / " + titles.get(value, "").upper()')}
 switch=node('ia.input.toggle-switch','LabelSwitch',{'selected':True})
 switch['propConfig']={'props.selected':{'binding':{'type':'property','config':{'path':'session.custom.showLabels','bidirectional':True}}}}
-view('Docks/Header',theme_root(flex('root',[where,flex('Labels',[label('Caption','Labels','Demo/Muted'),switch],'row','Hmi/LabelToggle')],'row','Hmi/HeaderDock')),height=40)
+view('Docks/Header',theme_root(flex('root',[where,flex('Labels',[label('Caption','Labels','Demo/Muted'),switch],'row','Hmi/LabelToggle'),mustry.idle_guard()],'row','Hmi/HeaderDock')),height=40)
 config['sharedDocks']['top']=[{'anchor':'fixed','autoBreakpoint':0,'content':'push','handle':'hide','iconUrl':'','id':'header','modal':False,'resizable':False,'show':'visible','size':40,'viewParams':{},'viewPath':'Docks/Header'}]
 write(P/'page-config/config.json',config)
-write(P/'session-props/props.json',{'custom':{'showLabels':True,'demo':{'scadaLine':1,'scadaArea':'peeling','scadaMetric':'temperature'},'theme':'standard'},'props':{'theme':'light'}});resource(P/'session-props',['props.json'])
+write(P/'session-props/props.json',{'custom':{'showLabels':True,'demo':{'scadaLine':1,'scadaArea':'peeling','scadaMetric':'temperature'},'theme':'standard','lineColours':['','',''],'touch':False,'screensaver':{'mode':'pipes','timeout':600}},'props':{'theme':'light'}});resource(P/'session-props',['props.json'])
 # Views live in Pages (one per route), Templates (embedded), Popups and Docks.
 # The generator used to write everything under Demo/; remove what is left of it.
 for old in ['Demo','Sidenav']:
@@ -424,5 +435,5 @@ css='''
 .psc-Theme\\/HelloKitty .psc-Demo\\/Workspace { flex-wrap:wrap; }
 @media(max-width:650px) { .psc-Theme\\/HelloKitty.psc-Demo\\/Page { padding:14px; } .psc-Theme\\/HelloKitty .psc-Demo\\/PageTitle { font-size:23px; } .psc-Theme\\/HelloKitty .psc-Demo\\/DemoBadge { font-size:10px; } }
 '''
-p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS);resource(p,['stylesheet.css'])
+p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS+mustry.MUSTRY_CSS);resource(p,['stylesheet.css'])
 print('Built operational screens with Mustry UI, drill-down SCADA and range-controlled history.')

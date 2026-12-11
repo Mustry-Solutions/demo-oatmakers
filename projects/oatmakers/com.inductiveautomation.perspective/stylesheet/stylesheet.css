@@ -178,3 +178,19 @@
 .psc-Demo\/Menu .psc-Demo\/MenuActive { background:#3d474f; }
 .psc-Demo\/Menu .psc-Demo\/MenuActive .ia_menuTreeComponent__item__text { color:#fff; font-weight:700; }
 .psc-Demo\/Menu .psc-Demo\/MenuTrail .ia_menuTreeComponent__item__text { color:#fff; font-weight:700; }
+
+/* Toasts (system.mustry.toast) start under the header dock. */
+:root { --mustry-toast-top:52px; }
+.psc-Demo\/QuietButton:disabled { color:#8b9198; background:#f1f3f4; cursor:default; }
+/* Mustry UI components take the demo's colours through their own variables. */
+.psc-Demo\/Calendar { --cal-accent:var(--demo-accent); --cal-accent-text:#fff; --cal-text:var(--demo-ink); --cal-muted:var(--demo-muted); --cal-border:var(--demo-line); --cal-bg:#fff; --cal-weekend-bg:#f6f7f8; border:1px solid var(--demo-line); border-radius:6px; background:#fff; }
+.psc-Demo\/Admin { --adm-accent:var(--demo-accent); --adm-text:var(--demo-ink); --adm-muted:var(--demo-muted); --adm-border:var(--demo-line); --adm-bg:#fff; --adm-panel-bg:var(--demo-surface); --adm-danger:var(--demo-alarm); }
+.psc-Demo\/Tabs { border:1px solid var(--demo-line); border-radius:6px; background:#fff; overflow:hidden; }
+.psc-Demo\/RichText { --rte-accent:var(--demo-accent); --rte-accent-text:#fff; --rte-text:var(--demo-ink); --rte-muted:var(--demo-muted); --rte-border:var(--demo-line); --rte-bg:#fff; --rte-toolbar-bg:#eceff1; min-height:0; }
+.psc-Demo\/Code { --code-accent:var(--demo-accent); --code-text:var(--demo-ink); --code-muted:var(--demo-muted); --code-border:var(--demo-line); --code-bg:#fff; --code-toolbar-bg:#eceff1; --code-gutter-bg:#f6f7f8; --code-error:var(--demo-alarm); min-height:0; }
+.psc-Demo\/Genealogy { --brn-accent:var(--demo-accent); --brn-text:var(--demo-ink); --brn-muted:var(--demo-muted); --brn-line:#9aa3ab; --brn-node-bg:var(--demo-surface); }
+.psc-Demo\/GenealogySection { gap:6px; overflow:visible; }
+.psc-Demo\/Keypad { --kbd-accent:var(--demo-accent); --kbd-accent-text:#fff; --kbd-text:var(--demo-ink); --kbd-border:var(--demo-line); --kbd-bg:#fff; overflow:visible !important; }
+.psc-Demo\/Colour { --cp-accent:var(--demo-accent); --cp-text:var(--demo-ink); --cp-border:var(--demo-line); --cp-bg:#fff; overflow:visible !important; }
+.psc-Demo\/ColourField { gap:4px; overflow:visible !important; }
+.psc-Demo\/Verdict { font-size:13px; line-height:1.6; white-space:pre-line; }

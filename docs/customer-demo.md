@@ -2,7 +2,7 @@
 
 Open https://cloud.mustrysolutions.com/data/perspective/client/oatmakers/ or launch **Oatmakers | Connected factory demo** from the Perspective launcher. Reload an existing session after a release.
 
-All measurements and orders are simulated. Writes are confined to the `oat_demo` database schema and the `[default]OatmakersDemo` and `[default]OatMill` memory tags. The SCADA faceplates write operator settings (mode, Manual commands, valve position, alarm limits) to the simulated `OatMill` tags; no screen controls real equipment or changes customer records.
+All measurements and orders are simulated. Writes are confined to the `oat_demo` database schema and the `[default]OatmakersDemo` and `[default]OatMill` memory tags. What a visitor saves on the maintenance calendar, the team pages, the handover note and the recipes is shown back to that visitor only (see [Visitor records](#visitor-records)). The SCADA faceplates write operator settings (mode, Manual commands, valve position, alarm limits) to the simulated `OatMill` tags; no screen controls real equipment or changes customer records.
 
 ## Screens
 
@@ -12,9 +12,15 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/scada` | Plant overview: every process area as a live tile; click a tile to open its SCADA screen |
 | `/scada/intake`, `/scada/cleaning`, `/scada/dehulling`, `/scada/kiln`, `/scada/flaking`, `/scada/cutting`, `/scada/milling`, `/scada/packing`, `/scada/utilities` | Process area drawings with live instruments, motors, silo levels, trends and read-only detail popups |
 | `/production` | Mustry Resource Timeline with shift, day, hour and week navigation; click a batch for details |
+| `/maintenance` | Mustry Calendar: cleaning, planned maintenance and inspections, repeating and single, with the built-in editor and an .ics export |
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
-| `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details |
-| `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid |
+| `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
+| `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
+| `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
+| `/handover` | Mustry Rich Text Editor: the shift handover note, and the same note read-only with a checklist that can be ticked |
+| `/team` | Mustry Schedule, Roster, User and Holiday Manager in a tab container, on demo records |
+| `/trends` and below | PowerChart Ultra on the TimescaleDB historian and the SQL Historian |
+| `/settings` | Theme, line colours (Mustry Color Picker), touch panel mode, the screensaver (Mustry Idle Guard) and a reset of the visitor's own changes |
 | `/demo/health` | Telemetry age, retained history and continuity status |
 
 Legacy `/process`, `/oee` and `/demo/input-fields` links open SCADA, Performance and Batch output. The course observatory remains at `/observatory`. The component library is removed from the customer navigation and routes.
@@ -27,6 +33,12 @@ Legacy `/process`, `/oee` and `/demo/input-fields` links open SCADA, Performance
 4. Open Production planning, change between shift and week scales, and inspect a batch.
 5. In Quality, choose older dates, select a batch, inspect its measurements and record a demo inspection.
 6. In Batch output, select a completed batch and record its actual output and bag count. The record appears in the grid and remains after reloading. The form has no internal scrollbar.
+7. On a SCADA faceplate, press Open in Trends: the instrument's tag opens as a pen in PowerChart Ultra, read from the TimescaleDB historian.
+8. In Quality, inspect a batch and follow its genealogy from the deliveries to the pallets. Hover a step for its details; click one to open its SCADA screen.
+9. On the Maintenance calendar, drag across a day to plan a job, drag a job to another day, and change one occurrence of a repeating job.
+10. In Recipes, set the steaming temperature to 95 and save: the gateway refuses it and says why. Set it to 84 and it is saved as your version.
+11. Under Shift team, write the handover and tick a step on the reading side; then open Shifts and people and add a contact to the person the Night shift roster warns about.
+12. In Settings, give a line another colour and open Production planning, switch on touch panel mode and open Batch output, or set the screensaver to one minute and leave the mouse alone.
 
 ## Data lifecycle
 
@@ -40,9 +52,35 @@ Batch output and quality are derived from the line-specific recorded production 
 
 ## Mustry UI module
 
-The pinned signed `third-party-modules/Mustry_UI-0.5.2.modl` is built from the source commit and Actions run recorded in `third-party-modules/README.md`, together with its sha256. The module manifest marks it as free, so it does not rely on a trial license. `services/modules.json` registers it with its certificate fingerprint and licence hash.
+The pinned signed `third-party-modules/Mustry_UI-0.10.0.modl` is the release recorded in `third-party-modules/README.md`, together with its sha256. The module manifest marks it as free, so it does not rely on a trial license. `services/modules.json` registers it with its certificate fingerprint and licence hash.
 
-Screens use the module's Date Time Range Picker, Resource Timeline, Data Grid. The module has no chart renderer; the shared history view pairs its range picker with a styled native Perspective XY chart. The picker output, not a separate preset dropdown, defines the queried range.
+Every component of the module has a place in the demo:
+
+| Component | Where | What it does there |
+|---|---|---|
+| Date Time Range Picker | Performance, Line stops, Quality | Its output is the queried range |
+| Data Grid | Performance, Quality, Batch output | Batches, losses and recorded output |
+| Resource Timeline | Production planning | The three lines over shifts, with stops and changeovers |
+| Pan & Zoom View | every SCADA area | Holds the fixed-size drawing |
+| Calendar | Maintenance calendar | Repeating and single jobs, edited in place; one change handler saves every edit |
+| Branching Diagram | Batch details popup | Genealogy of the batch; a click opens the step's SCADA screen |
+| Code Editor | Recipes | JSON with live validation; the gateway checks the values |
+| Rich Text Editor | Shift handover | Edit mode and display mode on the same note, with a checklist |
+| Schedule, Roster, User and Holiday Manager | Shifts and people | The admin family in a tab container |
+| On-Screen Keyboard | Batch output, in touch panel mode | Numeric keypad instead of the operating system's keyboard |
+| Color Picker | Settings | Line colours for the charts and the planning timeline |
+| Idle Guard | Header dock, so on every page | Screensaver that follows the lines' state and rate |
+| Toasts (`system.mustry.toast`) | the pages above | The result of every save |
+
+The module has no chart renderer: the shared history view pairs its range picker with a styled native Perspective XY chart, and the Trends pages use PowerChart Ultra. The picker output, not a separate preset dropdown, defines the queried range.
+
+The four managers show and edit demo records, not the gateway's users, schedules and rosters: their reference scripts write to the gateway's user source, which a public gateway must never offer. The handlers in `application.records` take the events as untrusted: names are checked, only known roles are kept, a password in an event is never read, and each manager's `props.config` is protected.
+
+The Idle Guard hears the gateway's alarm counts. No tag has an alarm yet; when alarms are added, set `config.alarm.sources` on the guard so that anonymous sessions only receive the labels of the plant's own alarms.
+
+## Visitor records
+
+The maintenance calendar, the team pages, the handover note and the recipes take free text on a public demo. What a visitor saves there is therefore shown back to that visitor only. The starting records are fixed in `application.records`; `oat_demo.visitor_record` (migration 000008) holds each visitor's versions on top: a changed record replaces the starting one of the same name, a deleted one hides it. A signed-in user is the visitor by user name, an anonymous session by its browser's device id. A visitor keeps at most 300 records of at most 32 kB and 1 MB in all, for 30 days after the last change; Settings has a reset. The table holds 5,000 records at most: beyond that the least recently changed go first. Line colours, touch panel mode and the screensaver are session properties and last as long as the session.
 
 ## Local development
 
@@ -56,10 +94,11 @@ scripts/validate.sh
 # pip install iglint==0.1.0
 iglint check
 python3 tests/demo/test_database.py
+python3 tests/demo/test_records.py
 python3 tests/test_deploy_payload.py
 ```
 
-Database tests use a disposable `_test` database. They check real SQL, exact history ranges, line filters, moving fine telemetry, quantity reconciliation, retention, idempotency and recovery after weeks or months offline. The payload test runs the release steps of the Deploy workflow against a throwaway repository. `build_views.py` regenerates the Perspective resources and `tools/demo/check_generated.py` verifies they are committed. The SCADA drawings are generated by `build_scada.py`; rebuilding requires no external project checkout.
+Database tests use a disposable `_test` database. They check real SQL, exact history ranges, line filters, moving fine telemetry, quantity reconciliation, retention, idempotency and recovery after weeks or months offline. The payload test runs the release steps of the Deploy workflow against a throwaway repository. `build_views.py` regenerates the Perspective resources and `tools/demo/check_generated.py` verifies they are committed. The SCADA drawings are generated by `build_scada.py` and the pages around the other Mustry UI components by `build_mustry_pages.py`; rebuilding requires no external project checkout.
 
 ## Cloud deployment and recovery
 
@@ -130,7 +169,9 @@ and are only enabled in Manual:
 | `Silo` | `LowLimit`, `HighLimit` | level and limits |
 
 The chart uses the recorded line history for the line measurements and the
-same deterministic model that drives the tags elsewhere. Written settings act
+same deterministic model that drives the tags elsewhere. Open in Trends leaves
+the faceplate for `/trends/timescale?tag=<path>`, where PowerChart Ultra reads
+the same member from the TimescaleDB historian over the last hour. Written settings act
 at once: Off stops a drive or closes a valve, Manual hands it to the Start/Stop
 or Open/Close commands whatever the process state, and a limit change switches
 the alarm. Switching to Manual is bumpless: the Manual command starts from the
@@ -159,6 +200,17 @@ temperature, moisture, steam pressure and power from the recorded line
 telemetry and follow the line state: a stopped line stops its drives and closes
 its valves (in Auto). A plain tag property does not substitute UDT parameters,
 so `engUnit` and `documentation` are bound to them explicitly.
+
+The charted member of every instance (`PV`, `Current`, `Position`, `Level`: 131
+tags) keeps its history in the TimescaleDB historian `Timescale`, at most one
+sample every 10 seconds and one every 5 minutes while the value stands still.
+The PowerChart Ultra configuration `timescale` lists `[default]OatMill` as a
+browse root, so the tags can be found on the Trends pages. A gateway that runs
+these tags for the first time stores the 24 hours before from the same model,
+once, so that a trend does not start empty; it remembers a finished run in
+`data/oatmakers-local/scada-history.json`. The historian `Timescale` deletes
+what is older than 92 days (raw data, rollups and annotations), which bounds
+this history and the line signals' alike.
 
 `tools/demo/build_scada.py` generates the drawings, templates and faceplates
 and, through `tools/demo/build_tags.py`, the UDT definitions and instances.

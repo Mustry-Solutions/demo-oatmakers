@@ -6,7 +6,17 @@
       "scadaArea": "peeling",
       "scadaMetric": "temperature"
     },
-    "theme": "standard"
+    "theme": "standard",
+    "lineColours": [
+      "",
+      "",
+      ""
+    ],
+    "touch": false,
+    "screensaver": {
+      "mode": "pipes",
+      "timeout": 600
+    }
   },
   "props": {
     "theme": "light"

@@ -229,7 +229,8 @@
             "span": "1d",
             "live": true,
             "stacked": true
-          }
+          },
+          "hideTagsWithoutHistory": true
         },
         "position": {
           "grow": 1,
@@ -243,6 +244,34 @@
               "config": {
                 "path": "view.params.chartId"
               }
+            }
+          },
+          "props.initial.pens": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "page.props.urlParams"
+              },
+              "transforms": [
+                {
+                  "type": "script",
+                  "code": "\t# A faceplate's \"Open in Trends\" passes its tag as ?tag=...; without it the line signals.\n\ttry:\n\t\ttag = unicode(value[\"tag\"])\n\texcept (KeyError, TypeError, AttributeError):\n\t\ttag = u\"\"\n\t# Only the plant's own tags: the address bar is anyone's to type in.\n\tif not (tag.startswith(u\"[default]OatMill/\") or tag.startswith(u\"[default]Historians/Timescale/\")):\n\t\ttag = u\"\"\n\tif tag:\n\t\treturn [{\"path\": tag}]\n\treturn [{\"path\": \"[default]Historians/Timescale/Line1/Temperature\"}, {\"path\": \"[default]Historians/Timescale/Line1/Moisture\"}, {\"path\": \"[default]Historians/Timescale/Line1/Throughput\"}, {\"path\": \"[default]Historians/Timescale/Line1/GoodThroughput\"}, {\"path\": \"[default]Historians/Timescale/Line1/State\"}]"
+                }
+              ]
+            }
+          },
+          "props.initial.span": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "page.props.urlParams"
+              },
+              "transforms": [
+                {
+                  "type": "script",
+                  "code": "\ttry:\n\t\ttag = unicode(value[\"tag\"])\n\texcept (KeyError, TypeError, AttributeError):\n\t\ttag = u\"\"\n\t# Only the plant's own tags: the address bar is anyone's to type in.\n\tif not (tag.startswith(u\"[default]OatMill/\") or tag.startswith(u\"[default]Historians/Timescale/\")):\n\t\ttag = u\"\"\n\treturn \"1h\" if tag else \"1d\""
+                }
+              ]
             }
           }
         }

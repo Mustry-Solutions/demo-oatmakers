@@ -80,7 +80,7 @@
                   "name": "Subtitle"
                 },
                 "props": {
-                  "text": "Choose how the demo looks for this session.",
+                  "text": "How the demo looks and behaves in this session.",
                   "style": {
                     "classes": "Demo/Subtitle"
                   }
@@ -208,6 +208,745 @@
                   "config": {
                     "path": "session.custom.theme",
                     "bidirectional": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "LineColours"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LineColoursTitle"
+            },
+            "props": {
+              "text": "Line colours",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LineColoursSubtitle"
+            },
+            "props": {
+              "text": "The colour of each production line in the charts and on the planning timeline, for this session.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "ColourRow"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Filters"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Line1Colour"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ColourField"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Line1Name"
+                    },
+                    "props": {
+                      "text": "Rolling line 01",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "mustrysolutions.perspective.input.colorpicker",
+                    "meta": {
+                      "name": "Line1"
+                    },
+                    "props": {
+                      "config": {
+                        "mode": "popover",
+                        "enabled": true,
+                        "format": "hex",
+                        "showAlpha": false,
+                        "showInput": true,
+                        "showSwatches": true,
+                        "showRecent": true,
+                        "showEyedropper": true,
+                        "popoverScrim": false,
+                        "locale": "en-GB"
+                      },
+                      "value": {
+                        "color": "#39444f"
+                      },
+                      "data": {
+                        "swatches": [
+                          "#39444f",
+                          "#77889a",
+                          "#aeb8c0",
+                          "#3f5a73",
+                          "#3f7f8c",
+                          "#2d6a35",
+                          "#b57a17",
+                          "#77689a",
+                          "#8d2149"
+                        ]
+                      },
+                      "style": {
+                        "classes": "Demo/Colour"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "40px"
+                    },
+                    "propConfig": {
+                      "props.value.color": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#39444f\"))"
+                          }
+                        }
+                      }
+                    },
+                    "events": {
+                      "component": {
+                        "onChange": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tself.session.custom.lineColours[0] = event.hex"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "220px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Line2Colour"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ColourField"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Line2Name"
+                    },
+                    "props": {
+                      "text": "Cutting line 02",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "mustrysolutions.perspective.input.colorpicker",
+                    "meta": {
+                      "name": "Line2"
+                    },
+                    "props": {
+                      "config": {
+                        "mode": "popover",
+                        "enabled": true,
+                        "format": "hex",
+                        "showAlpha": false,
+                        "showInput": true,
+                        "showSwatches": true,
+                        "showRecent": true,
+                        "showEyedropper": true,
+                        "popoverScrim": false,
+                        "locale": "en-GB"
+                      },
+                      "value": {
+                        "color": "#77889a"
+                      },
+                      "data": {
+                        "swatches": [
+                          "#39444f",
+                          "#77889a",
+                          "#aeb8c0",
+                          "#3f5a73",
+                          "#3f7f8c",
+                          "#2d6a35",
+                          "#b57a17",
+                          "#77689a",
+                          "#8d2149"
+                        ]
+                      },
+                      "style": {
+                        "classes": "Demo/Colour"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "40px"
+                    },
+                    "propConfig": {
+                      "props.value.color": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#246b80\", \"#77889a\"))"
+                          }
+                        }
+                      }
+                    },
+                    "events": {
+                      "component": {
+                        "onChange": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tself.session.custom.lineColours[1] = event.hex"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "220px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Line3Colour"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ColourField"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Line3Name"
+                    },
+                    "props": {
+                      "text": "Milling line 03",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "mustrysolutions.perspective.input.colorpicker",
+                    "meta": {
+                      "name": "Line3"
+                    },
+                    "props": {
+                      "config": {
+                        "mode": "popover",
+                        "enabled": true,
+                        "format": "hex",
+                        "showAlpha": false,
+                        "showInput": true,
+                        "showSwatches": true,
+                        "showRecent": true,
+                        "showEyedropper": true,
+                        "popoverScrim": false,
+                        "locale": "en-GB"
+                      },
+                      "value": {
+                        "color": "#aeb8c0"
+                      },
+                      "data": {
+                        "swatches": [
+                          "#39444f",
+                          "#77889a",
+                          "#aeb8c0",
+                          "#3f5a73",
+                          "#3f7f8c",
+                          "#2d6a35",
+                          "#b57a17",
+                          "#77689a",
+                          "#8d2149"
+                        ]
+                      },
+                      "style": {
+                        "classes": "Demo/Colour"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "40px"
+                    },
+                    "propConfig": {
+                      "props.value.color": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#857038\", \"#aeb8c0\"))"
+                          }
+                        }
+                      }
+                    },
+                    "events": {
+                      "component": {
+                        "onChange": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tself.session.custom.lineColours[2] = event.hex"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "220px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "ThemeColours"
+                },
+                "props": {
+                  "text": "Use the theme's colours",
+                  "style": {
+                    "classes": "Demo/QuietButton",
+                    "height": "40px",
+                    "alignSelf": "flex-end"
+                  }
+                },
+                "position": {
+                  "basis": "auto",
+                  "shrink": 0
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.session.custom.lineColours = [\"\", \"\", \"\"]"
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "len({session.custom.lineColours[0]}) + len({session.custom.lineColours[1]}) + len({session.custom.lineColours[2]}) > 0"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "TouchPanel"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "TouchPanelTitle"
+            },
+            "props": {
+              "text": "Touch panel",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "TouchPanelSubtitle"
+            },
+            "props": {
+              "text": "On a panel without a keyboard, Batch output asks for its numbers with the Mustry on-screen keypad. The operating system's keyboard stays away.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "Touch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": "Touch panel mode",
+                "position": "right"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "session.custom.touch",
+                    "bidirectional": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "SaverPanel"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "SaverPanelTitle"
+            },
+            "props": {
+              "text": "Screensaver",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "SaverPanelSubtitle"
+            },
+            "props": {
+              "text": "The Mustry Idle Guard covers an untouched screen and leaves at the first touch or mouse move. Pipes, aurora and halo follow the state and rate of the three lines.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SaverRow"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Filters"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "Saver"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "pipes",
+                      "label": "Pipes, one per line"
+                    },
+                    {
+                      "value": "aurora",
+                      "label": "Aurora, one curtain per line"
+                    },
+                    {
+                      "value": "halo",
+                      "label": "Halo, rings around a clock"
+                    },
+                    {
+                      "value": "clock",
+                      "label": "Clock"
+                    },
+                    {
+                      "value": "lava",
+                      "label": "Lava lamp"
+                    },
+                    {
+                      "value": "synthwave",
+                      "label": "Synthwave"
+                    },
+                    {
+                      "value": "ducks",
+                      "label": "Rubber ducks"
+                    },
+                    {
+                      "value": "shuffle",
+                      "label": "A different one every few minutes"
+                    }
+                  ],
+                  "value": "pipes",
+                  "search": {
+                    "enabled": false
+                  },
+                  "style": {
+                    "classes": "Demo/Select",
+                    "overflow": "visible"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "300px"
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "session.custom.screensaver.mode",
+                        "bidirectional": true
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "Delay"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": 600,
+                      "label": "After 10 minutes"
+                    },
+                    {
+                      "value": 300,
+                      "label": "After 5 minutes"
+                    },
+                    {
+                      "value": 60,
+                      "label": "After 1 minute, to show it"
+                    },
+                    {
+                      "value": 0,
+                      "label": "Never"
+                    }
+                  ],
+                  "value": 600,
+                  "search": {
+                    "enabled": false
+                  },
+                  "style": {
+                    "classes": "Demo/Select",
+                    "overflow": "visible"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "240px"
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "session.custom.screensaver.timeout",
+                        "bidirectional": true
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "ResetPanel"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ResetPanelTitle"
+            },
+            "props": {
+              "text": "Your changes",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ResetPanelSubtitle"
+            },
+            "props": {
+              "text": "The maintenance calendar, shifts and people, the handover note and the recipes keep what you save for you alone. Reset returns them to how the demo starts.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Reset"
+            },
+            "props": {
+              "text": "Reset my changes",
+              "style": {
+                "classes": "Demo/QuietButton",
+                "alignSelf": "flex-start"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "shrink": 0
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tapplication.records.reset(self.session)"
                   }
                 }
               }

@@ -317,6 +317,30 @@
                 "path": "view.custom.events"
               }
             }
+          },
+          "props.config.resources[0].color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(len(try({session.custom.lineColours[0]}, \"\")) > 0, try({session.custom.lineColours[0]}, \"\"), \"#39444f\")"
+              }
+            }
+          },
+          "props.config.resources[1].color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(len(try({session.custom.lineColours[1]}, \"\")) > 0, try({session.custom.lineColours[1]}, \"\"), \"#77889a\")"
+              }
+            }
+          },
+          "props.config.resources[2].color": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(len(try({session.custom.lineColours[2]}, \"\")) > 0, try({session.custom.lineColours[2]}, \"\"), \"#aeb8c0\")"
+              }
+            }
           }
         },
         "events": {

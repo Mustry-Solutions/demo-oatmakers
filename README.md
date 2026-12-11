@@ -88,6 +88,7 @@ the database test needs a disposable Postgres on `localhost:5432`:
 python3 tools/demo/check_generated.py   # generated views match tools/demo/build_views.py
 python3 tools/demo/validate.py
 python3 tests/demo/test_view_startup.py
+python3 tests/demo/test_records.py
 python3 tests/demo/test_database.py
 python3 tests/test_deploy_payload.py    # needs PyYAML
 ```
@@ -95,7 +96,8 @@ python3 tests/test_deploy_payload.py    # needs PyYAML
 The views in `views/Pages/`, `views/Templates/`, `views/Popups/` and
 `views/Docks/`, the page routes, session props, stylesheet and the `OatMill`
 tags are generated: change `tools/demo/build_views.py` (SCADA in
-`build_scada.py`), run it, and commit the result. `Pages/` holds one view per
+`build_scada.py`, the Mustry UI pages in `build_mustry_pages.py`), run it,
+and commit the result. `Pages/` holds one view per
 route, `Templates/` the embedded views, `Popups/` the popups and faceplates and
 `Docks/` the sidebar. The hand-made `Pages/Observatory`,
 `Pages/MakeRamaiGreatAgain` and `Templates/InputFields` are left alone.

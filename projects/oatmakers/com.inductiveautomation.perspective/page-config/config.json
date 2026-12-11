@@ -127,6 +127,22 @@
     "/trends/conditions": {
       "title": "Trends: conditions and Chain View",
       "viewPath": "Trends/Conditions"
+    },
+    "/maintenance": {
+      "title": "Maintenance calendar",
+      "viewPath": "Pages/Maintenance"
+    },
+    "/team": {
+      "title": "Shifts and people",
+      "viewPath": "Pages/Team"
+    },
+    "/handover": {
+      "title": "Shift handover",
+      "viewPath": "Pages/Handover"
+    },
+    "/recipes": {
+      "title": "Recipes",
+      "viewPath": "Pages/Recipes"
     }
   },
   "sharedDocks": {

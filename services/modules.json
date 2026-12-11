@@ -166,7 +166,7 @@
     "licenseAgreementHash": 3266212556
   },
   "com.mustrysolutions.perspective.components": {
-    "filename": "/third-party-modules/Mustry_UI-0.5.2.modl",
+    "filename": "/third-party-modules/Mustry_UI-0.10.0.modl",
     "onStartup": "enabled",
     "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
     "licenseAgreementHash": 2865025977
@@ -178,7 +178,7 @@
     "licenseAgreementHash": 2475625114
   },
   "com.mustrysolutions.timescaledb": {
-    "filename": "/third-party-modules/TimescaleDB-Historian-1.0.21.modl",
+    "filename": "/third-party-modules/TimescaleDB-Historian-1.0.22.modl",
     "onStartup": "enabled",
     "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
     "licenseAgreementHash": 116409611

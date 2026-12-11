@@ -1,0 +1,623 @@
+{
+  "custom": {
+    "selected": "rolled-oats",
+    "recipe": {
+      "id": "",
+      "code": "",
+      "changed": false,
+      "released": ""
+    },
+    "result": {
+      "ok": true,
+      "messages": []
+    }
+  },
+  "params": {},
+  "propConfig": {
+    "custom.recipe": {
+      "binding": {
+        "type": "property",
+        "config": {
+          "path": "view.custom.selected"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.records.recipe(self.session, value)"
+          }
+        ]
+      },
+      "persistent": true
+    },
+    "custom.selected": {
+      "persistent": true,
+      "onChange": {
+        "enabled": null,
+        "script": "\tself.custom.result = {\"ok\": True, \"messages\": []}"
+      }
+    },
+    "custom.result": {
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Eyebrow"
+                },
+                "props": {
+                  "text": "OATMAKERS / LIVE OPERATIONS",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Recipes",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "Setpoints per product, kept as one JSON document.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "RecipeFilters"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/Filters"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.dropdown",
+            "meta": {
+              "name": "Recipe"
+            },
+            "props": {
+              "options": [
+                {
+                  "value": "rolled-oats",
+                  "label": "Rolled oats | Rolling line 01"
+                },
+                {
+                  "value": "steel-cut-oats",
+                  "label": "Steel-cut oats | Cutting line 02"
+                },
+                {
+                  "value": "oat-flour",
+                  "label": "Oat flour | Milling line 03"
+                }
+              ],
+              "value": "rolled-oats",
+              "search": {
+                "enabled": false
+              },
+              "style": {
+                "classes": "Demo/Select",
+                "overflow": "visible"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "300px"
+            },
+            "propConfig": {
+              "props.value": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.selected",
+                    "bidirectional": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Restore"
+            },
+            "props": {
+              "text": "Back to the released version",
+              "style": {
+                "classes": "Demo/QuietButton",
+                "height": "40px",
+                "whiteSpace": "nowrap"
+              }
+            },
+            "position": {
+              "basis": "auto",
+              "shrink": 0
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tapplication.records.restoreRecipe(self.session, self.view.custom.selected)\n\tself.view.custom.result = {\"ok\": True, \"messages\": []}\n\tself.view.refreshBinding(\"custom.recipe\")"
+                  }
+                }
+              }
+            },
+            "propConfig": {
+              "props.enabled": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.recipe.changed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Released"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.recipe.released} + if({view.custom.recipe.changed}, \" \u00b7 you are looking at your own version\", \"\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Workspace"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": "Demo/Workspace"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Recipe"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "calc(100vh - 300px)",
+                "minHeight": "480px",
+                "overflow": "hidden"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "RecipeTitle"
+                },
+                "props": {
+                  "text": "Recipe parameters",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "RecipeSubtitle"
+                },
+                "props": {
+                  "text": "Edit the values and press Save. The editor marks JSON it cannot read while you type.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "mustrysolutions.perspective.input.codeeditor",
+                "meta": {
+                  "name": "Editor"
+                },
+                "props": {
+                  "config": {
+                    "mode": "edit",
+                    "language": "json",
+                    "showToolbar": true,
+                    "lineNumbers": true,
+                    "lineWrapping": false,
+                    "tabSize": 2,
+                    "locale": "en-GB"
+                  },
+                  "data": {
+                    "code": ""
+                  },
+                  "style": {
+                    "classes": "Demo/Code"
+                  }
+                },
+                "position": {
+                  "shrink": 1,
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.data.code": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.recipe.code"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onSave": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.view.custom.result = application.records.saveRecipe(self.session, self.view.custom.selected, event.code)\n\tif self.view.custom.result[\"ok\"]:\n\t\tself.view.refreshBinding(\"custom.recipe\")"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "560px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Checks"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "gap": "18px",
+                "overflow": "visible"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Result"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Panel"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ResultTitle"
+                    },
+                    "props": {
+                      "text": "Result of the last save",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ResultSubtitle"
+                    },
+                    "props": {
+                      "text": "The gateway checks a recipe before it stores it; the browser is not trusted with that.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Verdict"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/Verdict"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.result"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tmessages = list((value or {}).get(\"messages\") or [])\n\treturn u\"\\n\".join(messages) if messages else u\"Nothing saved yet.\""
+                            }
+                          ]
+                        }
+                      },
+                      "props.style.color": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({view.custom.result.ok}, \"#23282d\", \"#b23b34\")"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "grow": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Limits"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Panel"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "LimitsTitle"
+                    },
+                    "props": {
+                      "text": "What the gateway checks",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "LimitsSubtitle"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Rules"
+                    },
+                    "props": {
+                      "text": "Product and line stay as released.\nKiln temperature 95 to 110 \u00b0C, residence 30 to 70 min.\nSteaming temperature 55 to 86 \u00b0C, the line's alarm limits.\nSteam pressure 1.0 to 3.5 bar.\nMoisture target 10.5 to 13.0 %, the hold limits.\nThroughput 300 to 2,100 kg/h.",
+                      "style": {
+                        "classes": "Demo/Verdict"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "grow": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "340px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Own"
+        },
+        "props": {
+          "text": "What you save here is yours alone: this public demo shows it back only to you, for 30 days. Settings has a reset.",
+          "style": {
+            "classes": "Demo/Muted"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "auto"
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}

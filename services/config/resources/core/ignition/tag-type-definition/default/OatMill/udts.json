@@ -38,7 +38,14 @@
           "bindType": "parameter",
           "binding": "{Description}"
         },
-        "formatString": "#,##0.##"
+        "formatString": "#,##0.##",
+        "historyEnabled": true,
+        "historyProvider": "Timescale",
+        "historicalDeadband": 0.0,
+        "historyTimeDeadband": 10,
+        "historyTimeDeadbandUnits": "SEC",
+        "historyMaxAge": 5,
+        "historyMaxAgeUnits": "MIN"
       },
       {
         "name": "LowLimit",
@@ -158,7 +165,14 @@
         "documentation": {
           "bindType": "parameter",
           "binding": "{Description}"
-        }
+        },
+        "historyEnabled": true,
+        "historyProvider": "Timescale",
+        "historicalDeadband": 0.0,
+        "historyTimeDeadband": 10,
+        "historyTimeDeadbandUnits": "SEC",
+        "historyMaxAge": 5,
+        "historyMaxAgeUnits": "MIN"
       },
       {
         "name": "Description",
@@ -212,7 +226,14 @@
         "documentation": {
           "bindType": "parameter",
           "binding": "{Description}"
-        }
+        },
+        "historyEnabled": true,
+        "historyProvider": "Timescale",
+        "historicalDeadband": 0.0,
+        "historyTimeDeadband": 10,
+        "historyTimeDeadbandUnits": "SEC",
+        "historyMaxAge": 5,
+        "historyMaxAgeUnits": "MIN"
       },
       {
         "name": "Mode",
@@ -279,7 +300,14 @@
         "documentation": {
           "bindType": "parameter",
           "binding": "{Description}"
-        }
+        },
+        "historyEnabled": true,
+        "historyProvider": "Timescale",
+        "historicalDeadband": 0.0,
+        "historyTimeDeadband": 10,
+        "historyTimeDeadbandUnits": "SEC",
+        "historyMaxAge": 5,
+        "historyMaxAgeUnits": "MIN"
       },
       {
         "name": "LowLimit",

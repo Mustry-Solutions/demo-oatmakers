@@ -1,0 +1,432 @@
+{
+  "custom": {
+    "note": {
+      "content": ""
+    }
+  },
+  "params": {},
+  "propConfig": {
+    "custom.note": {
+      "binding": {
+        "type": "expr",
+        "config": {
+          "expression": "0"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.records.handover(self.session)"
+          }
+        ]
+      },
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Eyebrow"
+                },
+                "props": {
+                  "text": "OATMAKERS / LIVE OPERATIONS",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Shift handover",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "The note one shift leaves for the next, with the steps still open.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Workspace"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": "Demo/Workspace"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Write"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "calc(100vh - 250px)",
+                "minHeight": "460px",
+                "overflow": "hidden"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "WriteTitle"
+                },
+                "props": {
+                  "text": "Write the handover",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "WriteSubtitle"
+                },
+                "props": {
+                  "text": "Headings, lists, a table and a checklist. Nothing is stored until you press Save.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "mustrysolutions.perspective.input.richtexteditor",
+                "meta": {
+                  "name": "Editor"
+                },
+                "props": {
+                  "config": {
+                    "mode": "edit",
+                    "showToolbar": true,
+                    "locale": "en-GB",
+                    "placeholder": "What does the next shift need to know?",
+                    "features": {
+                      "bold": true,
+                      "italic": true,
+                      "underline": true,
+                      "strike": false,
+                      "headings": true,
+                      "bulletList": true,
+                      "orderedList": true,
+                      "link": true,
+                      "table": true,
+                      "image": false,
+                      "checklist": true
+                    },
+                    "charLimit": 6000,
+                    "maxImageKb": 0,
+                    "fonts": []
+                  },
+                  "data": {
+                    "content": "",
+                    "imageLibrary": []
+                  },
+                  "style": {
+                    "classes": "Demo/RichText"
+                  }
+                },
+                "position": {
+                  "shrink": 1,
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.data.content": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.note.content"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onSave": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.records.saveHandover(self.session, event.content)\n\tself.view.refreshBinding(\"custom.note\")"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "520px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Read"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel",
+                "height": "calc(100vh - 250px)",
+                "minHeight": "460px",
+                "overflow": "hidden"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ReadTitle"
+                },
+                "props": {
+                  "text": "As the next shift reads it",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ReadSubtitle"
+                },
+                "props": {
+                  "text": "Read-only, except for the checklist: ticking a step saves it.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "mustrysolutions.perspective.input.richtexteditor",
+                "meta": {
+                  "name": "Reader"
+                },
+                "props": {
+                  "config": {
+                    "mode": "display",
+                    "showToolbar": true,
+                    "locale": "en-GB",
+                    "placeholder": "What does the next shift need to know?",
+                    "features": {
+                      "bold": true,
+                      "italic": true,
+                      "underline": true,
+                      "strike": false,
+                      "headings": true,
+                      "bulletList": true,
+                      "orderedList": true,
+                      "link": true,
+                      "table": true,
+                      "image": false,
+                      "checklist": true
+                    },
+                    "charLimit": 6000,
+                    "maxImageKb": 0,
+                    "fonts": []
+                  },
+                  "data": {
+                    "content": "",
+                    "imageLibrary": []
+                  },
+                  "style": {
+                    "classes": "Demo/RichText"
+                  }
+                },
+                "position": {
+                  "shrink": 1,
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.data.content": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.note.content"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "component": {
+                    "onTaskToggle": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.records.saveHandover(self.session, event.content, True)\n\tself.view.refreshBinding(\"custom.note\")"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Own"
+        },
+        "props": {
+          "text": "What you save here is yours alone: this public demo shows it back only to you, for 30 days. Settings has a reset.",
+          "style": {
+            "classes": "Demo/Muted"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "auto"
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}

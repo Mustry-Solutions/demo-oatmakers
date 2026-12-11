@@ -1,0 +1,286 @@
+{
+  "custom": {
+    "events": []
+  },
+  "params": {},
+  "propConfig": {
+    "custom.events": {
+      "binding": {
+        "type": "expr",
+        "config": {
+          "expression": "0"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.records.load(\"calendar\", application.records.visitor(self.session))"
+          }
+        ]
+      },
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Eyebrow"
+                },
+                "props": {
+                  "text": "OATMAKERS / LIVE OPERATIONS",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Maintenance calendar",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "Cleaning, planned maintenance and inspections for the three lines and the utilities.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "mustrysolutions.perspective.display.calendar",
+        "meta": {
+          "name": "Calendar"
+        },
+        "props": {
+          "config": {
+            "view": "month",
+            "showToolbar": true,
+            "showMiniNav": true,
+            "showExport": false,
+            "showExportIcs": true,
+            "editable": true,
+            "selectable": true,
+            "builtInEditor": true,
+            "weekStart": "monday",
+            "locale": "en-GB",
+            "showWeekends": true,
+            "dayStartHour": 4,
+            "dayEndHour": 22,
+            "scrollToHour": 5,
+            "slotMinutes": 30,
+            "scrollToNow": true,
+            "refreshSeconds": 60,
+            "showLegend": true,
+            "categories": [
+              {
+                "id": "cleaning",
+                "label": "Cleaning (CIP)",
+                "color": "#3f7f8c",
+                "icon": "material/cleaning_services"
+              },
+              {
+                "id": "maintenance",
+                "label": "Planned maintenance",
+                "color": "#3f5a73",
+                "icon": "material/build"
+              },
+              {
+                "id": "inspection",
+                "label": "Inspection and calibration",
+                "color": "#b57a17",
+                "icon": "material/fact_check"
+              },
+              {
+                "id": "team",
+                "label": "Training and audit",
+                "color": "#77689a",
+                "icon": "material/school"
+              }
+            ],
+            "emptyMessage": "Nothing planned."
+          },
+          "data": {
+            "events": []
+          },
+          "state": {
+            "view": "month",
+            "followNow": false,
+            "hiddenCategories": []
+          },
+          "style": {
+            "classes": "Demo/Calendar"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "720px"
+        },
+        "propConfig": {
+          "props.data.events": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.events"
+              }
+            }
+          }
+        },
+        "events": {
+          "component": {
+            "onChange": {
+              "type": "script",
+              "scope": "G",
+              "config": {
+                "script": "\tapplication.records.calendarChange(self.session, event)\n\tself.view.refreshBinding(\"custom.events\")"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Help"
+        },
+        "props": {
+          "text": "Drag across empty days or hours to plan a job, drag a job to move it, or click one to edit it. A repeating job asks whether the change is for that day or for the whole series. The .ics button hands the plan to Outlook or Google Calendar.",
+          "style": {
+            "classes": "Demo/Muted"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "auto"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Own"
+        },
+        "props": {
+          "text": "What you save here is yours alone: this public demo shows it back only to you, for 30 days. Settings has a reset.",
+          "style": {
+            "classes": "Demo/Muted"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "auto"
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}
