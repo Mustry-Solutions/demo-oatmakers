@@ -40,27 +40,33 @@ def info(name,param,dataType='String'):
     return member(name,dataType,valueSource='expr',expression='{%s}'%param)
 
 
+# The charted member of every instrument, drive, valve and silo keeps its history
+# in the TimescaleDB historian `Timescale`, the one the Trends pages read: at
+# most a sample every 10 s, and one every 5 min while the value stands still.
+HISTORY={'historyEnabled':True,'historyProvider':'Timescale','historicalDeadband':0.0,
+         'historyTimeDeadband':10,'historyTimeDeadbandUnits':'SEC','historyMaxAge':5,'historyMaxAgeUnits':'MIN'}
+
 # Templates and faceplates get the full instance path and read everything from
 # these members. Mode, the Manual commands, PositionSP and the alarm limits are written from the
 # faceplates; the simulation writes the rest.
 UDTS=[
  udt('AnalogInput',{'Kind':'','Description':'','Signal':'','Unit':'','Decimals':1},[
-  member('PV','Float8',engUnit=bound('Unit'),documentation=bound('Description'),formatString='#,##0.##'),
+  member('PV','Float8',engUnit=bound('Unit'),documentation=bound('Description'),formatString='#,##0.##',**HISTORY),
   member('LowLimit','Float8',engUnit=bound('Unit'),value=0.0),member('HighLimit','Float8',engUnit=bound('Unit'),value=100.0),
   member('Alarm','Boolean',valueSource='expr',expression='{[.]PV} < {[.]LowLimit} || {[.]PV} > {[.]HighLimit}'),
   info('Kind','Kind'),info('Description','Description'),info('Unit','Unit'),info('Decimals','Decimals','Int4')]),
  udt('Motor',{'Description':'','Signal':'','RatedCurrent':10.0,'Duty':'Duty'},[
   member('Running','Boolean'),member('Fault','Boolean'),member('Mode','String',value='Auto',documentation='Auto, Manual or Off'),
   member('ManualRun','Boolean',value=False,documentation='Run command in Manual'),
-  member('Current','Float8',engUnit='A',documentation=bound('Description')),
+  member('Current','Float8',engUnit='A',documentation=bound('Description'),**HISTORY),
   info('Description','Description'),info('Duty','Duty'),info('RatedCurrent','RatedCurrent','Float8')]),
  udt('Valve',{'Description':'','Signal':''},[
-  member('Open','Boolean'),member('Position','Float8',engUnit='%',documentation=bound('Description')),
+  member('Open','Boolean'),member('Position','Float8',engUnit='%',documentation=bound('Description'),**HISTORY),
   member('Mode','String',value='Auto',documentation='Auto, Manual or Off'),member('ManualOpen','Boolean',value=False,documentation='Open command in Manual'),
   member('PositionSP','Float8',engUnit='%',value=50.0,documentation='Control valve position in Manual'),
   info('Description','Description')]),
  udt('Silo',{'Description':'','Signal':'','Product':'','Capacity':60},[
-  member('Level','Float8',engUnit='%',documentation=bound('Description')),
+  member('Level','Float8',engUnit='%',documentation=bound('Description'),**HISTORY),
   member('LowLimit','Float8',engUnit='%',value=10.0),member('HighLimit','Float8',engUnit='%',value=95.0),
   member('Alarm','Boolean',valueSource='expr',expression='{[.]Level} < {[.]LowLimit} || {[.]Level} > {[.]HighLimit}'),
   member('Content','Float8',valueSource='expr',engUnit='t',expression='{[.]Level} * {[.]Capacity} / 100'),

@@ -46,7 +46,7 @@
               "transforms": [
                 {
                   "type": "script",
-                  "code": "\ttitles = system.util.jsonDecode(\"{\\\"/\\\": \\\"Factory overview\\\", \\\"/demo/health\\\": \\\"Demo health\\\", \\\"/demo/input-fields\\\": \\\"Batch output\\\", \\\"/makeramaigreatagain\\\": \\\"\\\", \\\"/observatory\\\": \\\"Gateway Observatory\\\", \\\"/oee\\\": \\\"Performance\\\", \\\"/operator\\\": \\\"Batch output\\\", \\\"/performance\\\": \\\"Performance\\\", \\\"/process\\\": \\\"SCADA\\\", \\\"/production\\\": \\\"Production planning\\\", \\\"/quality\\\": \\\"Quality & traceability\\\", \\\"/scada\\\": \\\"SCADA\\\", \\\"/settings\\\": \\\"Settings\\\", \\\"/scada/intake\\\": \\\"Intake & raw oat silos\\\", \\\"/scada/cleaning\\\": \\\"Cleaning\\\", \\\"/scada/dehulling\\\": \\\"Dehulling\\\", \\\"/scada/kiln\\\": \\\"Kilning & stabilisation\\\", \\\"/scada/flaking\\\": \\\"Line 01 \\\\u00b7 Steaming & flaking\\\", \\\"/scada/cutting\\\": \\\"Line 02 \\\\u00b7 Groat cutting\\\", \\\"/scada/milling\\\": \\\"Line 03 \\\\u00b7 Oat flour milling\\\", \\\"/scada/packing\\\": \\\"Packing & palletising\\\", \\\"/scada/utilities\\\": \\\"Steam & compressed air\\\", \\\"/line-stops\\\": \\\"Line stops\\\", \\\"/trends\\\": \\\"Trends: both historians\\\", \\\"/trends/timescale\\\": \\\"Trends: TimescaleDB historian\\\", \\\"/trends/timescale/:chartId\\\": \\\"Trend: TimescaleDB historian\\\", \\\"/trends/sql\\\": \\\"Trends: SQL Historian\\\", \\\"/trends/sql/:chartId\\\": \\\"Trend: SQL Historian\\\", \\\"/trends/dashboard\\\": \\\"Trends: dashboard\\\", \\\"/trends/speed\\\": \\\"Historian speed\\\", \\\"/trends/live\\\": \\\"Trends: 200 ms live signal\\\", \\\"/trends/conditions\\\": \\\"Trends: conditions and Chain View\\\"}\")\n\treturn \"OATMAKERS / \" + titles.get(value, \"\").upper()"
+                  "code": "\ttitles = system.util.jsonDecode(\"{\\\"/\\\": \\\"Factory overview\\\", \\\"/demo/health\\\": \\\"Demo health\\\", \\\"/demo/input-fields\\\": \\\"Batch output\\\", \\\"/makeramaigreatagain\\\": \\\"\\\", \\\"/observatory\\\": \\\"Gateway Observatory\\\", \\\"/oee\\\": \\\"Performance\\\", \\\"/operator\\\": \\\"Batch output\\\", \\\"/performance\\\": \\\"Performance\\\", \\\"/process\\\": \\\"SCADA\\\", \\\"/production\\\": \\\"Production planning\\\", \\\"/quality\\\": \\\"Quality & traceability\\\", \\\"/scada\\\": \\\"SCADA\\\", \\\"/settings\\\": \\\"Settings\\\", \\\"/scada/intake\\\": \\\"Intake & raw oat silos\\\", \\\"/scada/cleaning\\\": \\\"Cleaning\\\", \\\"/scada/dehulling\\\": \\\"Dehulling\\\", \\\"/scada/kiln\\\": \\\"Kilning & stabilisation\\\", \\\"/scada/flaking\\\": \\\"Line 01 \\\\u00b7 Steaming & flaking\\\", \\\"/scada/cutting\\\": \\\"Line 02 \\\\u00b7 Groat cutting\\\", \\\"/scada/milling\\\": \\\"Line 03 \\\\u00b7 Oat flour milling\\\", \\\"/scada/packing\\\": \\\"Packing & palletising\\\", \\\"/scada/utilities\\\": \\\"Steam & compressed air\\\", \\\"/line-stops\\\": \\\"Line stops\\\", \\\"/trends\\\": \\\"Trends: both historians\\\", \\\"/trends/timescale\\\": \\\"Trends: TimescaleDB historian\\\", \\\"/trends/timescale/:chartId\\\": \\\"Trend: TimescaleDB historian\\\", \\\"/trends/sql\\\": \\\"Trends: SQL Historian\\\", \\\"/trends/sql/:chartId\\\": \\\"Trend: SQL Historian\\\", \\\"/trends/dashboard\\\": \\\"Trends: dashboard\\\", \\\"/trends/speed\\\": \\\"Historian speed\\\", \\\"/trends/live\\\": \\\"Trends: 200 ms live signal\\\", \\\"/trends/conditions\\\": \\\"Trends: conditions and Chain View\\\", \\\"/maintenance\\\": \\\"Maintenance calendar\\\", \\\"/team\\\": \\\"Shifts and people\\\", \\\"/handover\\\": \\\"Shift handover\\\", \\\"/recipes\\\": \\\"Recipes\\\"}\")\n\treturn \"OATMAKERS / \" + titles.get(value, \"\").upper()"
                 }
               ]
             }
@@ -107,6 +107,170 @@
         ],
         "position": {
           "shrink": 0
+        }
+      },
+      {
+        "type": "mustrysolutions.perspective.screensaver.idleguard",
+        "meta": {
+          "name": "IdleGuard"
+        },
+        "props": {
+          "config": {
+            "enabled": true,
+            "timeoutSec": 600,
+            "mode": "pipes",
+            "wakeOnMove": true,
+            "locale": "en-GB",
+            "burnIn": {
+              "drift": true,
+              "night": {
+                "enabled": false,
+                "from": "22:00",
+                "to": "06:00",
+                "mode": "clock",
+                "level": 0.4
+              }
+            },
+            "modes": {
+              "legend": true,
+              "clock": {
+                "title": "Oatmakers",
+                "showSeconds": false
+              },
+              "shuffle": {
+                "modes": [
+                  "pipes",
+                  "aurora",
+                  "halo",
+                  "lava",
+                  "synthwave"
+                ],
+                "minutes": 3
+              }
+            }
+          },
+          "data": {
+            "lines": [
+              {
+                "label": "Rolling line 01",
+                "state": "running",
+                "flow": 0.5,
+                "color": ""
+              },
+              {
+                "label": "Cutting line 02",
+                "state": "running",
+                "flow": 0.5,
+                "color": ""
+              },
+              {
+                "label": "Milling line 03",
+                "state": "running",
+                "flow": 0.5,
+                "color": ""
+              },
+              {
+                "label": "Steam and air",
+                "state": "running",
+                "flow": 0.5,
+                "color": ""
+              }
+            ]
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "0px"
+        },
+        "propConfig": {
+          "props.config.enabled": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "try({session.custom.screensaver.timeout}, 600) > 0"
+              }
+            }
+          },
+          "props.config.timeoutSec": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "max(try({session.custom.screensaver.timeout}, 600), 30)"
+              }
+            }
+          },
+          "props.config.mode": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "try({session.custom.screensaver.mode}, \"pipes\")"
+              }
+            }
+          },
+          "props.data.lines[0].state": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "case(try({[default]OatmakersDemo/Line1/State}, \"\"), \"Running\", \"running\", \"Stopped\", \"fault\", \"Recovering\", \"warning\", \"Quality hold\", \"warning\", \"Changeover\", \"idle\", \"off\")"
+              }
+            }
+          },
+          "props.data.lines[0].flow": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "try({[default]OatmakersDemo/Line1/Throughput}, 0) / 1920"
+              }
+            }
+          },
+          "props.data.lines[1].state": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "case(try({[default]OatmakersDemo/Line2/State}, \"\"), \"Running\", \"running\", \"Stopped\", \"fault\", \"Recovering\", \"warning\", \"Quality hold\", \"warning\", \"Changeover\", \"idle\", \"off\")"
+              }
+            }
+          },
+          "props.data.lines[1].flow": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "try({[default]OatmakersDemo/Line2/Throughput}, 0) / 1500"
+              }
+            }
+          },
+          "props.data.lines[2].state": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "case(try({[default]OatmakersDemo/Line3/State}, \"\"), \"Running\", \"running\", \"Stopped\", \"fault\", \"Recovering\", \"warning\", \"Quality hold\", \"warning\", \"Changeover\", \"idle\", \"off\")"
+              }
+            }
+          },
+          "props.data.lines[2].flow": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "try({[default]OatmakersDemo/Line3/Throughput}, 0) / 1260"
+              }
+            }
+          },
+          "props.data.lines[3].state": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(try({[default]OatMill/Utilities/Area/Running}, false), \"running\", \"off\")"
+              }
+            }
+          },
+          "props.data.lines[3].flow": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "try({[default]OatMill/Utilities/FI901/PV}, 0) / 5"
+              }
+            }
+          }
         }
       }
     ],

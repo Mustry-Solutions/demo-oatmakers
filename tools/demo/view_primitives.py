@@ -34,6 +34,11 @@ def theme_root(n):
     classes=n['props']['style']['classes']
     n.setdefault('propConfig',{})['props.style.classes']=themed({'standard':classes}|{t:classes+' '+c for t,c in THEME_CLASSES.items()});return n
 
+def line_colour(i,values):
+    """Colour of production line i+1: the session's own choice (settings page), otherwise the theme's."""
+    chosen='try({session.custom.lineColours[%d]}, "")'%i
+    return expr('if(len(%s) > 0, %s, %s)'%(chosen,chosen,themed(values)['binding']['config']['expression']))
+
 def theme_badge(n):
     n['propConfig']={'props.text':themed({'standard':n['props']['text'],'hello-kitty':'HELLO KITTY EDITION'})};return n
 

@@ -337,6 +337,8 @@ def faceplates():
             b=button('Range%dh'%hours,caption,script='\tself.view.custom.hours = %d'%hours,classes='Demo/QuietButton Hmi/RangeButton')
             b['propConfig']={'props.style.classes':expr('if({view.custom.hours} = %d, "Demo/QuietButton Hmi/RangeButton Hmi/RangeActive", "Demo/QuietButton Hmi/RangeButton")'%hours)}
             buttons.append(b)
+        # The same member keeps its tag history in the TimescaleDB historian: open it as a pen.
+        buttons.append(button('Trend','Open in Trends',script='\tapplication.demo.openTrend(self.view.params.tagPath)',classes='Demo/QuietButton Hmi/RangeButton'))
         sections.append(flex('Ranges',[label('HistoryCaption','History','Demo/Muted')]+buttons,'row','Hmi/FaceplateRanges'))
         series=[('value',title,'#3f5a73')]+([('low','Low limit','#b23b34'),('high','High limit','#b23b34')] if limits else [])
         plot=chart('History',series,source='view.custom.history.points',height='260px')

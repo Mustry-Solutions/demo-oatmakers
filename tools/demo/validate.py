@@ -39,7 +39,7 @@ for folder in ['Pages','Templates','Popups','Docks']:
         for parent in file.parent.parents:
             if parent==views:break
             if (parent/'view.json').exists():errors.append(str(file)+': view nested inside another view resource')
-for file in (project/'ignition/script-python/application/demo').glob('*.py'):ast.parse(file.read_text())
+for file in (project/'ignition/script-python/application').glob('*/*.py'):ast.parse(file.read_text())
 config=json.loads((project/'com.inductiveautomation.perspective/page-config/config.json').read_text())
 for path,definition in config['pages'].items():
     if not (views/definition['viewPath']/'view.json').exists():errors.append('Missing route view: '+path)

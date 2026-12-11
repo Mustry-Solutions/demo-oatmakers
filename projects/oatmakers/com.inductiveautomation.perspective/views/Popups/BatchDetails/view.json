@@ -5,7 +5,12 @@
       "product": "",
       "status": "Loading"
     },
-    "result": ""
+    "result": "",
+    "genealogy": {
+      "nodes": [],
+      "edges": [],
+      "message": ""
+    }
   },
   "params": {
     "reference": ""
@@ -25,6 +30,21 @@
         ]
       }
     },
+    "custom.genealogy": {
+      "binding": {
+        "type": "property",
+        "config": {
+          "path": "view.params.reference"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.demo.batchGenealogy(value)"
+          }
+        ]
+      },
+      "persistent": true
+    },
     "params.reference": {
       "paramDirection": "input",
       "persistent": true
@@ -36,7 +56,7 @@
   "props": {
     "defaultSize": {
       "width": 1280,
-      "height": 400
+      "height": 640
     }
   },
   "root": {
@@ -319,6 +339,128 @@
               }
             }
           }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Genealogy"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/GenealogySection"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "GenealogyTitle"
+            },
+            "props": {
+              "text": "Genealogy",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "GenealogyHint"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.genealogy.message"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "mustrysolutions.perspective.display.branching",
+            "meta": {
+              "name": "Tree"
+            },
+            "props": {
+              "config": {
+                "locale": "en-GB",
+                "orientation": "horizontal",
+                "showArrows": true,
+                "minXOffset": 92,
+                "yOffset": 78,
+                "curveSize": 10,
+                "lineWidth": 2,
+                "nodeSize": 26,
+                "nodeBorderWidth": 2,
+                "backgroundColor": "#f6f7f8"
+              },
+              "data": {
+                "nodes": [],
+                "edgeLabels": []
+              },
+              "state": {
+                "selectedNode": -1
+              },
+              "style": {
+                "classes": "Demo/Genealogy"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "230px"
+            },
+            "propConfig": {
+              "props.data.nodes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.genealogy.nodes"
+                  }
+                }
+              },
+              "props.data.edgeLabels": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.genealogy.edges"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onNodeClick": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tapplication.demo.openGenealogyNode(self.view.params.reference, event.id)"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
         }
       }
     ],

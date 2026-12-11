@@ -33,7 +33,8 @@ try:
         sql('BEGIN;\n'+p.read_text()+'\nCOMMIT;')
     health=value('SELECT oat_demo.health()')
     check(health['ok'] and health['lineCount']==3,'initial history is fresh and covers all lines')
-    check(380000 <= health['sampleCount'] <= 388803,'history volume is bounded to three months')
+    # 90 days of minutes for three lines, plus the extra hour of a window that crosses the end of summer time.
+    check(380000 <= health['sampleCount'] <= 388983,'history volume is bounded to three months')
     check(value("SELECT oat_demo.tick((SELECT last_tick FROM oat_demo.runtime))")['inserted']==0,'same-timestamp tick is idempotent')
     check(sql('SELECT count(*) FROM oat_demo.sample WHERE good_kg>total_kg OR good_kg<0 OR total_kg<0')=='0','production and quality quantities remain consistent')
     for scene,line,state in [('stoppage',1,'Stopped'),('quality',2,'Quality hold'),('recovery',1,'Recovering')]:
@@ -52,6 +53,24 @@ try:
     check(sql("SELECT oat_demo.snapshot('invalid','day',0)",expected=False)!=0,'invalid scenario is rejected')
     check(sql("SELECT oat_demo.tick(now()-interval '1 day')",expected=False)!=0,'clock regression cannot rewind or delete current history')
     check(not value("SELECT oat_demo.health(now()-interval '1 hour')")['ok'],'health detects a regressed clock instead of reporting future data as fresh')
+    # Visitor records: each visitor's own versions of the starting records.
+    sql("""SELECT oat_demo.save_visitor_record('device:a','calendar','job-1','{"title":"Mine"}');
+           SELECT oat_demo.save_visitor_record('device:a','calendar','job-1','{"title":"Mine, changed"}');
+           SELECT oat_demo.save_visitor_record('device:a','schedule','Always','{}',true);
+           SELECT oat_demo.save_visitor_record('device:b','calendar','job-1','{"title":"Theirs"}');""")
+    mine=value("SELECT oat_demo.visitor_records('device:a','calendar')")
+    check(len(mine)==1 and mine[0]['body']['title']=='Mine, changed','a visitor record is saved once and replaced by its next version')
+    check(value("SELECT oat_demo.visitor_records('device:b','calendar')")[0]['body']['title']=='Theirs','visitors never read each other\'s records')
+    check(value("SELECT oat_demo.visitor_records('device:a','schedule')")[0]['deleted'] is True,'a deleted starting record is kept as a deleted row')
+    check(sql("SELECT oat_demo.save_visitor_record('device:a','password','x','{}')",expected=False)!=0,'an unknown kind of record is refused')
+    check(sql("SELECT oat_demo.save_visitor_record('device:a','handover','big',jsonb_build_object('content',repeat('x',40000)))",expected=False)!=0,'a record over 32 kB is refused')
+    sql("INSERT INTO oat_demo.visitor_record(visitor,kind,id) SELECT 'device:full','calendar','n'||n FROM generate_series(1,300) n")
+    check(sql("SELECT oat_demo.save_visitor_record('device:full','calendar','one-more','{}')",expected=False)!=0,'a visitor keeps at most 300 records')
+    check(sql("SELECT oat_demo.save_visitor_record('device:full','calendar','n1','{}')",expected=False)==0,'a full visitor can still change a record it has')
+    check(sql("SELECT oat_demo.reset_visitor_records('device:a','calendar','job-1')")=='1' and sql("SELECT oat_demo.reset_visitor_records('device:a')")=='1','reset removes one record, or all of a visitor')
+    sql("UPDATE oat_demo.visitor_record SET updated_at=now()-interval '31 days' WHERE visitor='device:full' AND id<>'n1'; UPDATE oat_demo.runtime SET last_tick=now();")
+    check(sql("SELECT count(*) FROM oat_demo.visitor_record WHERE visitor='device:full'")=='1' and sql("SELECT count(*) FROM oat_demo.visitor_record WHERE visitor='device:b'")=='1','visitor records are pruned 30 days after their last change')
+    sql('TRUNCATE oat_demo.visitor_record')
     live=value('SELECT oat_demo.health_live()')
     check(live['ok'] and 64000<live['liveSampleCount']<=64800,'one-second telemetry is fresh and bounded to 6 hours')
     check(live['liveIntervalSeconds']==1 and live['liveRetentionHours']==6,'health reports the one-second grid the screens poll at')

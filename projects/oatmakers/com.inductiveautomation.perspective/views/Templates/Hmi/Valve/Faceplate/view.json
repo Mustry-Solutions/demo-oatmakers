@@ -977,6 +977,33 @@
                 }
               }
             }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Trend"
+            },
+            "props": {
+              "text": "Open in Trends",
+              "style": {
+                "classes": "Demo/QuietButton Hmi/RangeButton"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "40px"
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tapplication.demo.openTrend(self.view.params.tagPath)"
+                  }
+                }
+              }
+            }
           }
         ],
         "position": {

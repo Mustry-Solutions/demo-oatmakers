@@ -24,6 +24,7 @@ def tick():
 		system.util.getLogger('Oatmakers.Demo').error('Demo continuity tick failed: {0}'.format(exc))
 	try:
 		_writeScadaTags()
+		_scadaBackfillOnce()
 	except (Exception, JavaException) as exc:
 		system.util.getLogger('Oatmakers.Demo').error('SCADA tag simulation failed: {0}'.format(exc))
 
@@ -267,7 +268,63 @@ def showBatch(reference):
 		return   # a stop or changeover bar carries no batch record
 	system.perspective.openPopup('batch-details', 'Popups/BatchDetails',
 		params={'reference': str(reference)}, title='Batch details',
-		position={'width': 920, 'height': 400}, modal=False, draggable=True, resizable=True)
+		position={'width': 980, 'height': 640}, modal=False, draggable=True, resizable=True)
+
+
+GENEALOGY_ROUTES = {0: '/scada/intake', 1: '/scada/intake', 2: '/scada/intake', 3: '/scada/intake', 4: '/scada/cleaning', 5: '/scada/dehulling',
+	6: '/scada/kiln', 8: '/scada/packing', 9: '/scada/packing', 10: '/scada/cleaning', 11: '/scada/dehulling'}
+LINE_ROUTES = {1: '/scada/flaking', 2: '/scada/cutting', 3: '/scada/milling'}
+LINE_STEPS = {1: 'Steaming and flaking', 2: 'Groat cutting', 3: 'Oat flour milling'}
+
+
+def batchGenealogy(reference):
+	"""Nodes for the Mustry Branching Diagram: from the trucks that brought the oats to the pallets
+	of this batch. The route is the plant's; lot numbers and quantities follow from the batch record."""
+	batch = batchDetails(reference)
+	if not batch.get('available') or not batch.get('produced_kg'):
+		return {'nodes': [], 'edges': [], 'message': 'The genealogy is recorded once the batch has produced.'}
+	line = int(batch['lineNumber'])
+	produced, good = float(batch['produced_kg']), float(batch.get('good_kg') or 0.0)
+	# Oats lose about a quarter of their weight as hulls and 3 % as screenings.
+	raw = produced / 0.72
+	start = system.date.fromMillis(long(batch['startEpochMs']))
+	day = lambda back: system.date.format(system.date.addDays(start, -back), 'yyMMdd')
+	review = batch.get('quality') not in (None, 'Released', 'Within limits')
+	held = '#b57a17' if review else '#3f5a73'
+	kg = lambda value: u'{0:,.0f} kg'.format(value)
+
+	def node(number, name, category, following, icon, tooltip, colour='#77889a', fill=True):
+		return {'id': number, 'name': name, 'category': category, 'nextId': following, 'color': colour, 'fill': fill,
+			'icon': {'path': 'material/' + icon, 'color': '#ffffff' if fill else colour}, 'tooltip': tooltip}
+	# The diagram starts from one node: the growers, then the two deliveries they sent.
+	nodes = [
+		node(0, u'Contract growers', 0, [1, 2], 'grain', u'**Oats, harvest 2026**\n\nGrown under contract and delivered by truck.'),
+		node(1, u'RO-{0}-1'.format(day(2)), 0, [3], 'local_shipping', u'**Truck delivery**\n\n{0} of raw oats, two days before the batch. Moisture and hectolitre weight checked at intake.'.format(kg(raw * 0.6))),
+		node(2, u'RO-{0}-2'.format(day(1)), 1, [3], 'local_shipping', u'**Truck delivery**\n\n{0} of raw oats, the day before the batch.'.format(kg(raw * 0.4))),
+		node(3, u'Silo S10{0}'.format(line), 0, [4], 'archive', u'**Raw oat silo**\n\nBoth lots were blended here. {0} drawn for this batch.'.format(kg(raw))),
+		node(4, u'Cleaning', 0, [5, 10], 'cleaning_services', u'**Cleaning**\n\nSieving, aspiration, destoning and optical sorting.'),
+		node(5, u'Dehulling', 0, [6, 11], 'layers', u'**Dehulling**\n\nImpact hulling and groat separation.'),
+		node(6, u'Kilning', 0, [7], 'whatshot', u'**Kilning and stabilisation**\n\nKiln charge KC-{0}. Heat and steam inactivate the lipase enzyme.'.format(reference[3:])),
+		node(7, batch.get('line') or u'Line', 0, [8, 12], 'settings', u'**{0}**\n\n{1}. {2} produced, {3} good, average {4} °C.'.format(LINE_STEPS[line], batch.get('product'), kg(produced), kg(good), batch.get('temperature', 'n/a')), '#3f5a73'),
+		node(8, u'Packing', 0, [9], 'all_inbox', u'**Packing and palletising**\n\nCheckweighed and metal detected.'),
+		node(9, u'{0} pallets'.format(int(good // 1000) + 1), 0, [], 'widgets', u'**Finished goods**\n\n{0} of {1} on pallets of 1,000 kg.'.format(kg(good), batch.get('product'))),
+		node(10, u'Screenings', 1, [], 'delete_sweep', u'**By-product**\n\n{0} of stones, straw and light grain, sold as feed.'.format(kg(raw * 0.03)), '#9aa3ab', False),
+		node(11, u'Hulls', 1, [], 'delete_sweep', u'**By-product**\n\n{0} of hulls to the pellet press.'.format(kg(raw * 0.25)), '#9aa3ab', False),
+		node(12, u'Quality sample', 1, [], 'verified_user', u'**Quality decision: {0}**\n\nPeak moisture {1} %, limit 13.0 %.'.format(batch.get('quality'), batch.get('peak_moisture', 'n/a')), held),
+	]
+	edges = [{'from': 4, 'to': 10, 'style': 'dashed', 'color': '#9aa3ab'}, {'from': 5, 'to': 11, 'style': 'dashed', 'color': '#9aa3ab'},
+		{'from': 7, 'to': 12, 'style': 'dotted', 'color': held, 'label': 'sample'}]
+	return {'nodes': nodes, 'edges': edges, 'message': 'Hover a step for its details; click one to open its SCADA screen.'}
+
+
+def openGenealogyNode(reference, node):
+	node = int(node)
+	route = GENEALOGY_ROUTES.get(node)
+	if node == 7:
+		route = LINE_ROUTES.get(int(batchDetails(reference).get('lineNumber') or 0))
+	if route:
+		system.perspective.closePopup('batch-details')
+		system.perspective.navigate(route)
 
 
 def showHistory(line, metric):
@@ -599,49 +656,68 @@ def scadaEquipmentElements(body, width, height, padding):
 	return scadaElements(u'<g transform="translate({0} {1})" fill="#d7d9d8" stroke="#666a68" stroke-width="1.4">{2}</g>'.format(left, top, body))
 
 
-def faceplateHistory(tagPath, hours):
-	# Points for the faceplate chart: recorded line history where it exists,
-	# otherwise the same deterministic model that drives the tag.
+# The member of each UDT that a faceplate charts and that keeps tag history.
+SCADA_HISTORY = {'AnalogInput': 'PV', 'Motor': 'Current', 'Valve': 'Position', 'Silo': 'Level'}
+
+
+def _lineRunning(line, times):
+	# A stopped line stops its drives: the line state at each time, from recorded throughput.
+	if not line or not times:
+		return [True] * len(times)
+	key = 'line' + str(line)
+	recorded = [(p['ts'], p.get(key)) for p in history(times[0], times[-1], line, 'rate').get('points', []) if p.get(key) is not None]
+	if not recorded:
+		return [True] * len(times)
+	states, i = [], 0
+	for t in times:
+		while i + 1 < len(recorded) and abs(recorded[i + 1][0] - t) <= abs(recorded[i][0] - t):
+			i += 1
+		states.append(recorded[i][1] > 1)
+	return states
+
+
+def _scadaSeries(tagPath, found, times, running):
+	# (points, source) of an instance's charted member at the given times (epoch ms):
+	# recorded line history where it exists, otherwise the model that drives the tag.
 	import math
-	found = _scadaInstance(tagPath)
-	if not found:
-		return {'points': [], 'unit': '', 'message': 'Unknown tag.'}
 	area, kind, params = found
 	spec = _scadaArea(area)
 	signal = params.get('Signal') or ''
-	hours = max(1, min(24, int(hours or 1)))
-	end = system.date.toMillis(system.date.now())
-	start = end - hours * 3600 * 1000
-	times = [start + (end - start) * i / 239 for i in range(240)]
-	unit = {'Motor': 'A', 'Valve': '%', 'Silo': '%'}.get(kind, params.get('Unit') or '')
-	running = dict((t, True) for t in times)
 	points, source = [], 'Simulated process model'
-	if spec['line']:
-		# A stopped line stops its drives: take the line state from recorded throughput.
-		rate = history(start, end, spec['line'], 'rate').get('points', [])
-		recorded = [(p['ts'], p.get('line' + str(spec['line']))) for p in rate if p.get('line' + str(spec['line'])) is not None]
-		if recorded:
-			for t in times:
-				nearest = min(recorded, key=lambda point: abs(point[0] - t))
-				running[t] = nearest[1] > 1
 	if kind in ('AnalogInput', 'Silo') and spec['line'] and signal in SCADA_LIVE:
-		result = history(start, end, spec['line'], signal)
-		points = [{'ts': p['ts'], 'value': p.get('line' + str(spec['line']))} for p in result.get('points', []) if p.get('line' + str(spec['line'])) is not None]
+		key = 'line' + str(spec['line'])
+		result = history(times[0], times[-1], spec['line'], signal)
+		points = [{'ts': p['ts'], 'value': p.get(key)} for p in result.get('points', []) if p.get(key) is not None]
 		source = 'Recorded line history'
 	elif kind in ('AnalogInput', 'Silo') and signal in spec['signals']:
 		points = [{'ts': t, 'value': _scadaWave(signal, spec['signals'][signal], t / 1000.0)} for t in times]
 	elif kind == 'Motor':
 		amps = signal.endswith('Amps') and signal in spec['signals']
 		rated = float(params.get('RatedCurrent') or 10.0)
-		for t in times:
-			on = running[t] and params.get('Duty') != 'Standby'
+		for t, on in zip(times, running):
+			on = on and params.get('Duty') != 'Standby'
 			value = _scadaWave(signal, spec['signals'][signal], t / 1000.0) if amps else rated * (0.82 + 0.04 * math.sin(t / 1000.0 / 23.0 + len(tagPath)))
 			points.append({'ts': t, 'value': value if on else 0.0})
 	elif kind == 'Valve':
 		control = params.get('Description') == 'Control valve'
-		for t in times:
+		for t, on in zip(times, running):
 			value = 42.0 + 6.0 * math.sin(t / 1000.0 / 37.0 + len(tagPath)) if control else 100.0
-			points.append({'ts': t, 'value': value if running[t] else 0.0})
+			points.append({'ts': t, 'value': value if on else 0.0})
+	return points, source
+
+
+def faceplateHistory(tagPath, hours):
+	# Points for the faceplate chart, with the alarm limits as they are now.
+	found = _scadaInstance(tagPath)
+	if not found:
+		return {'points': [], 'unit': '', 'message': 'Unknown tag.'}
+	area, kind, params = found
+	hours = max(1, min(24, int(hours or 1)))
+	end = system.date.toMillis(system.date.now())
+	start = end - hours * 3600 * 1000
+	times = [start + (end - start) * i / 239 for i in range(240)]
+	unit = {'Motor': 'A', 'Valve': '%', 'Silo': '%'}.get(kind, params.get('Unit') or '')
+	points, source = _scadaSeries(tagPath, found, times, _lineRunning(_scadaArea(area)['line'], times))
 	if kind in ('AnalogInput', 'Silo') and points:
 		low, high = [qv.value for qv in system.tag.readBlocking([tagPath + '/LowLimit', tagPath + '/HighLimit'])]
 		# Signals without real limits carry +/-1e9 placeholders; leave those off the chart.
@@ -651,6 +727,100 @@ def faceplateHistory(tagPath, hours):
 			if high is not None and abs(high) < 1e8:
 				point['high'] = high
 	return {'points': points, 'unit': unit, 'message': u'{0}, last {1} h. Mode changes and limits apply from now on.'.format(source, hours)}
+
+
+def openTrend(tagPath):
+	# From a faceplate: the instance's charted member as a pen on the TimescaleDB trend page.
+	import urllib
+	found = _scadaInstance(tagPath)
+	if not found or found[1] not in SCADA_HISTORY:
+		raise ValueError('Unknown SCADA tag')
+	system.perspective.closePopup('faceplate')
+	# By URL, not by page: the chart reads its first pens when the page loads, and a page
+	# reached inside the session gets its URL parameters only after that.
+	system.perspective.navigate(url='/data/perspective/client/{0}/trends/timescale?tag={1}'.format(
+		system.util.getProjectName(), urllib.quote(tagPath + '/' + SCADA_HISTORY[found[1]], '')))
+
+
+# The OatMill tags keep their history from the moment a gateway first runs them.
+# So that a trend does not start empty there, the hours before are stored once
+# from the same model: a tag history that already reaches back is left alone.
+SCADA_BACKFILL_HOURS = 24
+SCADA_BACKFILL_STEP = 30000
+_scadaBackfill = {'checked': 0.0, 'done': False, 'running': False}
+
+
+def _firstStored(tagPath, start, end):
+	from java.util import Date
+	data = system.historian.queryRawPoints([tagPath], Date(long(start)), Date(long(end)), returnFormat='Tall')
+	if not data.getRowCount():
+		return None
+	column = [name for name in data.getColumnNames() if 'time' in str(name).lower() or 'stamp' in str(name).lower()][0]
+	return min(data.getValueAt(row, column).getTime() for row in range(data.getRowCount()))
+
+
+def backfillScadaHistory(end=None, hours=SCADA_BACKFILL_HOURS):
+	"""Stores the model's values of the hours before `end` (epoch ms, default now) for every
+	OatMill instance and returns the number of points."""
+	from java.util import Date
+	from com.inductiveautomation.ignition.common.model.values import QualityCode
+	end = long(end or system.date.toMillis(system.date.now()))
+	start = end - hours * 3600 * 1000
+	times = [start + i * SCADA_BACKFILL_STEP for i in range(int((end - start) / SCADA_BACKFILL_STEP))]
+	good = QualityCode.Good.getCode()
+	stored = 0
+	for area, entries in _scadaTagIndex().items():
+		if area not in SCADA:
+			continue
+		running = _lineRunning(SCADA[area]['line'], times)
+		tags, values, stamps = [], [], []
+		for kind, path, params in entries:
+			if kind not in SCADA_HISTORY:
+				continue
+			for point in _scadaSeries(path, (area, kind, params), times, running)[0]:
+				if point['ts'] < end:
+					tags.append(path + '/' + SCADA_HISTORY[kind]); values.append(float(point['value'])); stamps.append(Date(long(point['ts'])))
+		for i in range(0, len(tags), 10000):
+			result = system.historian.storeDataPoints(tags[i:i + 10000], values[i:i + 10000], stamps[i:i + 10000], [good] * len(tags[i:i + 10000]))
+			codes = result if isinstance(result, (list, tuple)) else [result]
+			if not all(code.isGood() for code in codes):
+				raise ValueError('Storing SCADA history failed: {0}'.format(result))
+		stored += len(tags)
+	return stored
+
+
+def _scadaBackfillOnce():
+	# From tick(): at most every ten minutes until one check finds the history in place.
+	state = _scadaBackfill
+	if state['done'] or state['running'] or time.time() - state['checked'] < 600:
+		return
+	state['checked'] = time.time()
+	reference = None
+	for entries in _scadaTagIndex().values():
+		for kind, path, params in entries:
+			if kind in SCADA_HISTORY and reference is None:
+				reference = path + '/' + SCADA_HISTORY[kind]
+	if reference is None:
+		return
+	now = system.date.toMillis(system.date.now())
+	window = SCADA_BACKFILL_HOURS * 3600 * 1000
+	if _firstStored(reference, now - window, now - window + 3600 * 1000) is not None:
+		state['done'] = True
+		return
+	# Up to the first value the tags stored themselves; a minute ago when there is none yet.
+	end = _firstStored(reference, now - window + 3600 * 1000, now) or now - 60000
+	logger = system.util.getLogger('Oatmakers.Demo')
+
+	def work():
+		try:
+			logger.info('SCADA history: stored {0} points for the {1} h before the tags started'.format(backfillScadaHistory(end), SCADA_BACKFILL_HOURS))
+			state['done'] = True
+		except (Exception, JavaException) as exc:
+			logger.warn('SCADA history backfill failed, retrying later: {0}'.format(exc))
+		finally:
+			state['running'] = False
+	state['running'] = True
+	system.util.invokeAsynchronous(work)
 
 
 SCADA_PILLS = {'Stopped': ('#b23b34', '#ffffff'), 'Quality hold': ('#f6dca6', '#6b4a0c'), 'Recovering': ('#c9d9ea', '#24425f')}

@@ -195,7 +195,8 @@ fi
 echo "→ demo (generated views, resources, routes, scripts)"
 if python3 tools/demo/check_generated.py > /dev/null \
   && python3 tools/demo/validate.py > /dev/null \
-  && python3 tests/demo/test_view_startup.py > /dev/null; then
+  && python3 tests/demo/test_view_startup.py > /dev/null \
+  && python3 tests/demo/test_records.py > /dev/null; then
   echo -e "  ${GREEN}ok${NC}"
 else
   python3 tools/demo/check_generated.py | sed 's/^/  /'

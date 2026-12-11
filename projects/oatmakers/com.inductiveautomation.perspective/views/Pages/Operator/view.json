@@ -9,6 +9,10 @@
       "updatedAt": "",
       "shiftStart": ""
     },
+    "typed": {
+      "quantity": "",
+      "bags": "0"
+    },
     "values": {},
     "validation": {
       "valid": false,
@@ -137,6 +141,9 @@
           }
         ]
       },
+      "persistent": true
+    },
+    "custom.typed": {
       "persistent": true
     },
     "custom.requestId": {
@@ -471,6 +478,80 @@
                 "position": {
                   "shrink": 0,
                   "basis": "42px"
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.custom.touch}"
+                      }
+                    }
+                  },
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.typed.quantity",
+                        "bidirectional": true
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "mustrysolutions.perspective.input.keyboard",
+                "meta": {
+                  "name": "QuantityKeys"
+                },
+                "props": {
+                  "config": {
+                    "layout": "numpad",
+                    "mode": "popover",
+                    "enabled": true,
+                    "decimals": 1,
+                    "allowNegative": false,
+                    "enforceRange": true,
+                    "min": 0,
+                    "max": 100000,
+                    "units": "kg",
+                    "showValue": true,
+                    "placeholder": "Tap to enter",
+                    "liveUpdate": false,
+                    "locale": "en-GB"
+                  },
+                  "value": {
+                    "value": null,
+                    "text": ""
+                  },
+                  "style": {
+                    "classes": "Demo/Keypad"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "42px"
+                },
+                "events": {
+                  "component": {
+                    "onCommit": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.view.custom.typed.quantity = (\"%.1f\" % float(event.value)).rstrip(\"0\").rstrip(\".\") if event.isValid else \"\""
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "session.custom.touch"
+                      }
+                    }
+                  }
                 }
               },
               {
@@ -506,6 +587,80 @@
                 "position": {
                   "shrink": 0,
                   "basis": "42px"
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{session.custom.touch}"
+                      }
+                    }
+                  },
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.typed.bags",
+                        "bidirectional": true
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "mustrysolutions.perspective.input.keyboard",
+                "meta": {
+                  "name": "BagsKeys"
+                },
+                "props": {
+                  "config": {
+                    "layout": "numpad",
+                    "mode": "popover",
+                    "enabled": true,
+                    "decimals": 0,
+                    "allowNegative": false,
+                    "enforceRange": true,
+                    "min": 0,
+                    "max": 10000,
+                    "units": "bags",
+                    "showValue": true,
+                    "placeholder": "Tap to enter",
+                    "liveUpdate": false,
+                    "locale": "en-GB"
+                  },
+                  "value": {
+                    "value": 0,
+                    "text": ""
+                  },
+                  "style": {
+                    "classes": "Demo/Keypad"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "42px"
+                },
+                "events": {
+                  "component": {
+                    "onCommit": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.view.custom.typed.bags = (\"%.1f\" % float(event.value)).rstrip(\"0\").rstrip(\".\") if event.isValid else \"\""
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "session.custom.touch"
+                      }
+                    }
+                  }
                 }
               },
               {

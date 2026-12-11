@@ -2,7 +2,8 @@
   "adminRole": "Administrator",
   "alarmJournal": "",
   "browseRoots": [
-    "[default]Historians/Timescale"
+    "[default]Historians/Timescale",
+    "[default]OatMill"
   ],
   "databaseConnection": "OatmakersDemo",
   "historianProviders": [
