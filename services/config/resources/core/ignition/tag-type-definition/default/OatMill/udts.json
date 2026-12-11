@@ -45,7 +45,31 @@
         "historyTimeDeadband": 10,
         "historyTimeDeadbandUnits": "SEC",
         "historyMaxAge": 5,
-        "historyMaxAgeUnits": "MIN"
+        "historyMaxAgeUnits": "MIN",
+        "alarms": [
+          {
+            "name": "High",
+            "mode": "AboveValue",
+            "priority": "Medium",
+            "timeOnDelaySeconds": 5.0,
+            "label": "Above its high limit",
+            "setpointA": {
+              "bindType": "Tag",
+              "value": "[.]HighLimit"
+            }
+          },
+          {
+            "name": "Low",
+            "mode": "BelowValue",
+            "priority": "Medium",
+            "timeOnDelaySeconds": 5.0,
+            "label": "Below its low limit",
+            "setpointA": {
+              "bindType": "Tag",
+              "value": "[.]LowLimit"
+            }
+          }
+        ]
       },
       {
         "name": "LowLimit",
@@ -138,7 +162,17 @@
         "name": "Fault",
         "tagType": "AtomicTag",
         "valueSource": "memory",
-        "dataType": "Boolean"
+        "dataType": "Boolean",
+        "alarms": [
+          {
+            "name": "Fault",
+            "mode": "Equality",
+            "priority": "High",
+            "timeOnDelaySeconds": 5.0,
+            "label": "Drive fault",
+            "setpointA": 1.0
+          }
+        ]
       },
       {
         "name": "Mode",
@@ -307,7 +341,31 @@
         "historyTimeDeadband": 10,
         "historyTimeDeadbandUnits": "SEC",
         "historyMaxAge": 5,
-        "historyMaxAgeUnits": "MIN"
+        "historyMaxAgeUnits": "MIN",
+        "alarms": [
+          {
+            "name": "High",
+            "mode": "AboveValue",
+            "priority": "Low",
+            "timeOnDelaySeconds": 5.0,
+            "label": "Above its high limit",
+            "setpointA": {
+              "bindType": "Tag",
+              "value": "[.]HighLimit"
+            }
+          },
+          {
+            "name": "Low",
+            "mode": "BelowValue",
+            "priority": "Low",
+            "timeOnDelaySeconds": 5.0,
+            "label": "Below its low limit",
+            "setpointA": {
+              "bindType": "Tag",
+              "value": "[.]LowLimit"
+            }
+          }
+        ]
       },
       {
         "name": "LowLimit",

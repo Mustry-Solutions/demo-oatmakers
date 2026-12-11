@@ -46,17 +46,30 @@ def info(name,param,dataType='String'):
 HISTORY={'historyEnabled':True,'historyProvider':'Timescale','historicalDeadband':0.0,
          'historyTimeDeadband':10,'historyTimeDeadbandUnits':'SEC','historyMaxAge':5,'historyMaxAgeUnits':'MIN'}
 
+# Ignition alarms on the same members. The limits are the instance's own LowLimit and
+# HighLimit, so a limit written from a faceplate moves the alarm; signals without real
+# limits carry placeholders of +/-1e9 and never alarm. Five seconds on-delay keeps a
+# value that touches its limit from chattering.
+def alarm(name,mode,priority,label,**config):
+    # The display path stays the tag's own (OatMill/<Area>/<Tag>/<Member>/<Alarm>): it says where to look.
+    return dict({'name':name,'mode':mode,'priority':priority,'timeOnDelaySeconds':5.0,'label':label},**config)
+def limit(member):return {'bindType':'Tag','value':'[.]'+member}
+def limits(priority):
+    return {'alarms':[alarm('High','AboveValue',priority,'Above its high limit',setpointA=limit('HighLimit')),
+                      alarm('Low','BelowValue',priority,'Below its low limit',setpointA=limit('LowLimit'))]}
+FAULT={'alarms':[alarm('Fault','Equality','High','Drive fault',setpointA=1.0)]}
+
 # Templates and faceplates get the full instance path and read everything from
 # these members. Mode, the Manual commands, PositionSP and the alarm limits are written from the
 # faceplates; the simulation writes the rest.
 UDTS=[
  udt('AnalogInput',{'Kind':'','Description':'','Signal':'','Unit':'','Decimals':1},[
-  member('PV','Float8',engUnit=bound('Unit'),documentation=bound('Description'),formatString='#,##0.##',**HISTORY),
+  member('PV','Float8',engUnit=bound('Unit'),documentation=bound('Description'),formatString='#,##0.##',**HISTORY,**limits('Medium')),
   member('LowLimit','Float8',engUnit=bound('Unit'),value=0.0),member('HighLimit','Float8',engUnit=bound('Unit'),value=100.0),
   member('Alarm','Boolean',valueSource='expr',expression='{[.]PV} < {[.]LowLimit} || {[.]PV} > {[.]HighLimit}'),
   info('Kind','Kind'),info('Description','Description'),info('Unit','Unit'),info('Decimals','Decimals','Int4')]),
  udt('Motor',{'Description':'','Signal':'','RatedCurrent':10.0,'Duty':'Duty'},[
-  member('Running','Boolean'),member('Fault','Boolean'),member('Mode','String',value='Auto',documentation='Auto, Manual or Off'),
+  member('Running','Boolean'),member('Fault','Boolean',**FAULT),member('Mode','String',value='Auto',documentation='Auto, Manual or Off'),
   member('ManualRun','Boolean',value=False,documentation='Run command in Manual'),
   member('Current','Float8',engUnit='A',documentation=bound('Description'),**HISTORY),
   info('Description','Description'),info('Duty','Duty'),info('RatedCurrent','RatedCurrent','Float8')]),
@@ -66,7 +79,7 @@ UDTS=[
   member('PositionSP','Float8',engUnit='%',value=50.0,documentation='Control valve position in Manual'),
   info('Description','Description')]),
  udt('Silo',{'Description':'','Signal':'','Product':'','Capacity':60},[
-  member('Level','Float8',engUnit='%',documentation=bound('Description'),**HISTORY),
+  member('Level','Float8',engUnit='%',documentation=bound('Description'),**HISTORY,**limits('Low')),
   member('LowLimit','Float8',engUnit='%',value=10.0),member('HighLimit','Float8',engUnit='%',value=95.0),
   member('Alarm','Boolean',valueSource='expr',expression='{[.]Level} < {[.]LowLimit} || {[.]Level} > {[.]HighLimit}'),
   member('Content','Float8',valueSource='expr',engUnit='t',expression='{[.]Level} * {[.]Capacity} / 100'),

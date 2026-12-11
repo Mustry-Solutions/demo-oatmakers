@@ -14,6 +14,7 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/production` | Mustry Resource Timeline with shift, day, hour and week navigation; click a batch for details |
 | `/maintenance` | Mustry Calendar: cleaning, planned maintenance and inspections, repeating and single, with the built-in editor and an .ics export |
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
+| `/alarms` | Active alarms of the plant (Alarm Status Table) and the journal of what came and went (Alarm Journal Table); the header shows the number of active alarms on every page |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -76,7 +77,7 @@ The module has no chart renderer: the shared history view pairs its range picker
 
 The four managers show and edit demo records, not the gateway's users, schedules and rosters: their reference scripts write to the gateway's user source, which a public gateway must never offer. The handlers in `application.records` take the events as untrusted: names are checked, only known roles are kept, a password in an event is never read, and each manager's `props.config` is protected.
 
-The Idle Guard hears the gateway's alarm counts. No tag has an alarm yet; when alarms are added, set `config.alarm.sources` on the guard so that anonymous sessions only receive the labels of the plant's own alarms.
+The Idle Guard hears the gateway's alarms: one at High priority or above wakes the screen, a Medium one pins a banner over the idle mode. Its `config.alarm.sources` is `*OatMill*`, so anonymous sessions only receive the labels of the plant's own alarms.
 
 ## Visitor records
 
@@ -191,6 +192,25 @@ read them from the instance path:
 | `OatMill/Valve` | `Open`, `Position` | `Mode`, `ManualOpen`, `PositionSP` | `Description` |
 | `OatMill/Silo` | `Level`, `Content`, `Alarm` | `LowLimit`, `HighLimit` | `Description`, `Product`, `Capacity` |
 | `OatMill/ProcessArea` | `State`, `Running`, `LastUpdate` | | `Title` |
+
+### Alarms
+
+The limits are Ignition alarms, not only a colour on the drawing. `PV` of an
+`AnalogInput` and `Level` of a `Silo` carry a `High` and a `Low` alarm whose
+setpoints are bound to the instance's `HighLimit` and `LowLimit`, so a limit
+written from a faceplate moves the alarm; `Fault` of a `Motor` carries a
+`Fault` alarm. Instruments alarm at Medium priority, silos at Low, drive
+faults at High, each after five seconds outside its limit. Signals without
+real limits carry placeholders of plus or minus 1e9 and never alarm. The line
+measurements alarm by themselves when the simulation stops a line or holds its
+product: temperature below 55 °C, moisture above 13.0 %.
+
+The alarm journal `Plant` stores the events in the demo database
+(`alarm_events`, `alarm_event_data`) for 90 days. The Alarms page shows the
+active alarms and the journal, the header dock counts the active ones on
+every page, and PowerChart Ultra's `timescale` configuration names the journal
+for its alarm overlay. Acknowledging on the Alarms page is open to every
+visitor, as the faceplate settings are.
 
 The `DemoContinuity` gateway timer writes the simulation into the process
 members every second. It finds the instances by browsing `[default]OatMill`,
