@@ -24,9 +24,12 @@ def tick():
 		system.util.getLogger('Oatmakers.Demo').error('Demo continuity tick failed: {0}'.format(exc))
 	try:
 		_writeScadaTags()
-		_scadaBackfillOnce()
 	except (Exception, JavaException) as exc:
 		system.util.getLogger('Oatmakers.Demo').error('SCADA tag simulation failed: {0}'.format(exc))
+	try:
+		_scadaBackfillOnce()
+	except (Exception, JavaException) as exc:
+		system.util.getLogger('Oatmakers.Demo').warn('SCADA history check could not start: {0}'.format(exc))
 
 
 def health():
@@ -744,10 +747,19 @@ def openTrend(tagPath):
 
 # The OatMill tags keep their history from the moment a gateway first runs them.
 # So that a trend does not start empty there, the hours before are stored once
-# from the same model: a tag history that already reaches back is left alone.
+# from the same model. A finished run is remembered in a file next to the
+# historians' report, so that it never runs twice on one gateway.
 SCADA_BACKFILL_HOURS = 24
 SCADA_BACKFILL_STEP = 30000
+SCADA_BACKFILL_FILE = '/usr/local/bin/ignition/data/oatmakers-local/scada-history.json'
 _scadaBackfill = {'checked': 0.0, 'done': False, 'running': False}
+
+
+def _scadaHistoryTags():
+	# (area, UDT, instance path, parameters) of every instance that keeps history, in the order
+	# a backfill stores them: the last one is only there after a complete run.
+	return sorted([(area, kind, path, params) for area, entries in _scadaTagIndex().items() if area in SCADA
+		for kind, path, params in entries if kind in SCADA_HISTORY], key=lambda entry: entry[2])
 
 
 def _firstStored(tagPath, start, end):
@@ -768,58 +780,57 @@ def backfillScadaHistory(end=None, hours=SCADA_BACKFILL_HOURS):
 	start = end - hours * 3600 * 1000
 	times = [start + i * SCADA_BACKFILL_STEP for i in range(int((end - start) / SCADA_BACKFILL_STEP))]
 	good = QualityCode.Good.getCode()
-	stored = 0
-	for area, entries in _scadaTagIndex().items():
-		if area not in SCADA:
-			continue
-		running = _lineRunning(SCADA[area]['line'], times)
-		tags, values, stamps = [], [], []
-		for kind, path, params in entries:
-			if kind not in SCADA_HISTORY:
-				continue
-			for point in _scadaSeries(path, (area, kind, params), times, running)[0]:
-				if point['ts'] < end:
-					tags.append(path + '/' + SCADA_HISTORY[kind]); values.append(float(point['value'])); stamps.append(Date(long(point['ts'])))
-		for i in range(0, len(tags), 10000):
-			result = system.historian.storeDataPoints(tags[i:i + 10000], values[i:i + 10000], stamps[i:i + 10000], [good] * len(tags[i:i + 10000]))
-			codes = result if isinstance(result, (list, tuple)) else [result]
-			if not all(code.isGood() for code in codes):
-				raise ValueError('Storing SCADA history failed: {0}'.format(result))
-		stored += len(tags)
+	running, stored = {}, 0
+	for area, kind, path, params in _scadaHistoryTags():
+		if area not in running:
+			running[area] = _lineRunning(SCADA[area]['line'], times)
+		points = [p for p in _scadaSeries(path, (area, kind, params), times, running[area])[0] if p['ts'] < end]
+		tag = path + '/' + SCADA_HISTORY[kind]
+		result = system.historian.storeDataPoints([tag] * len(points), [float(p['value']) for p in points],
+			[Date(long(p['ts'])) for p in points], [good] * len(points))
+		codes = result if isinstance(result, (list, tuple)) else [result]
+		if not all(code.isGood() for code in codes):
+			raise ValueError('Storing SCADA history failed: {0}'.format(result))
+		stored += len(points)
+		# Keep the store-and-forward buffer bounded, as the line backfill does.
+		if application.historians.pending('Timescale')[0] > application.historians.MAX_PENDING:
+			application.historians._drain('Timescale', application.historians.MAX_PENDING // 4)
 	return stored
 
 
 def _scadaBackfillOnce():
-	# From tick(): at most every ten minutes until one check finds the history in place.
+	# From tick(): starts the check on its own thread, at most every ten minutes, until one finds
+	# the history in place or has put it there.
 	state = _scadaBackfill
 	if state['done'] or state['running'] or time.time() - state['checked'] < 600:
 		return
 	state['checked'] = time.time()
-	reference = None
-	for entries in _scadaTagIndex().values():
-		for kind, path, params in entries:
-			if kind in SCADA_HISTORY and reference is None:
-				reference = path + '/' + SCADA_HISTORY[kind]
-	if reference is None:
-		return
-	now = system.date.toMillis(system.date.now())
-	window = SCADA_BACKFILL_HOURS * 3600 * 1000
-	if _firstStored(reference, now - window, now - window + 3600 * 1000) is not None:
-		state['done'] = True
-		return
-	# Up to the first value the tags stored themselves; a minute ago when there is none yet.
-	end = _firstStored(reference, now - window + 3600 * 1000, now) or now - 60000
+	state['running'] = True
 	logger = system.util.getLogger('Oatmakers.Demo')
 
 	def work():
 		try:
-			logger.info('SCADA history: stored {0} points for the {1} h before the tags started'.format(backfillScadaHistory(end), SCADA_BACKFILL_HOURS))
+			if system.file.fileExists(SCADA_BACKFILL_FILE):
+				state['done'] = True
+				return
+			tags = [path + '/' + SCADA_HISTORY[kind] for area, kind, path, params in _scadaHistoryTags()]
+			if not tags:
+				return
+			now = system.date.toMillis(system.date.now())
+			window = SCADA_BACKFILL_HOURS * 3600 * 1000
+			# A database that outlived its gateway already holds the history: the tag a run stores last reaches back.
+			if _firstStored(tags[-1], now - window, now - window + 3600 * 1000) is None:
+				# Up to the first value the tags stored themselves; a minute ago when there is none yet.
+				end = _firstStored(tags[0], now - window + 3600 * 1000, now) or now - 60000
+				logger.info('SCADA history: stored {0} points for the {1} h before the tags started'.format(backfillScadaHistory(end), SCADA_BACKFILL_HOURS))
+			import java.io
+			java.io.File(SCADA_BACKFILL_FILE).getParentFile().mkdirs()
+			system.file.writeFile(SCADA_BACKFILL_FILE, system.util.jsonEncode({'finished': now}))
 			state['done'] = True
 		except (Exception, JavaException) as exc:
-			logger.warn('SCADA history backfill failed, retrying later: {0}'.format(exc))
+			logger.warn('SCADA history backfill failed, trying again in ten minutes: {0}'.format(exc))
 		finally:
 			state['running'] = False
-	state['running'] = True
 	system.util.invokeAsynchronous(work)
 
 

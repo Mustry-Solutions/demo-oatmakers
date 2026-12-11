@@ -5,7 +5,7 @@ visitor saves is shown back to that visitor only. The starting records are fixed
 and oat_demo.visitor_record holds each visitor's own versions on top: a changed record replaces
 the starting one of the same name, a deleted one hides it. A signed-in user is the visitor by
 user name, an anonymous session by its browser's device id. The database keeps a visitor's
-changes for 30 days and at most 300 of them (migration 000008).
+changes for 30 days, at most 300 of them and 1 MB, and 5,000 records in all (migration 000008).
 
 The team page shows the Mustry Schedule, Roster, User and Holiday managers on these records. In
 a plant they sit on the gateway's own users, schedules and rosters (system.user, system.roster);
@@ -127,12 +127,22 @@ def _toast(message, kind='success', title=None):
 		LOG.debug(u'No page for a toast: {0}'.format(exc))
 
 
+def _reason(exc):
+	# The database's own words are in the cause of what system.db raises.
+	parts, seen = [], exc
+	while seen is not None and len(parts) < 6:
+		text = seen.getMessage() if hasattr(seen, 'getMessage') else None
+		parts.append(unicode(text if text is not None else seen))
+		seen = seen.getCause() if hasattr(seen, 'getCause') else None
+	return u' | '.join(parts)
+
+
 def _failed(exc):
-	LOG.warn(u'A record was not saved: {0}'.format(exc))
-	message = unicode(exc)
-	limit = u'at most 300 changes'
-	_toast(u'This demo keeps at most 300 changes per visitor. Reset your changes on the Settings page.'
-		if limit in message else u'Not saved. The demo database did not accept the change.', 'error')
+	reason = _reason(exc)
+	# Never the statement's arguments: they hold the visitor's text and the key to their records.
+	LOG.warn(u'A record was not saved: {0}'.format(reason.split(u'SELECT oat_demo.')[0][:300]))
+	_toast(u'This demo keeps a limited number of changes per visitor. Reset your changes on the Settings page.'
+		if u'per visitor' in reason else u'Not saved. The demo database did not accept the change.', 'error')
 	return False
 
 
@@ -181,7 +191,7 @@ def _calendarSeeds():
 		weekly('roll-gap', 'Roll gap check, flaking mill', 'inspection', 2, '13:00', '13:45', 'Feeler gauge at both ends; adjust above 0.05 mm difference.'),
 		weekly('metal-detector', 'Metal detector test pieces, packing', 'inspection', 4, '06:15', '06:45', 'Fe 1.5 mm, non-Fe 2.0 mm and stainless 2.5 mm test pieces.'),
 		weekly('sifter-screens', 'Sifter screens, milling line 03', 'inspection', 4, '10:00', '11:00', 'Check for tears and blinding; replace the 250 micron screen when worn.'),
-		weekly('compressor-filter', 'Compressor intake filters', 'maintenance', 3, '09:00', '10:00', 'Every second week. Dew point back under -40 °C before release.', interval=2),
+		weekly('compressor-filter', 'Compressor intake filters', 'maintenance', 3, '09:00', '10:00', u'Every second week. Dew point back under -40 °C before release.', interval=2),
 		weekly('toolbox', 'Toolbox meeting', 'team', 1, '14:00', '14:30', 'Early and late shift together at the handover.'),
 		monthly('kiln-burner', 'Kiln burner service', 'maintenance', 12, '08:00', '12:00', 'Burner, flame scanner and gas train. Contractor on site.'),
 		monthly('boiler-valve', 'Boiler safety valve test', 'inspection', 20, '08:00', '09:00', 'Lift test and blowdown, logged for the insurer.'),
@@ -451,7 +461,8 @@ def handover(session):
 
 def saveHandover(session, content, quiet=False):
 	content = unicode(content or u'')
-	if len(content) > 20000:
+	# Characters for the reader, bytes for the database (a record holds at most 32 kB).
+	if len(content) > 20000 or len(content.encode('utf-8')) > 30000:
 		return _refuse(u'A handover note has at most 20,000 characters.')
 	try:
 		save('handover', visitor(session), {'id': 'current', 'content': content})

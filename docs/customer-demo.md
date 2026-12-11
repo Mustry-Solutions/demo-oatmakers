@@ -80,7 +80,7 @@ The Idle Guard hears the gateway's alarm counts. No tag has an alarm yet; when a
 
 ## Visitor records
 
-The maintenance calendar, the team pages, the handover note and the recipes take free text on a public demo. What a visitor saves there is therefore shown back to that visitor only. The starting records are fixed in `application.records`; `oat_demo.visitor_record` (migration 000008) holds each visitor's versions on top: a changed record replaces the starting one of the same name, a deleted one hides it. A signed-in user is the visitor by user name, an anonymous session by its browser's device id. A visitor keeps at most 300 records of at most 32 kB, for 30 days after the last change; Settings has a reset. Line colours, touch panel mode and the screensaver are session properties and last as long as the session.
+The maintenance calendar, the team pages, the handover note and the recipes take free text on a public demo. What a visitor saves there is therefore shown back to that visitor only. The starting records are fixed in `application.records`; `oat_demo.visitor_record` (migration 000008) holds each visitor's versions on top: a changed record replaces the starting one of the same name, a deleted one hides it. A signed-in user is the visitor by user name, an anonymous session by its browser's device id. A visitor keeps at most 300 records of at most 32 kB and 1 MB in all, for 30 days after the last change; Settings has a reset. The table holds 5,000 records at most: beyond that the least recently changed go first. Line colours, touch panel mode and the screensaver are session properties and last as long as the session.
 
 ## Local development
 
@@ -207,7 +207,10 @@ sample every 10 seconds and one every 5 minutes while the value stands still.
 The PowerChart Ultra configuration `timescale` lists `[default]OatMill` as a
 browse root, so the tags can be found on the Trends pages. A gateway that runs
 these tags for the first time stores the 24 hours before from the same model,
-once, so that a trend does not start empty.
+once, so that a trend does not start empty; it remembers a finished run in
+`data/oatmakers-local/scada-history.json`. The historian `Timescale` deletes
+what is older than 92 days (raw data, rollups and annotations), which bounds
+this history and the line signals' alike.
 
 `tools/demo/build_scada.py` generates the drawings, templates and faceplates
 and, through `tools/demo/build_tags.py`, the UDT definitions and instances.
