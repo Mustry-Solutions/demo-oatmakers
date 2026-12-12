@@ -1867,7 +1867,88 @@
                 "stacked": true
               },
               "timeZone": "UTC",
-              "boundPens": [],
+              "boundPens": [
+                {
+                  "id": "temperature",
+                  "name": "Temperature",
+                  "data": [],
+                  "unit": "°C",
+                  "color": "#cc4e30",
+                  "format": "0.0",
+                  "gapAfter": "30s",
+                  "limits": {}
+                },
+                {
+                  "id": "setpoint",
+                  "name": "Setpoint",
+                  "data": [],
+                  "unit": "°C",
+                  "color": "#586984",
+                  "format": "0.0",
+                  "gapAfter": "30s"
+                },
+                {
+                  "id": "flow",
+                  "name": "Air flow",
+                  "data": [],
+                  "unit": "m³/h",
+                  "color": "#1768c4",
+                  "format": "0.0",
+                  "gapAfter": "30s"
+                },
+                {
+                  "id": "humidity",
+                  "name": "Humidity",
+                  "data": [],
+                  "unit": "% RH",
+                  "color": "#008477",
+                  "format": "0.0",
+                  "gapAfter": "30s",
+                  "limits": {}
+                },
+                {
+                  "id": "Step",
+                  "name": "Step",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "Operation",
+                  "name": "Operation",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "Batch",
+                  "name": "Batch",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "Campaign",
+                  "name": "Campaign",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "temp_hi",
+                  "name": "Recipe temperature",
+                  "unit": "°C",
+                  "visible": false,
+                  "data": []
+                },
+                {
+                  "id": "rh_hi",
+                  "name": "Recipe humidity",
+                  "unit": "% RH",
+                  "visible": false,
+                  "data": []
+                }
+              ],
               "range": {},
               "compareTo": [],
               "panel": {
@@ -1961,11 +2042,291 @@
                   ]
                 }
               },
-              "props.boundPens": {
+              "props.boundPens[0].data": {
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.plot.pens"
+                    "path": "view.custom.plot.pens.temperature.data"
+                  }
+                }
+              },
+              "props.boundPens[0].limits": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.temperature.limits"
+                  }
+                }
+              },
+              "props.boundPens[0].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[0].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[1].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.setpoint.data"
+                  }
+                }
+              },
+              "props.boundPens[1].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[1].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[2].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.flow.data"
+                  }
+                }
+              },
+              "props.boundPens[2].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[2].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[3].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.humidity.data"
+                  }
+                }
+              },
+              "props.boundPens[3].limits": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.humidity.limits"
+                  }
+                }
+              },
+              "props.boundPens[3].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[3].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[4].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Step.data"
+                  }
+                }
+              },
+              "props.boundPens[4].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Step.states"
+                  }
+                }
+              },
+              "props.boundPens[4].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[4].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[5].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Operation.data"
+                  }
+                }
+              },
+              "props.boundPens[5].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Operation.states"
+                  }
+                }
+              },
+              "props.boundPens[5].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[5].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[6].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Batch.data"
+                  }
+                }
+              },
+              "props.boundPens[6].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Batch.states"
+                  }
+                }
+              },
+              "props.boundPens[6].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[6].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[7].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Campaign.data"
+                  }
+                }
+              },
+              "props.boundPens[7].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Campaign.states"
+                  }
+                }
+              },
+              "props.boundPens[7].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[7].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[8].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.temp_hi.data"
+                  }
+                }
+              },
+              "props.boundPens[8].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[8].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[9].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.rh_hi.data"
+                  }
+                }
+              },
+              "props.boundPens[9].start": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.start"
+                  }
+                }
+              },
+              "props.boundPens[9].end": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.end"
                   }
                 }
               }
