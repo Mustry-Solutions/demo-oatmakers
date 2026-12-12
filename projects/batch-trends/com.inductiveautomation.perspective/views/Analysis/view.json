@@ -945,14 +945,15 @@
                   "config": {
                     "struct": {
                       "start": "{this.props.output.start}",
-                      "offsets": "{view.custom.data.offsets}"
+                      "offsets": "{view.custom.data.offsets}",
+                      "earliest": "try({this.props.output.dataStart}, 0)"
                     },
                     "waitOnAll": true
                   },
                   "transforms": [
                     {
                       "type": "script",
-                      "code": "\treturn [long(value['start']) - long(offset) for offset in value['offsets']] if value['start'] else []"
+                      "code": "\treturn drying.comparisons(value)"
                     }
                   ]
                 }

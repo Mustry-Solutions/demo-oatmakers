@@ -186,3 +186,15 @@ def visible_count(window):
     left = max(0, (long(window['start']) - start + 29999) // 30000)
     right = min(240, (long(window['end']) - start) // 30000 + 1)
     return '%d points per signal' % max(0, right - left)
+
+
+def comparisons(window):
+    offsets = window['offsets']
+    if not offsets or not window['start']:
+        return []
+    times = [long(window['start']) - long(offset) for offset in offsets]
+    # On a reconnect the chart can apply compareTo before restoring its range.
+    # Reissue the same instants as ISO text when its read starts too early.
+    if window['earliest'] and long(window['earliest']) < min(times):
+        return [_clock(t, '%Y-%m-%dT%H:%M:%S') + ('.%03dZ' % (t % 1000)) for t in times]
+    return times
