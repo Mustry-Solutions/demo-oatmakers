@@ -166,6 +166,23 @@ services:
       retries: 20
     logging: *logging
 
+  # ---- Module scenes: links a visitor may cut --------------------------------
+  # The gateway reaches the brokers and the secret store of the module scenes
+  # THROUGH this proxy (toxiproxy:<port>), so a page can cut a link for a few
+  # minutes (application.links creates the proxies and heals them). Its admin
+  # API on 8474 has no login: it gets no host port, here or on production, and
+  # only the gateway's own scripts call it.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-toxiproxy
+    restart: unless-stopped
+    command: ["-host=0.0.0.0"]
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    logging: *logging
+
   # ---- Lab 07 Part 0: your personal test gateway ---------------------------
   # Deliberately NOT bind-mounted: like production, it only receives files from
   # a deploy (docker cp + an authenticated scan), so `git status` stays clean

@@ -248,7 +248,8 @@ page('Pages/Settings','Settings','How the demo looks and behaves in this session
  panel('Appearance','Theme','Standard follows high-performance HMI practice. Hello Kitty is the pink edition.',[theme_picker],grow=0)]+mustry.settings(select),live_header=False)
 
 mustry_routes=mustry.build_mustry_pages(page,select)
-mustry_routes+=modules.build_module_pages(page,struct_binding,bind_script,grid)
+module_routes,integrations=modules.build_module_pages(page,struct_binding,bind_script,grid,select)
+mustry_routes+=module_routes
 routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada/Overview'),('/production','Production planning','Pages/Production'),('/performance','Performance','Pages/Performance'),('/line-stops','Line stops','Pages/LineStops'),('/alarms','Alarms','Pages/Alarms'),('/quality','Quality & traceability','Pages/Quality'),('/operator','Batch output','Pages/Operator')]
 # PowerChart Ultra trends: the views under Trends/ are made by hand (not generated);
 # their routes and the Trends menu entry are generated here.
@@ -274,6 +275,8 @@ after('Production planning',item('Maintenance calendar','/maintenance','material
 menu_items[next(i for i,m in enumerate(menu_items) if m['label']['text']=='Alarms')]=item('Alarms',icon='material/notifications',children=[item('Active and journal','/alarms'),item('Notifications','/notifications')])
 after('Quality & traceability',item('Recipes','/recipes','material/tune'))
 after('Batch output',item('Shift team',icon='material/people',children=[item('Shift handover','/handover'),item('Shifts and people','/team')]))
+# One page per commercial module (tools/demo/build_module_pages.py), once there is one.
+if integrations:menu_items.append(item('Integrations',icon='material/hub',children=[item(t,r) for t,r in integrations]))
 menu_items.append(item('Trends',icon='material/show_chart',children=[item(t,r) for r,t in [('/trends','Both historians'),('/trends/timescale','TimescaleDB historian'),('/trends/sql','SQL Historian'),('/trends/dashboard','Dashboard'),('/trends/conditions','Conditions and Chain View'),('/trends/speed','Historian speed'),('/trends/live','Live 200 ms')]]))
 menu=node('ia.navigation.menutree','Menu',{'items':menu_items,'layoutAlignment':'left','backActionText':'Back','style':{'classes':'Demo/Menu'}},basis='auto',grow=1)
 menu['propConfig']={'props.items':bind_script('page.props.path','\titems = system.util.jsonDecode('+json.dumps(json.dumps(menu_items))+')\n\tdef mark(nodes):\n\t\tfound = False\n\t\tfor n in nodes:\n\t\t\tchild = mark(n["items"])\n\t\t\tactive = n["target"] == value\n\t\t\tn["style"]["classes"] = "Demo/MenuActive" if active else ("Demo/MenuTrail" if child else "")\n\t\t\tfound = found or active or child\n\t\treturn found\n\tmark(items)\n\treturn items')}
@@ -453,5 +456,5 @@ css='''
 .psc-Theme\\/HelloKitty .psc-Demo\\/Workspace { flex-wrap:wrap; }
 @media(max-width:650px) { .psc-Theme\\/HelloKitty.psc-Demo\\/Page { padding:14px; } .psc-Theme\\/HelloKitty .psc-Demo\\/PageTitle { font-size:23px; } .psc-Theme\\/HelloKitty .psc-Demo\\/DemoBadge { font-size:10px; } }
 '''
-p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS+mustry.MUSTRY_CSS+modules.MODULE_CSS);resource(p,['stylesheet.css'])
+p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS+mustry.MUSTRY_CSS+modules.module_css());resource(p,['stylesheet.css'])
 print('Built operational screens with Mustry UI, drill-down SCADA and range-controlled history.')

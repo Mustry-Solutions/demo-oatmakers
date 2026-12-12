@@ -258,6 +258,18 @@ Three things here cannot be generated:
 - The module is commercial. Without a licence it delivers during Ignition's
   two-hour trial and then stops, and the page shows alarms that reach nobody.
 
+### Links a visitor may cut
+
+The scenes of the other commercial modules (one page each under Integrations,
+registered in `tools/demo/build_module_pages.py`) reach their broker or secret
+store through the `toxiproxy` service, never directly. `application.links`
+holds the links: for each one a proxy (created by the gateway when it is
+missing) and a tag `[default]OatMill/Links/<Name>DownUntil` with the time its
+outage ends. A page cuts a link by name for two minutes; the `DemoContinuity`
+timer makes every proxy match its tag each second, so an outage ends by itself
+and survives a restart of the proxy. The proxy's admin API has no login, so the
+service has no host port and only that script calls it.
+
 The `DemoContinuity` gateway timer writes the simulation into the process
 members every second. It finds the instances by browsing `[default]OatMill`,
 reads which model signal each carries from its `Signal` parameter, and respects

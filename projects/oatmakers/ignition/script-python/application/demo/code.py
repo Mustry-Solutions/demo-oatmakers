@@ -30,6 +30,10 @@ def tick():
 		_scadaBackfillOnce()
 	except (Exception, JavaException) as exc:
 		system.util.getLogger('Oatmakers.Demo').warn('SCADA history check could not start: {0}'.format(exc))
+	try:
+		application.links.reconcile()
+	except (Exception, JavaException) as exc:
+		system.util.getLogger('Oatmakers.Demo').warn('The links could not be checked: {0}'.format(exc))
 
 
 def health():
