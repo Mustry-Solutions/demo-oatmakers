@@ -7,3 +7,4 @@
 gateway: oatmakers-site-7
 projects:
   oatmakers: v5.7.0
+  batch-trends: v1.0.0
