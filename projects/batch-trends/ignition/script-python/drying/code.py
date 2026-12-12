@@ -159,14 +159,37 @@ def _quick(label, start, end):
     return {'label': label, 'from': _clock(start, '%Y-%m-%d %H:%M'), 'to': _clock(end, '%Y-%m-%d %H:%M')}
 
 
+def _period(start, end):
+    clock = '%H:%M:%S' if start % 60000 or end % 60000 else '%H:%M'
+    end_fmt = clock if _clock(start, '%Y%m%d') == _clock(end, '%Y%m%d') else '%d %b ' + clock
+    return _clock(start, '%d %b ' + clock) + ' - ' + _clock(end, end_fmt) + ' UTC'
+
+
+def _duration(ms):
+    minutes, seconds = divmod(ms // 1000, 60)
+    if not minutes and seconds:
+        return '%d s' % seconds
+    return '%d min' % minutes if not seconds else '%d min %d s' % (minutes, seconds)
+
+
+def _excursion(samples, key, limit):
+    above = [r['ms'] for r in samples if r[key] > limit]
+    events = sum(i == 0 or t - above[i-1] > 30000 for i, t in enumerate(above))
+    return {'duration': _duration(len(above)*30000), 'events': events, 'peak': max(r[key] for r in samples),
+            'start': above[0] if above else None, 'end': above[-1]+30000 if above else None}
+
+
 def load(campaign, slot, golden, previous, older):
     history = list(_query(_CATALOG + _BATCHES, [campaign]))
     batches = dict((r['batch'], r) for r in history)
     rows = [r for r in history if r['c'] == campaign]
     run = rows[slot-1]
     start, end = long(run['ms']), long(run['finish'])
-    references = [run[key] for key, enabled in (('golden', golden), ('prior', previous),
-                                               ('older', older)) if enabled]
+    choices = [('golden', golden), ('prior', previous), ('older', older)]
+    references = [run[key] for key, enabled in choices if enabled]
+    production = [r for r in history if r['c']]
+    ranges = {'batch': [start, end], 'campaign': [rows[0]['ms'], rows[-1]['finish']],
+              'dryer': [production[0]['ms'], production[-1]['finish']]}
     operations = []
     for row in _query(_CATALOG + _EVENTS, [run['batch'], run['dryer'], start, end]):
         if row['lane'] != 'Operation':
@@ -174,35 +197,108 @@ def load(campaign, slot, golden, previous, older):
         if row['edge']:
             name, at = row['state'], row['ms']
         else:
+            ranges['op%d' % len(operations)] = [at, row['ms']]
             operations.append(u'%-10s %s - %s' % (name, _clock(at), _clock(row['ms'])))
-    hot = humid = 0
-    for row in _query(_CATALOG + _SAMPLES, [run['batch']]):
-        hot += round(float(row['temperature']), 2) > run['temp_hi']
-        humid += round(float(row['humidity']), 2) > run['rh_hi']
 
-    def reference(key):
+    samples = dict((r['batch'], []) for r in rows)
+    for key, _ in choices:
+        samples[run[key]] = []
+    for row in _query(_CATALOG + _SAMPLES, [','.join(samples)]):
+        point = dict((k, round(float(row[k]), 2)) for k in ('temperature', 'setpoint', 'flow', 'humidity'))
+        point['ms'] = long(row['ms'])
+        samples[row['batch']].append(point)
+    heat = dict((k, _excursion(points, 'temperature', batches[k]['temp_hi'])) for k, points in samples.items())
+    points = samples[run['batch']]
+
+    def summary(key, stats, limit, unit):
+        label = u"%s above %d %s   /   Peak %.2f" % (stats['duration'], limit, unit, stats['peak'])
+        if stats['start'] is not None:
+            ranges[key] = [max(start, stats['start']-240000), min(end, stats['end']+240000)]
+            if stats['events'] > 1:
+                label = u"%s total above %d %s   /   %d events   /   Peak %.2f   ↗" % (
+                    stats['duration'], limit, unit, stats['events'], stats['peak'])
+            else:
+                label += u"   /   %s - %s   ↗" % (_clock(stats['start'], '%H:%M:%S'), _clock(stats['end'], '%H:%M:%S'))
+        return label
+
+    def reference(key, title):
         name = run[key]
-        return u'%s   /   %s' % (name, _clock(batches[name]['ms'], '%d %b %H:%M'))
+        batch = batches[name]
+        return u"%s  %s    /    %s\n%.2f °C peak   /   %s above %d °C" % (
+            title, name, _clock(batch['ms'], '%d %b %H:%M'), heat[name]['peak'],
+            heat[name]['duration'], batch['temp_hi'])
 
-    production = [r for r in history if r['c']]
+    hot = summary('hot', heat[run['batch']], run['temp_hi'], u'°C')
+    humid = summary('humid', _excursion(points, 'humidity', run['rh_hi']), run['rh_hi'], '% RH')
+    styles = dict((key, 'BtLine%d' % (references.index(run[key])+1) if enabled else '')
+                  for key, enabled in choices)
     return {
+        'styles': styles,
         'heading': u"%s   /   %s   /   %s" % (run['batch'], run['product'], run['dryer']),
-        'date': _clock(start, '%d %b %Y   %H:%M') + ' - ' + _clock(end) + ' UTC',
-        'campaignTime': _clock(rows[0]['ms'], '%d %b %Y   %H:%M') + ' - ' + _clock(rows[-1]['finish']) + ' UTC',
-        'batches': [u"%s       %s - %s" % (r['batch'], _clock(r['ms']), _clock(r['finish'])) for r in rows],
-        'operations': operations, 'range': {'start': start, 'end': end},
+        'batch': run['batch'], 'campaignTime': _period(*ranges['campaign']),
+        'batchLabel': u"Batches     /     Time above %d °C" % run['temp_hi'],
+        'batches': [u"%s   %s - %s   %s" % (r['batch'], _clock(r['ms']), _clock(r['finish']),
+                                               heat[r['batch']]['duration']) for r in rows],
+        'operations': operations, 'ranges': ranges,
+        'points': points, 'times': [{'label': _clock(p['ms'], '%H:%M:%S'), 'value': i}
+                                   for i, p in enumerate(points)],
         'offsets': [start - long(batches[k]['ms']) for k in references],
-        'quick': [_quick('Selected batch', start, end),
-                  _quick('Full campaign', rows[0]['ms'], rows[-1]['finish']),
-                  _quick('Dryer history', production[0]['ms'], production[-1]['finish'])],
+        'quick': [_quick(label, *ranges[key]) for key, label in
+                  (('batch', 'Selected batch'), ('campaign', 'Full campaign'), ('dryer', 'Dryer history'))],
         'timeline': {'dryer': run['dryer'], 'references': references, 'start': start, 'end': end,
-                     'runs': [dict((k, r[k]) for k in ('batch', 'ms', 'finish', 'temp_hi', 'rh_hi'))
-                              for r in history]},
-        'gold': 'Golden ' + reference('golden'), 'prior': reference('prior'), 'older': reference('older'),
-        'limits': u"Recipe v%d    /    %.0f °C    /    %.0f %% RH" % (run['rev'], run['temp_hi'], run['rh_hi']),
-        'hot': u'%.1f min above %.0f °C' % (hot*0.5, run['temp_hi']),
-        'humid': u'%.1f min above %.0f %% RH' % (humid*0.5, run['rh_hi'])
+                     'ranges': ranges, 'runs': [dict((k, r[k]) for k in ('batch', 'ms', 'finish', 'temp_hi', 'rh_hi'))
+                                                 for r in history]},
+        'gold': reference('golden', 'Golden'), 'prior': reference('prior', 'Previous'),
+        'older': reference('older', 'Earlier'),
+        'limits': u"%s   /   Recipe v%d" % (run['batch'], run['rev']),
+        'hot': hot, 'humid': humid, 'hasHot': 'hot' in ranges, 'hasHumid': 'humid' in ranges
     }
+
+
+def focus(view, target, slot=None):
+    if slot is not None:
+        view.custom.slot = slot
+    view.custom.target = target
+    # Alternate equivalent ranges so clicking the same button also resets a manual zoom.
+    view.custom.recenter = not view.custom.recenter
+
+
+def toggle(view, key):
+    # A paused overlay stays selected when clicked to return to the batch.
+    enabled = getattr(view.custom, key)
+    if not view.custom.plot.focused:
+        focus(view, 'batch')
+        if enabled:
+            return
+    setattr(view.custom, key, not enabled)
+
+
+def requested_range(value):
+    ranges = value['ranges']
+    target = value['target']
+    start, end = ranges[target] if target in ranges else ranges['batch']
+    if value['recenter']:
+        return {'from': _clock(start, '%Y-%m-%d %H:%M:%S'), 'to': _clock(end, '%Y-%m-%d %H:%M:%S')}
+    return {'start': start, 'end': end}
+
+
+def measure(value):
+    # The chart's native brush is independent. Include both explicitly chosen readings.
+    points = value['points']
+    a, b = int(value['a']), int(value['b'])
+    span = points[min(a, b):max(a, b)+1]
+    rows = []
+    for key, label in (('temperature', u'Temperature (°C)'), ('setpoint', u'Setpoint (°C)'),
+                       ('flow', u'Air flow (m³/h)'), ('humidity', 'Humidity (% RH)')):
+        series = [p[key] for p in span]
+        first, last = points[a][key], points[b][key]
+        rows.append({'Signal': label, 'A': '%.2f' % first, 'B': '%.2f' % last,
+                     'B - A': '%+.2f' % (last-first), 'Min': '%.2f' % min(series),
+                     'Max': '%.2f' % max(series), 'Mean': '%.2f' % (sum(series)/len(series)),
+                     'Count': len(series)})
+    return {'rows': rows, 'duration': _duration(span[-1]['ms']-span[0]['ms']),
+            'markers': [{'time': points[i]['ms'], 'text': label, 'color': '#00675f'}
+                        for i, label in ((a, 'A'), (b, 'B'))]}
 
 
 def plot(window):
@@ -230,19 +326,31 @@ def plot(window):
         pens[key]['limits'] = dict(hi=visible[0][column], draw='both') if len(limits) == 1 else {}
     pens.update(_lanes(sources, timeline['dryer'], start, end))
     cleaning = 'Cleaning' in pens['Operation']['states']
+    scope = next((k for k, pair in timeline['ranges'].items() if pair[0] == start and pair[1] == end), 'custom')
+    paused = bool(timeline['references']) and not focused
     if focused:
-        caption = 'Zoom out for adjacent batches or choose Dryer history in the time menu.'
-    elif not visible:
-        caption = ('Cleaning stop.' if cleaning else 'No production in this range.') + ' Click a batch to return.'
-    else:
-        caption = '%s   /   %d %s in view' % (timeline['dryer'], len(visible), 'batch' if len(visible) == 1 else 'batches')
-        if cleaning:
-            caption += '   /   1 h cleaning stop'
-        if len(limits) > 1:
-            caption += '   /   Limits vary by recipe'
+        heading = visible[0]['batch']
+        caption = 'Click and Ctrl+click for two pins. Use Measure A/B for exact values, changes and sample counts.'
         if timeline['references']:
-            caption += '   /   Click a batch to resume comparison'
-    return {'pens': pens, 'count': '%d points per signal' % count, 'caption': caption, 'focused': focused}
+            starts = dict((r['batch'], r['ms']) for r in timeline['runs'])
+            caption = 'Overlay starts (UTC)     ' + '     /     '.join(
+                '%s at %s' % (name, _clock(starts[name] + start - timeline['start'], '%d %b %H:%M:%S'))
+                for name in timeline['references'])
+    elif not visible:
+        heading = 'Cleaning' if cleaning else 'No production'
+        caption = 'No production in this range. Choose Batch to return.'
+    else:
+        heading = names[0] if len(visible) == 1 else '%d batches' % len(visible)
+        caption = 'Select a batch to inspect its operations and compare from the start.'
+        if cleaning:
+            caption = 'Includes a 1 h cleaning stop.   ' + caption
+        if len(limits) > 1:
+            caption = 'Limits vary by recipe.   ' + caption
+    if paused:
+        caption = ('Includes a 1 h cleaning stop.   ' if cleaning else '') + 'Comparison paused. Choose Batch to resume.'
+    return {'pens': pens, 'count': '%d points per signal in view' % count, 'caption': caption,
+            'focused': focused, 'scope': scope, 'paused': paused, 'period': _period(start, end),
+            'heading': heading + '   /   ' + timeline['dryer']}
 
 
 def comparisons(window):
