@@ -57,7 +57,24 @@ def limit(member):return {'bindType':'Tag','value':'[.]'+member}
 def limits(priority):
     return {'alarms':[alarm('High','AboveValue',priority,'Above its high limit',setpointA=limit('HighLimit')),
                       alarm('Low','BelowValue',priority,'Below its low limit',setpointA=limit('LowLimit'))]}
-FAULT={'alarms':[alarm('Fault','Equality','High','Drive fault',setpointA=1.0)]}
+# A drive fault also notifies: pipeline Mill of the project sends it to the shift lead.
+PIPELINE='oatmakers/Mill'
+FAULT={'alarms':[alarm('Fault','Equality','High','Drive fault',setpointA=1.0,activePipeline=PIPELINE)]}
+# The staged trip of the Notifications page: one tag, the six alarms a kiln fan trip sets off.
+# TripUntil and ControlRoomDownUntil hold an end time (epoch ms) written by application.notify.
+def trip_alarm(name,priority,label,path):
+    return dict(alarm(name,'Equality',priority,label,setpointA=1.0,activePipeline=PIPELINE),timeOnDelaySeconds=0.0,displayPath=path)
+NOTIFY=[
+ {'name':'TripUntil','tagType':'AtomicTag','valueSource':'memory','dataType':'Int8','value':0,'documentation':'The staged kiln trip lasts until this time (epoch ms).'},
+ {'name':'ControlRoomDownUntil','tagType':'AtomicTag','valueSource':'memory','dataType':'Int8','value':0,'documentation':'The control room channel answers 503 until this time (epoch ms).'},
+ {'name':'KilnTrip','tagType':'AtomicTag','valueSource':'expr','dataType':'Boolean','expression':'toMillis(now(1000)) < {[.]TripUntil}',
+  'documentation':'Staged trip of kiln fan FN401.','alarms':[
+   trip_alarm('Fan tripped','Critical','Kiln fan tripped on overload','Kiln/FN401'),
+   trip_alarm('Steam shut off','High','Steam shut-off valve closed on interlock','Kiln/SDV411'),
+   trip_alarm('Infeed stopped','High','Rotary valve stopped on interlock','Kiln/RV401'),
+   trip_alarm('Discharge stopped','High','Rotary valve stopped on interlock','Kiln/RV402'),
+   trip_alarm('Temperature falling','Medium','Kiln temperature falling','Kiln/TIC401'),
+   trip_alarm('Flaker starved','Medium','No groats arriving at the flaking mill','Flaking/M-FM501')]}]
 
 # Templates and faceplates get the full instance path and read everything from
 # these members. Mode, the Manual commands, PositionSP and the alarm limits are written from the
@@ -123,3 +140,4 @@ def build_tags(area_tags):
         missing=set(spec)-covered
         assert not missing,(area,sorted(missing))
         folder(root/area.title(),['udts.json'],sorted(tags.values(),key=lambda t:t['name']))
+    folder(root/'Notify',['tags.json'],NOTIFY)

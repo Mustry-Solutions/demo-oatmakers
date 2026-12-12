@@ -1,0 +1,88 @@
+[
+  {
+    "name": "TripUntil",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Int8",
+    "value": 0,
+    "documentation": "The staged kiln trip lasts until this time (epoch ms)."
+  },
+  {
+    "name": "ControlRoomDownUntil",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Int8",
+    "value": 0,
+    "documentation": "The control room channel answers 503 until this time (epoch ms)."
+  },
+  {
+    "name": "KilnTrip",
+    "tagType": "AtomicTag",
+    "valueSource": "expr",
+    "dataType": "Boolean",
+    "expression": "toMillis(now(1000)) < {[.]TripUntil}",
+    "documentation": "Staged trip of kiln fan FN401.",
+    "alarms": [
+      {
+        "name": "Fan tripped",
+        "mode": "Equality",
+        "priority": "Critical",
+        "timeOnDelaySeconds": 0.0,
+        "label": "Kiln fan tripped on overload",
+        "setpointA": 1.0,
+        "activePipeline": "oatmakers/Mill",
+        "displayPath": "Kiln/FN401"
+      },
+      {
+        "name": "Steam shut off",
+        "mode": "Equality",
+        "priority": "High",
+        "timeOnDelaySeconds": 0.0,
+        "label": "Steam shut-off valve closed on interlock",
+        "setpointA": 1.0,
+        "activePipeline": "oatmakers/Mill",
+        "displayPath": "Kiln/SDV411"
+      },
+      {
+        "name": "Infeed stopped",
+        "mode": "Equality",
+        "priority": "High",
+        "timeOnDelaySeconds": 0.0,
+        "label": "Rotary valve stopped on interlock",
+        "setpointA": 1.0,
+        "activePipeline": "oatmakers/Mill",
+        "displayPath": "Kiln/RV401"
+      },
+      {
+        "name": "Discharge stopped",
+        "mode": "Equality",
+        "priority": "High",
+        "timeOnDelaySeconds": 0.0,
+        "label": "Rotary valve stopped on interlock",
+        "setpointA": 1.0,
+        "activePipeline": "oatmakers/Mill",
+        "displayPath": "Kiln/RV402"
+      },
+      {
+        "name": "Temperature falling",
+        "mode": "Equality",
+        "priority": "Medium",
+        "timeOnDelaySeconds": 0.0,
+        "label": "Kiln temperature falling",
+        "setpointA": 1.0,
+        "activePipeline": "oatmakers/Mill",
+        "displayPath": "Kiln/TIC401"
+      },
+      {
+        "name": "Flaker starved",
+        "mode": "Equality",
+        "priority": "Medium",
+        "timeOnDelaySeconds": 0.0,
+        "label": "No groats arriving at the flaking mill",
+        "setpointA": 1.0,
+        "activePipeline": "oatmakers/Mill",
+        "displayPath": "Flaking/M-FM501"
+      }
+    ]
+  }
+]

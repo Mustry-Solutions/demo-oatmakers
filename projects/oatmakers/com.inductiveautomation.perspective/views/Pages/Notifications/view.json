@@ -1,0 +1,1172 @@
+{
+  "custom": {
+    "state": {
+      "tripped": false,
+      "canTrip": true,
+      "down": false,
+      "tripText": "",
+      "channelText": "",
+      "attempts": [],
+      "inbox": [],
+      "delivered": 0,
+      "failed": 0,
+      "rescued": 0
+    },
+    "selected": 0
+  },
+  "params": {},
+  "propConfig": {
+    "custom.state": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(2000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.notify.state()"
+          }
+        ]
+      }
+    },
+    "custom.selected": {
+      "binding": {
+        "type": "property",
+        "config": {
+          "path": "/root/Delivered/Inbox.props.state.selection"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn int(value[0]) if value else 0"
+          }
+        ]
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Eyebrow"
+                },
+                "props": {
+                  "text": "OATMAKERS / LIVE OPERATIONS",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Alarm notifications",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "An alarm has to reach a person. Trip the kiln fan, take the first channel down, and see the message still arrive.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Top"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/Wrap"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Try"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TryTitle"
+                },
+                "props": {
+                  "text": "Break it",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TrySubtitle"
+                },
+                "props": {
+                  "text": "The trip is staged: it raises the six alarms a kiln fan trip sets off, without stopping the simulated plant. Everyone on the demo sees the same trip.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Buttons"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Filters"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Trip"
+                    },
+                    "props": {
+                      "text": "Trip the kiln fan",
+                      "style": {
+                        "classes": "Demo/Button",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.notify.trip()\n\tsystem.mustry.toast(message=message, title='Kiln fan FN401', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "props.enabled": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.canTrip"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Down"
+                    },
+                    "props": {
+                      "text": "Take the control room down",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.notify.breakChannel()\n\tsystem.mustry.toast(message=message, title='Control room', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "position.display": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "!{view.custom.state.down}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Up"
+                    },
+                    "props": {
+                      "text": "Bring the control room back",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.notify.restoreChannel()\n\tsystem.mustry.toast(message=message, title='Control room', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "position.display": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.down"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Facts"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Wrap"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Fan"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanTitle"
+                        },
+                        "props": {
+                          "text": "Kiln fan FN401",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.tripText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Channel"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "ChannelTitle"
+                        },
+                        "props": {
+                          "text": "Control room channel",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "ChannelValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.channelText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Setup"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SetupTitle"
+                },
+                "props": {
+                  "text": "What is configured",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SetupSubtitle"
+                },
+                "props": {
+                  "text": "Nothing here is custom code: it is Ignition alarming with two notification profiles of the module.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Steps"
+                },
+                "props": {
+                  "text": "1. The six alarms name the pipeline Mill, made in the Designer.\n2. Mill waits 3 seconds, so one trip becomes one message instead of six.\n3. It notifies the roster ControlRoom through the profile ControlRoom: a webhook, three attempts with a growing wait.\n4. When the third attempt fails, the profile falls back to OnCall.\n5. The message carries a one-time token. Acknowledging with it is recorded in the name of the person notified.",
+                  "style": {
+                    "classes": "Demo/Steps"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Receivers"
+                },
+                "props": {
+                  "text": "Both webhooks are received by this gateway, so nothing leaves the demo. A drive fault in the plant is sent the same way.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Counts"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/Wrap"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Delivered"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DeliveredTitle"
+                },
+                "props": {
+                  "text": "Messages delivered",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DeliveredValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.delivered"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Failed"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "FailedTitle"
+                },
+                "props": {
+                  "text": "Attempts that got no answer",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "FailedValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.failed"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Rescued"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "RescuedTitle"
+                },
+                "props": {
+                  "text": "Delivered by the fallback",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "RescuedValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.rescued"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Delivered"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "DeliveredTitle"
+            },
+            "props": {
+              "text": "What arrived",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "DeliveredSubtitle"
+            },
+            "props": {
+              "text": "The messages a channel accepted. One trip is one message, whichever channel took it.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "mustrysolutions.perspective.input.datagrid",
+            "meta": {
+              "name": "Inbox"
+            },
+            "props": {
+              "config": {
+                "columns": [
+                  {
+                    "field": "at",
+                    "header": "Time",
+                    "width": 110
+                  },
+                  {
+                    "field": "channel",
+                    "header": "Arrived on",
+                    "width": 160
+                  },
+                  {
+                    "field": "to",
+                    "header": "For",
+                    "width": 130
+                  },
+                  {
+                    "field": "summary",
+                    "header": "Message",
+                    "width": 360
+                  },
+                  {
+                    "field": "alarms",
+                    "header": "Alarms",
+                    "width": 100
+                  },
+                  {
+                    "field": "status",
+                    "header": "Status",
+                    "width": 160,
+                    "cellStyles": [
+                      {
+                        "equals": "Waiting",
+                        "color": "#b57a17",
+                        "background": "#fdf3e0"
+                      },
+                      {
+                        "equals": "Acknowledged",
+                        "color": "#3f4a54",
+                        "background": "#eef1f3"
+                      },
+                      {
+                        "equals": "Expired",
+                        "color": "#5d666e",
+                        "background": "#f1f3f5"
+                      }
+                    ]
+                  }
+                ],
+                "idField": "id",
+                "rowHeight": 44,
+                "locale": "en-GB",
+                "rowSelect": "single",
+                "showToolbar": true,
+                "showExport": false,
+                "editable": false,
+                "emptyMessage": "Nothing yet. Trip the kiln fan."
+              },
+              "data": {
+                "rows": []
+              },
+              "state": {
+                "selection": []
+              },
+              "style": {
+                "classes": "Demo/DataGrid"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "300px"
+            },
+            "propConfig": {
+              "props.data.rows": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.inbox"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AckRow"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Filters"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "Ack"
+                },
+                "props": {
+                  "text": "Acknowledge as the shift lead",
+                  "style": {
+                    "classes": "Demo/Button",
+                    "height": "40px",
+                    "whiteSpace": "nowrap"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tdone, message = application.notify.acknowledge(self.view.custom.selected)\n\tsystem.mustry.toast(message=message, title='Acknowledgement', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.selected} > 0"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Chosen"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.custom.selected} > 0, \"Acknowledging uses the token that message carried.\", \"Click a message that is waiting, then acknowledge it.\")"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AttemptsPanel"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AttemptsPanelTitle"
+            },
+            "props": {
+              "text": "Every attempt",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AttemptsPanelSubtitle"
+            },
+            "props": {
+              "text": "Each time the module called a channel, and what the channel answered. A 503 is retried, then rerouted.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "mustrysolutions.perspective.input.datagrid",
+            "meta": {
+              "name": "Attempts"
+            },
+            "props": {
+              "config": {
+                "columns": [
+                  {
+                    "field": "at",
+                    "header": "Time",
+                    "width": 110
+                  },
+                  {
+                    "field": "channel",
+                    "header": "Channel",
+                    "width": 160
+                  },
+                  {
+                    "field": "attempt",
+                    "header": "Attempt",
+                    "width": 110
+                  },
+                  {
+                    "field": "answer",
+                    "header": "Answer",
+                    "width": 170,
+                    "cellStyles": [
+                      {
+                        "equals": "200 received",
+                        "color": "#3f4a54",
+                        "background": "#eef1f3"
+                      },
+                      {
+                        "equals": "503 no answer",
+                        "color": "#b23b34",
+                        "background": "#fbeceb"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "summary",
+                    "header": "Message",
+                    "width": 420
+                  }
+                ],
+                "idField": "id",
+                "rowHeight": 44,
+                "locale": "en-GB",
+                "rowSelect": "none",
+                "showToolbar": true,
+                "showExport": false,
+                "editable": false,
+                "emptyMessage": "Nothing yet. Trip the kiln fan."
+              },
+              "data": {
+                "rows": []
+              },
+              "state": {
+                "selection": []
+              },
+              "style": {
+                "classes": "Demo/DataGrid"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "340px"
+            },
+            "propConfig": {
+              "props.data.rows": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.attempts"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}
