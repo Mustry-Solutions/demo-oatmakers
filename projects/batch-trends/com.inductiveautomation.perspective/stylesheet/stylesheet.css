@@ -1,0 +1,49 @@
+.psc-BtRoot {
+    background: #f3f6f8;
+    color: #172e40;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow: auto;
+}
+.psc-BtRail {
+    background: #112d3c;
+    color: #e6f0f3;
+    padding: 14px 16px;
+    overflow-y: auto;
+    gap: 3px;
+}
+.psc-BtBrand {font-size: 25px; font-weight: 650; letter-spacing: -.7px}
+.psc-BtKicker {color: #6de0c1; font-size: 11px; font-weight: 700; letter-spacing: 1.65px}
+.psc-BtTitle {color: #b6cdd6; font-size: 13px; font-weight: 600; padding-top: 6px}
+.psc-BtCampaign {font-size: 13px; border: 0; border-radius: 5px; background: white; color: #173747}
+.psc-BtSmall {font-size: 12px; color: #b6cdd6}
+.psc-BtOp {font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: pre}
+.psc-BtChoice, .psc-BtToggle {
+    background: #1c3e4e;
+    color: #edf6fa;
+    border: 1px solid #335666;
+    border-radius: 5px;
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: pre;
+    justify-content: flex-start;
+    padding: 0 11px;
+}
+.psc-BtToggle {font-size: 13px}
+.psc-BtToggle::before {content: "+"; font-size: 18px; margin-right: 8px; color: #6de0c1}
+.psc-BtToggle.psc-BtActive::before {content: "✓"; color: #123849}
+.psc-BtChoice:hover, .psc-BtToggle:hover {background: #305767}
+.psc-BtRail .psc-BtActive {background: #7de4cd; border-color: #7de4cd; color: #123849; font-weight: 600}
+.psc-BtResult {font-size: 14px; font-weight: 500}
+.psc-BtMain {min-width: 720px; overflow: auto; padding: 0 16px}
+.psc-BtHeader {align-items: center}
+.psc-BtSelected {font-size: 19px; font-weight: 650; letter-spacing: -.3px}
+.psc-BtCount, .psc-BtClock {font-size: 14px; color: #40596c; justify-content: flex-end}
+.psc-BtCount {color: #006a62; font-weight: 600}
+.psc-BtChart {border: 1px solid #d5dfe5; border-radius: 6px; background: white; overflow: hidden}
+.psc-BtFoot {justify-content: center}
+.psc-BtGuide {color: #41586a; font-size: 13px}
+@media (max-height: 760px) {
+    .psc-BtRail {gap: 1px; padding-block: 6px}
+}
