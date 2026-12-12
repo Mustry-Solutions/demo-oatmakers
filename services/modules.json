@@ -172,7 +172,7 @@
     "licenseAgreementHash": 2865025977
   },
   "com.mustrysolutions.powerchartultra": {
-    "filename": "/third-party-modules/PowerChart-Ultra-1.3.0.modl",
+    "filename": "/third-party-modules/PowerChart-Ultra-1.4.0.modl",
     "onStartup": "enabled",
     "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
     "licenseAgreementHash": 2475625114
