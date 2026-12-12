@@ -12,39 +12,57 @@
     overflow-y: auto;
     gap: 3px;
 }
-.psc-BtBrand {font-size: 25px; font-weight: 650; letter-spacing: -.7px}
-.psc-BtKicker {color: #6de0c1; font-size: 11px; font-weight: 700; letter-spacing: 1.65px}
+.psc-BtRow {gap: 6px}
+.psc-BtPanel {padding-bottom: 4px}
+.psc-BtRail button > div {justify-content: flex-start !important}
+.psc-BtRail .psc-BtChoice > div {justify-content: center !important}
+.psc-BtBrand {font-size: 24px; font-weight: 650; letter-spacing: -.7px}
+.psc-BtKicker {color: #82e7d2; font-size: 11px; font-weight: 700; letter-spacing: 1.15px}
 .psc-BtTitle {color: #b6cdd6; font-size: 13px; font-weight: 600; padding-top: 6px}
-.psc-BtCampaign {font-size: 13px; border: 0; border-radius: 5px; background: white; color: #173747}
+.psc-BtCampaign, .psc-BtPicker {font-size: 13px; border: 0; border-radius: 5px; background: white; color: #173747}
 .psc-BtSmall {font-size: 12px; color: #b6cdd6}
-.psc-BtOp {font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: pre}
-.psc-BtChoice, .psc-BtToggle {
+.psc-BtRail button, .psc-BtMain .psc-BtRow button {box-shadow: none; border-radius: 5px; font-size: 13px; font-weight: 550; padding: 0 9px}
+.psc-BtRail button:focus-visible, .psc-BtMain .psc-BtRow button:focus-visible {outline: 2px solid #269ef7; outline-offset: -2px}
+.psc-BtRail button {
+    display: flex; align-items: center;
     background: #1c3e4e;
     color: #edf6fa;
     border: 1px solid #335666;
-    border-radius: 5px;
-    box-shadow: none;
-    font-size: 14px;
-    font-weight: 500;
     white-space: pre;
     justify-content: flex-start;
-    padding: 0 11px;
+    text-align: left;
 }
-.psc-BtToggle {font-size: 13px}
-.psc-BtToggle::before {content: "+"; font-size: 18px; margin-right: 8px; color: #6de0c1}
-.psc-BtToggle.psc-BtActive::before {content: "✓"; color: #123849}
-.psc-BtChoice:hover, .psc-BtToggle:hover {background: #305767}
-.psc-BtRail .psc-BtActive {background: #7de4cd; border-color: #7de4cd; color: #123849; font-weight: 600}
-.psc-BtResult {font-size: 14px; font-weight: 500}
-.psc-BtMain {min-width: 720px; overflow: auto; padding: 0 16px}
-.psc-BtHeader {align-items: center}
+.psc-BtRail .psc-BtOp {background: transparent; border-color: transparent; font-family: ui-monospace, Consolas, monospace; font-weight: 400}
+.psc-BtOp::after {content: "↗"; margin-left: auto; color: #86dbc9}
+.psc-BtRail .psc-BtToggle {font-size: 12.5px; line-height: 19px; white-space: pre-line}
+.psc-BtToggle::before {content: "+"; font-size: 18px; margin-right: 10px; color: #6de0c1}
+.psc-BtRail .psc-BtOn {position: relative; border-color: #61d6c3; background: #164b51}
+.psc-BtOn::before {content: "✓"; transform: translateY(-6px)}
+.psc-BtOn::after {content: ""; position: absolute; width: 21px; top: 36px; left: 5px; height: 2px; color: #82e7d2}
+.psc-BtLine1::after {background: repeating-linear-gradient(to right, currentColor 0 6px, transparent 6px 10px)}
+.psc-BtLine2::after {background: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 5px)}
+.psc-BtLine3::after {background: repeating-linear-gradient(to right, currentColor 0 9px, transparent 9px 12px, currentColor 12px 14px, transparent 14px 17px)}
+.psc-BtPaused::before {content: "Ⅱ"; color: #ffd594}
+.psc-BtRail button:hover {background: #305767}
+.psc-BtRail button.psc-BtActive {background: #7de4cd; border-color: #7de4cd; color: #123849; font-weight: 600}
+.psc-BtActive::after {color: #123849}
+.psc-BtMain {min-width: 846px; overflow: auto; padding: 0 16px}
 .psc-BtSelected {font-size: 19px; font-weight: 650; letter-spacing: -.3px}
-.psc-BtCount, .psc-BtClock {font-size: 14px; color: #40596c; justify-content: flex-end}
-.psc-BtCount {color: #006a62; font-weight: 600}
+.psc-BtMain .psc-BtRow button, .psc-BtPicker {height: 34px; background: white; border: 1px solid #c9d6de; color: #254456}
+.psc-BtMain .psc-BtRow button:hover:not(.psc-BtActive):not(.psc-BtStat) {border-color: #02766e; color: #00645d}
+.psc-BtTab {white-space: nowrap}
+.psc-BtMain button.psc-BtTool {color: #00675f}
+.psc-BtMain button.psc-BtActive {background: #00675f; color: white; border-color: #00675f}
+.psc-BtCount, .psc-BtClock {font-size: 14px; color: #40596c}
+.psc-BtCount {color: #006a62; font-weight: 600; justify-content: flex-end}
+.psc-BtLimits {font-size: 13px; color: #27465b; font-weight: 600}
+.psc-BtMain button.psc-BtStat {background: #fff3da; color: #844006; border-color: #f0c687; height: 36px; font-size: 12.5px; padding: 0 3px}
+.psc-BtMain button.psc-BtStat:hover, .psc-BtMain button.psc-BtStat.psc-BtActive {background: #ffe2af; border-color: #a65c16}
+.psc-BtMain button.psc-BtStat:disabled {background: #e4efee; color: #20615b; border-color: transparent; opacity: 1}
 .psc-BtChart {border: 1px solid #d5dfe5; border-radius: 6px; background: white; overflow: hidden}
-.psc-BtFoot {justify-content: center}
-.psc-BtHistory {color: #006a62; font-size: 13px; font-weight: 600}
-.psc-BtGuide {color: #41586a; font-size: 13px}
+.psc-BtTable {font-size: 13px; color: #254456; border: 0}
+.psc-BtGuide, .psc-BtHint {color: #41586a; font-size: 13px}
+.psc-BtHint {justify-content: center}
 @media (max-height: 760px) {
     .psc-BtRail {gap: 1px; padding-block: 6px}
 }
