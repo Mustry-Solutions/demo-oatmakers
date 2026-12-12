@@ -13,7 +13,7 @@ same path the manifest names on every gateway.
 | Module | Version | Source | sha256 |
 |---|---|---|---|
 | `Mustry_UI-0.10.0.modl` (`com.mustrysolutions.perspective.components`) | 0.10.0, free | [Mustry-Solutions/mustry-perspective-component-module](https://github.com/Mustry-Solutions/mustry-perspective-component-module/releases/tag/v0.10.0) release `v0.10.0` | `8de99a824b5e5d9dfe8a0352313ae0f0ee359e449dfcdc5c59c2073b5be5b79e` |
-| `PowerChart-Ultra-1.3.0.modl` (`com.mustrysolutions.powerchartultra`) | 1.3.0, free | [Mustry-Solutions/ignition-powerchart-ultra-module](https://github.com/Mustry-Solutions/ignition-powerchart-ultra-module/releases/tag/v1.3.0) release `v1.3.0` | `a64a3dc1e216bf5c27cb8ee4cdf81a865ff64e105791dd3dbddcff2ca64273fa` |
+| `PowerChart-Ultra-1.4.0.modl` (`com.mustrysolutions.powerchartultra`) | 1.4.0, free | [Mustry-Solutions/ignition-powerchart-ultra-module](https://github.com/Mustry-Solutions/ignition-powerchart-ultra-module/releases/tag/v1.4.0) release `v1.4.0` | `b716e2591074599ad21d8ebbe9639aa77551a2ccf19f9cbbeabc7ac5f7c97bc5` |
 | `TimescaleDB-Historian-1.0.22.modl` (`com.mustrysolutions.timescaledb`) | 1.0.22, licensed (runs in trial mode until a licence is activated) | [Mustry-Solutions/timescaledb-historian-module](https://github.com/Mustry-Solutions/timescaledb-historian-module/releases/tag/v1.0.22) release `v1.0.22` | `568b34ee4865a4a187a40b2529f05c799322bc2225c1e1f0fe18e633bf0bc337` |
 | `Project-Scan-Endpoint-1.0.0.modl` (`project-scan-endpoint`) | 1.0.0, free, MIT | [bw-design-group/ignition-project-scan-endpoint](https://github.com/bw-design-group/ignition-project-scan-endpoint/releases/tag/v1.0.0) release `v1.0.0` | `f0ffb9cf90f0dfb55647080399c4699a32d6ded0387e0142b7c1cb6212806722` |
 

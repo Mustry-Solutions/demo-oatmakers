@@ -1,7 +1,7 @@
 {
   "custom": {
     "slot": 3,
-    "campaign": 8,
+    "campaign": 5,
     "golden": false,
     "previous": false,
     "older": false,
@@ -63,7 +63,8 @@
           "struct": {
             "timeline": "{view.custom.data.timeline}",
             "start": "try({/root/Workspace/Trend.props.output.start}, 0)",
-            "end": "try({/root/Workspace/Trend.props.output.end}, 0)"
+            "end": "try({/root/Workspace/Trend.props.output.end}, 0)",
+            "dataStart": "try({/root/Workspace/Trend.props.output.dataStart}, 0)"
           },
           "waitOnAll": true
         },
@@ -763,12 +764,66 @@
             }
           },
           {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "LimitsExample"
+            },
+            "props": {
+              "text": "Recipe limits + Range",
+              "style": {
+                "classes": "BtExample"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "34px"
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tsystem.perspective.navigate(url=self.view.custom.data.examples.limits)"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CapsuleExample"
+            },
+            "props": {
+              "text": "Capsule Time + golden reference",
+              "style": {
+                "classes": "BtExample"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "34px"
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tsystem.perspective.navigate(url=self.view.custom.data.examples.capsule)"
+                  }
+                }
+              }
+            }
+          },
+          {
             "type": "ia.display.label",
             "meta": {
               "name": "Method"
             },
             "props": {
-              "text": "Same product and dryer. Limits follow the recipe in effect for each batch.",
+              "text": "Examples reset the chart. Close Capsule Time with × before switching batches.",
               "style": {
                 "classes": "BtSmall"
               }
@@ -1673,7 +1728,7 @@
                   "name": "Help0"
                 },
                 "props": {
-                  "text": "Campaign   /   Three consecutive batches of one product on one dryer. Dryer history shows all six campaigns and cleaning.",
+                  "text": "Recipe limits + Range   /   The brush covers minutes 50 to 70. Zoom to it or drag with Range to measure another interval.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1689,7 +1744,7 @@
                   "name": "Help1"
                 },
                 "props": {
-                  "text": "Explore   /   Pick a campaign and batch. Click an operation or amber peak to zoom. Batch restores the full run.",
+                  "text": "Range   /   Count includes stored readings. Avg and Beyond follow the line. The amber totals hold each reading for 30 seconds.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1705,7 +1760,7 @@
                   "name": "Help2"
                 },
                 "props": {
-                  "text": "Compare   /   Add runs on the left. Dashed traces align by elapsed time. Wider views pause overlays.",
+                  "text": "Compare   /   Add runs on the left to align batch starts. Wider views pause overlays. Click a batch, operation or amber peak to zoom.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1721,7 +1776,7 @@
                   "name": "Help3"
                 },
                 "props": {
-                  "text": "Measure A/B   /   Choose two sample times for changes and arithmetic means. Graph pins and the range brush work separately.",
+                  "text": "Capsule Time   /   Compare Dry with the golden run. Open Pens, find Drying and use the star to pin another period. Edit its name there.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1737,7 +1792,7 @@
                   "name": "Help4"
                 },
                 "props": {
-                  "text": "Chart   /   Click, then Ctrl+click for two pins. Use Range for stats. Select 3 plots, then A plot per pen for four bands.",
+                  "text": "Measure A/B   /   Pick two sample times for changes and arithmetic means. Click, then Ctrl+click in the chart for independent pins.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1753,7 +1808,7 @@
                   "name": "Help5"
                 },
                 "props": {
-                  "text": "Pens   /   Hover a legend entry and click its pencil to edit the pen. Use Pens for visibility and axis settings.",
+                  "text": "Plots   /   Choose A plot per pen for four bands. Click a legend pencil for line style, limits and axis bounds.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1769,7 +1824,7 @@
                   "name": "Help6"
                 },
                 "props": {
-                  "text": "Export   /   Choose CSV or Excel for visible primary data. Overlays are excluded. Limit times hold each reading for 30 s.",
+                  "text": "Export   /   CSV and Excel use actual timestamps for primary data. Overlays are excluded.",
                   "style": {
                     "classes": "BtGuide"
                   }
@@ -1804,7 +1859,7 @@
               "configuration": "live",
               "chartUrl": "",
               "newChartUrl": "",
-              "urlState": false,
+              "urlState": true,
               "initial": {
                 "pens": [],
                 "span": "2h",
@@ -1812,74 +1867,7 @@
                 "stacked": true
               },
               "timeZone": "UTC",
-              "boundPens": [
-                {
-                  "id": "temperature",
-                  "name": "Temperature",
-                  "data": [],
-                  "unit": "\u00b0C",
-                  "color": "#cc4e30",
-                  "format": "0.0",
-                  "gapAfter": "30s",
-                  "limits": {}
-                },
-                {
-                  "id": "setpoint",
-                  "name": "Setpoint",
-                  "data": [],
-                  "unit": "\u00b0C",
-                  "color": "#586984",
-                  "format": "0.0",
-                  "gapAfter": "30s"
-                },
-                {
-                  "id": "flow",
-                  "name": "Air flow",
-                  "data": [],
-                  "unit": "m\u00b3/h",
-                  "color": "#1768c4",
-                  "format": "0.0",
-                  "gapAfter": "30s"
-                },
-                {
-                  "id": "humidity",
-                  "name": "Humidity",
-                  "data": [],
-                  "unit": "% RH",
-                  "color": "#008477",
-                  "format": "0.0",
-                  "gapAfter": "30s",
-                  "limits": {}
-                },
-                {
-                  "id": "Step",
-                  "name": "Step",
-                  "data": [],
-                  "discrete": true,
-                  "states": {}
-                },
-                {
-                  "id": "Operation",
-                  "name": "Operation",
-                  "data": [],
-                  "discrete": true,
-                  "states": {}
-                },
-                {
-                  "id": "Batch",
-                  "name": "Batch",
-                  "data": [],
-                  "discrete": true,
-                  "states": {}
-                },
-                {
-                  "id": "Campaign",
-                  "name": "Campaign",
-                  "data": [],
-                  "discrete": true,
-                  "states": {}
-                }
-              ],
+              "boundPens": [],
               "range": {},
               "compareTo": [],
               "panel": {
@@ -1889,7 +1877,17 @@
               "style": {
                 "classes": "BtChart"
               },
-              "annotations": []
+              "annotations": [],
+              "brushColumns": [
+                "min",
+                "max",
+                "avg",
+                "count",
+                "beyond",
+                "delta",
+                "first",
+                "last"
+              ]
             },
             "position": {
               "shrink": 0,
@@ -1937,118 +1935,6 @@
                   ]
                 }
               },
-              "props.boundPens[0].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.temperature.data"
-                  }
-                }
-              },
-              "props.boundPens[0].limits": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.temperature.limits"
-                  }
-                }
-              },
-              "props.boundPens[1].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.setpoint.data"
-                  }
-                }
-              },
-              "props.boundPens[2].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.flow.data"
-                  }
-                }
-              },
-              "props.boundPens[3].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.humidity.data"
-                  }
-                }
-              },
-              "props.boundPens[3].limits": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.humidity.limits"
-                  }
-                }
-              },
-              "props.boundPens[4].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Step.data"
-                  }
-                }
-              },
-              "props.boundPens[4].states": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Step.states"
-                  }
-                }
-              },
-              "props.boundPens[5].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Operation.data"
-                  }
-                }
-              },
-              "props.boundPens[5].states": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Operation.states"
-                  }
-                }
-              },
-              "props.boundPens[6].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Batch.data"
-                  }
-                }
-              },
-              "props.boundPens[6].states": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Batch.states"
-                  }
-                }
-              },
-              "props.boundPens[7].data": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Campaign.data"
-                  }
-                }
-              },
-              "props.boundPens[7].states": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.plot.pens.Campaign.states"
-                  }
-                }
-              },
               "props.quickRanges": {
                 "binding": {
                   "type": "property",
@@ -2073,6 +1959,14 @@
                       "code": "\treturn value[\"markers\"] if value[\"panel\"] == \"measure\" else []"
                     }
                   ]
+                }
+              },
+              "props.boundPens": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens"
+                  }
                 }
               }
             }

@@ -66,3 +66,5 @@
 @media (max-height: 760px) {
     .psc-BtRail {gap: 1px; padding-block: 6px}
 }
+.psc-BtRail .psc-BtExample {color: #82e7d2; border-color: #468880}
+.psc-BtExample::after {content: "↗"; margin-left: auto}

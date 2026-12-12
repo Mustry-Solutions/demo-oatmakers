@@ -1,5 +1,18 @@
 """Read-only drying records. All intervals are half-open and all clocks are UTC."""
+import base64
+import json
 from datetime import datetime
+
+_SIGNALS = (
+    ('temperature', 'Temperature', u'°C', '#cc4e30'),
+    ('setpoint', 'Setpoint', u'°C', '#586984'),
+    ('flow', 'Air flow', u'm³/h', '#1768c4'),
+    ('humidity', 'Humidity', '% RH', '#008477'),
+)
+_LANES = ('Step', 'Operation', 'Batch', 'Campaign')
+_LEVELS = (('temperature', 'temp_hi', 'Recipe temperature', u'°C'),
+           ('humidity', 'rh_hi', 'Recipe humidity', '% RH'))
+
 
 # The two recipe revisions apply on the run date, including for the same dryer.
 _CATALOG = """
@@ -126,7 +139,7 @@ def campaigns():
 
 
 def _lanes(sources, dryer, start, end):
-    lanes = dict((name, []) for name in ('Step', 'Operation', 'Batch', 'Campaign'))
+    lanes = dict((name, []) for name in _LANES)
     for row in _query(_CATALOG + _EVENTS, [sources, dryer, start, end]):
         lane, stamp, state = row['lane'], long(row['ms']), row['state']
         points = lanes[lane]
@@ -148,7 +161,7 @@ def _lanes(sources, dryer, start, end):
     for _, state in lanes['Batch']:
         if state.startswith('B-'):
             colors[state] = {'1': '#466b85', '2': '#35506c', '3': '#59758d'}[state[-1]]
-    for name in ('Step', 'Operation', 'Batch', 'Campaign'):
+    for name in _LANES:
         pens[name] = dict(data=lanes[name],
                          states=dict((v, {'label': v, 'color': colors.get(v, '#526681')})
                                      for t, v in lanes[name]))
@@ -233,6 +246,7 @@ def load(campaign, slot, golden, previous, older):
     styles = dict((key, 'BtLine%d' % (references.index(run[key])+1) if enabled else '')
                   for key, enabled in choices)
     return {
+        'examples': _examples(ranges, run, batches[run['golden']]),
         'styles': styles,
         'heading': u"%s   /   %s   /   %s" % (run['batch'], run['product'], run['dryer']),
         'batch': run['batch'], 'campaignTime': _period(*ranges['campaign']),
@@ -253,6 +267,37 @@ def load(campaign, slot, golden, previous, older):
         'limits': u"%s   /   Recipe v%d" % (run['batch'], run['rev']),
         'hot': hot, 'humid': humid, 'hasHot': 'hot' in ranges, 'hasHumid': 'humid' in ranges
     }
+
+
+def _examples(ranges, run, golden):
+    # PCU links carry chart pen ids. A bound pen's own limits only accept numbers,
+    # and a condition defined through props.view.inputs can only add tag paths.
+    pens = [dict(id='p%d' % i, kind='bound', ref=key, color=color)
+            for i, (key, name, unit, color) in enumerate(_SIGNALS, 1)]
+    pens.extend(dict(id='p%d' % i, kind='bound', ref=key, line='step')
+                for i, key in enumerate(_LANES, len(pens)+1))
+    ids = dict((p['ref'], p) for p in pens)
+    for i, (signal, key, name, unit) in enumerate(_LEVELS, len(pens)+1):
+        pen = dict(id='p%d' % i, kind='bound', ref=key, visible=False, line='step')
+        pens.append(pen)
+        ids[signal]['limits'] = dict(draw='both', pens={'hi': pen['id']})
+
+    def link(scope, **options):
+        start, end = ranges[scope]
+        chart = dict(options, pens=pens, start=start, end=end, stacked=True)
+        return '#pcu=1.' + base64.urlsafe_b64encode(json.dumps(chart).encode('utf-8')).decode('ascii').rstrip('=')
+
+    # Range includes both endpoints. Start with the same samples as Measure A/B.
+    limits = link('dryer', brushes=[dict(start=run['ms'] + 50*60000, end=run['ms'] + 70*60000)])
+    pens.append(dict(id='k1', kind='cond', name='Drying', expr='{Operation} = "Dry"',
+                     inputs=[dict(name='Operation', pen=ids['Operation']['id'])]))
+    # Apply the same operation offsets to the earlier qualification run.
+    offset = run['ms'] - golden['ms']
+    start, end = ranges['op1']
+    reference = dict(name='Golden ' + golden['batch'], start=start-offset, end=end-offset)
+    capsule = link('campaign', view=dict(mode='capsule', cond='k1',
+                   pick={'starts': [start]}, refs=[reference]))
+    return dict(limits=limits, capsule=capsule)
 
 
 def focus(view, target, slot=None):
@@ -288,8 +333,8 @@ def measure(value):
     a, b = int(value['a']), int(value['b'])
     span = points[min(a, b):max(a, b)+1]
     rows = []
-    for key, label in (('temperature', u'Temperature (°C)'), ('setpoint', u'Setpoint (°C)'),
-                       ('flow', u'Air flow (m³/h)'), ('humidity', 'Humidity (% RH)')):
+    for key, name, unit, color in _SIGNALS:
+        label = u'%s (%s)' % (name, unit)
         series = [p[key] for p in span]
         first, last = points[a][key], points[b][key]
         rows.append({'Signal': label, 'A': '%.2f' % first, 'B': '%.2f' % last,
@@ -309,28 +354,43 @@ def plot(window):
     focused = timeline['start'] <= start < end <= timeline['end']
     visible = [r for r in timeline['runs'] if r['ms'] < end and r['finish'] > start]
     names = [r['batch'] for r in visible]
-    if focused:
-        names.extend(timeline['references'])
-    sources = ','.join(names)
-    pens = dict((key, {'data': []}) for key in ('temperature', 'setpoint', 'flow', 'humidity'))
+    # dataStart also covers comparisons and named periods pinned in Capsule Time.
+    earliest = min(start, long(window['dataStart'] or start))
+    runs = [r for r in timeline['runs'] if r['ms'] < end and r['finish'] > earliest]
+    sources = ','.join(r['batch'] for r in runs)
+    pens = [dict(id=key, name=name, unit=unit, color=color, format='0.0', gapAfter='30s', data=[])
+            for key, name, unit, color in _SIGNALS]
     count = 0
     for row in _query(_CATALOG + _SAMPLES, [sources]):
         stamp = long(row['ms'])
         count += start <= stamp < end
-        for key in pens:
-            pens[key]['data'].append([stamp, round(float(row[key]), 2)])
+        for pen in pens:
+            pen['data'].append([stamp, round(float(row[pen['id']]), 2)])
 
-    # A bound limit in 1.3 spans the entire plot. Never draw one across recipes.
+    lanes = _lanes(sources, timeline['dryer'], earliest, end)
+    operations = lanes['Operation']['data']
+    cleaning = any(state == 'Cleaning' and t < end and operations[i+1][0] > start
+                   for i, (t, state) in enumerate(operations[:-1]))
+    pens.extend(dict(lanes[name], id=name, name=name, discrete=True) for name in _LANES)
     limits = set((r['temp_hi'], r['rh_hi']) for r in visible)
-    for key, column in (('temperature', 'temp_hi'), ('humidity', 'rh_hi')):
-        pens[key]['limits'] = dict(hi=visible[0][column], draw='both') if len(limits) == 1 else {}
-    pens.update(_lanes(sources, timeline['dryer'], start, end))
-    cleaning = 'Cleaning' in pens['Operation']['states']
+    for signal, key, label, unit in _LEVELS:
+        # Keep the ordinary batch's numeric fallback. The example links use
+        # these stepped pens instead, with no level during a stop or after a run.
+        if len(limits) == 1 and not cleaning and visible[0]['ms'] <= start and end <= visible[-1]['finish']:
+            next(p for p in pens if p['id'] == signal)['limits'] = dict(hi=visible[0][key], draw='both')
+        steps = []
+        for i, run in enumerate(runs):
+            steps.append([run['ms'], run[key]])
+            if i+1 == len(runs) or run['finish'] < runs[i+1]['ms']:
+                steps.append([run['finish'], None])
+        pens.append(dict(id=key, name=label, unit=unit, visible=False, data=steps))
+    for pen in pens:
+        pen.update(start=earliest, end=end)
     scope = next((k for k, pair in timeline['ranges'].items() if pair[0] == start and pair[1] == end), 'custom')
     paused = bool(timeline['references']) and not focused
     if focused:
         heading = visible[0]['batch']
-        caption = 'Click and Ctrl+click for two pins. Use Measure A/B for exact values, changes and sample counts.'
+        caption = 'Drag with Range for Count and Beyond. Click, then Ctrl+click for two pins. Measure A/B uses exact samples.'
         if timeline['references']:
             starts = dict((r['batch'], r['ms']) for r in timeline['runs'])
             caption = 'Overlay starts (UTC)     ' + '     /     '.join(
@@ -345,7 +405,7 @@ def plot(window):
         if cleaning:
             caption = 'Includes a 1 h cleaning stop.   ' + caption
         if len(limits) > 1:
-            caption = 'Limits vary by recipe.   ' + caption
+            caption = 'Use Recipe limits + Range to see limits by batch.   ' + caption
     if paused:
         caption = ('Includes a 1 h cleaning stop.   ' if cleaning else '') + 'Comparison paused. Choose Batch to resume.'
     return {'pens': pens, 'count': '%d points per signal in view' % count, 'caption': caption,
