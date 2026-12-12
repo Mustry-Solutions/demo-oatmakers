@@ -4,7 +4,8 @@
     "campaign": 8,
     "golden": false,
     "previous": false,
-    "older": false
+    "older": false,
+    "recenter": false
   },
   "params": {},
   "propConfig": {
@@ -12,7 +13,11 @@
       "persistent": true
     },
     "custom.campaign": {
-      "persistent": true
+      "persistent": true,
+      "onChange": {
+        "enabled": null,
+        "script": "\t# Concurrent campaigns on different dryers can have identical start and end times.\n\tself.custom.recenter = not self.custom.recenter"
+      }
     },
     "custom.golden": {
       "persistent": true
@@ -40,6 +45,28 @@
           {
             "type": "script",
             "code": "\treturn drying.load(int(value['campaign']), int(value['slot']), value['golden'], value['previous'], value['older'])"
+          }
+        ]
+      }
+    },
+    "custom.recenter": {
+      "persistent": true
+    },
+    "custom.plot": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "struct": {
+            "timeline": "{view.custom.data.timeline}",
+            "start": "try({/root/Workspace/Trend.props.output.start}, 0)",
+            "end": "try({/root/Workspace/Trend.props.output.end}, 0)"
+          },
+          "waitOnAll": true
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn drying.plot(value)"
           }
         ]
       }
@@ -252,7 +279,7 @@
                   "type": "script",
                   "scope": "G",
                   "config": {
-                    "script": "\tself.view.custom.slot = 1"
+                    "script": "\tif self.view.custom.slot == 1:\n\t\tself.view.custom.recenter = not self.view.custom.recenter\n\telse:\n\t\tself.view.custom.slot = 1"
                   }
                 }
               }
@@ -297,7 +324,7 @@
                   "type": "script",
                   "scope": "G",
                   "config": {
-                    "script": "\tself.view.custom.slot = 2"
+                    "script": "\tif self.view.custom.slot == 2:\n\t\tself.view.custom.recenter = not self.view.custom.recenter\n\telse:\n\t\tself.view.custom.slot = 2"
                   }
                 }
               }
@@ -342,7 +369,7 @@
                   "type": "script",
                   "scope": "G",
                   "config": {
-                    "script": "\tself.view.custom.slot = 3"
+                    "script": "\tif self.view.custom.slot == 3:\n\t\tself.view.custom.recenter = not self.view.custom.recenter\n\telse:\n\t\tself.view.custom.slot = 3"
                   }
                 }
               }
@@ -357,7 +384,7 @@
               "style": {
                 "classes": "BtTitle"
               },
-              "text": "Operations"
+              "text": "Selected batch operations"
             },
             "position": {
               "shrink": 0,
@@ -497,7 +524,7 @@
                   "type": "script",
                   "scope": "G",
                   "config": {
-                    "script": "\tself.view.custom.golden = not self.view.custom.golden"
+                    "script": "\tif not self.view.custom.plot.focused:\n\t\tself.view.custom.recenter = not self.view.custom.recenter\n\tself.view.custom.golden = not self.view.custom.golden"
                   }
                 }
               }
@@ -542,7 +569,7 @@
                   "type": "script",
                   "scope": "G",
                   "config": {
-                    "script": "\tself.view.custom.previous = not self.view.custom.previous"
+                    "script": "\tif not self.view.custom.plot.focused:\n\t\tself.view.custom.recenter = not self.view.custom.recenter\n\tself.view.custom.previous = not self.view.custom.previous"
                   }
                 }
               }
@@ -587,7 +614,7 @@
                   "type": "script",
                   "scope": "G",
                   "config": {
-                    "script": "\tself.view.custom.older = not self.view.custom.older"
+                    "script": "\tif not self.view.custom.plot.focused:\n\t\tself.view.custom.recenter = not self.view.custom.recenter\n\tself.view.custom.older = not self.view.custom.older"
                   }
                 }
               }
@@ -602,7 +629,7 @@
               "style": {
                 "classes": "BtTitle"
               },
-              "text": "Batch limits"
+              "text": "Selected batch limits"
             },
             "position": {
               "shrink": 0,
@@ -804,21 +831,10 @@
                 "propConfig": {
                   "props.text": {
                     "binding": {
-                      "type": "expr-struct",
+                      "type": "property",
                       "config": {
-                        "struct": {
-                          "batchStart": "{view.custom.data.range.start}",
-                          "start": "try({/root/Workspace/Trend.props.output.start},0)",
-                          "end": "try({/root/Workspace/Trend.props.output.end},0)"
-                        },
-                        "waitOnAll": true
-                      },
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\treturn drying.visible_count(value)"
-                        }
-                      ]
+                        "path": "view.custom.plot.count"
+                      }
                     }
                   }
                 }
@@ -933,10 +949,21 @@
             "propConfig": {
               "props.range": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr-struct",
                   "config": {
-                    "path": "view.custom.data.range"
-                  }
+                    "struct": {
+                      "batch": "{view.custom.data.range}",
+                      "quick": "{view.custom.data.quick[0]}",
+                      "recenter": "{view.custom.recenter}"
+                    },
+                    "waitOnAll": true
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\t# Alternate equivalent absolute ranges to refocus even when the same batch is clicked again.\n\treturn value['quick'] if value['recenter'] else value['batch']"
+                    }
+                  ]
                 }
               },
               "props.compareTo": {
@@ -946,7 +973,8 @@
                     "struct": {
                       "start": "{this.props.output.start}",
                       "offsets": "{view.custom.data.offsets}",
-                      "earliest": "try({this.props.output.dataStart}, 0)"
+                      "earliest": "try({this.props.output.dataStart}, 0)",
+                      "focused": "try({view.custom.plot.focused}, false)"
                     },
                     "waitOnAll": true
                   },
@@ -962,7 +990,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.temperature.data"
+                    "path": "view.custom.plot.pens.temperature.data"
                   }
                 }
               },
@@ -970,7 +998,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.temperature.limits"
+                    "path": "view.custom.plot.pens.temperature.limits"
                   }
                 }
               },
@@ -978,7 +1006,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.setpoint.data"
+                    "path": "view.custom.plot.pens.setpoint.data"
                   }
                 }
               },
@@ -986,7 +1014,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.flow.data"
+                    "path": "view.custom.plot.pens.flow.data"
                   }
                 }
               },
@@ -994,7 +1022,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.humidity.data"
+                    "path": "view.custom.plot.pens.humidity.data"
                   }
                 }
               },
@@ -1002,7 +1030,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.humidity.limits"
+                    "path": "view.custom.plot.pens.humidity.limits"
                   }
                 }
               },
@@ -1010,7 +1038,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Step.data"
+                    "path": "view.custom.plot.pens.Step.data"
                   }
                 }
               },
@@ -1018,7 +1046,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Step.states"
+                    "path": "view.custom.plot.pens.Step.states"
                   }
                 }
               },
@@ -1026,7 +1054,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Operation.data"
+                    "path": "view.custom.plot.pens.Operation.data"
                   }
                 }
               },
@@ -1034,7 +1062,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Operation.states"
+                    "path": "view.custom.plot.pens.Operation.states"
                   }
                 }
               },
@@ -1042,7 +1070,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Batch.data"
+                    "path": "view.custom.plot.pens.Batch.data"
                   }
                 }
               },
@@ -1050,7 +1078,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Batch.states"
+                    "path": "view.custom.plot.pens.Batch.states"
                   }
                 }
               },
@@ -1058,7 +1086,7 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Campaign.data"
+                    "path": "view.custom.plot.pens.Campaign.data"
                   }
                 }
               },
@@ -1066,7 +1094,15 @@
                 "binding": {
                   "type": "property",
                   "config": {
-                    "path": "view.custom.data.pens.Campaign.states"
+                    "path": "view.custom.plot.pens.Campaign.states"
+                  }
+                }
+              },
+              "props.quickRanges": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.quick"
                   }
                 }
               }
@@ -1084,6 +1120,32 @@
               }
             },
             "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "History"
+                },
+                "props": {
+                  "style": {
+                    "classes": "BtHistory"
+                  },
+                  "text": ""
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "22px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.plot.caption"
+                      }
+                    }
+                  }
+                }
+              },
               {
                 "type": "ia.display.label",
                 "meta": {
@@ -1119,7 +1181,7 @@
             ],
             "position": {
               "shrink": 0,
-              "basis": "58px"
+              "basis": "78px"
             }
           }
         ],
