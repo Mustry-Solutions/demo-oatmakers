@@ -105,15 +105,16 @@ def _users():
 
 
 def ensure():
-	"""Creates the demo users, the Historians tags and the live marker once."""
-	if _state['ready']:
-		return True
-	_users()
+	"""Restore the generated trend tags if a config scan removed them between ticks."""
+	if not _state['ready']:
+		_users()
 	if not system.tag.exists(path(PROVIDERS[-1], LINES[-1], SIGNALS[-1][0])):
 		system.tag.configure(ROOT[:ROOT.index(']') + 1], [{'name': ROOT.split(']')[1], 'tagType': 'Folder',
 			'tags': [_tags(p) for p in PROVIDERS] + [{'name': '_LiveSince', 'tagType': 'AtomicTag',
 			'valueSource': 'memory', 'dataType': 'DateTime',
 			'documentation': 'When the live feed first wrote these tags: backfill() stops here.'}]}], 'm')
+		# The live signal shares the same generated folder and has its own timer.
+		_state['live'] = False
 		LOG.info('Created %s for %s' % (ROOT, ', '.join(PROVIDERS)))
 	_state['ready'] = True
 	return True

@@ -31,8 +31,8 @@ def chart(link):
 def plot(data, scope, earliest=None):
     start, end = data['ranges'][scope]
     result = drying['plot'](dict(timeline=data['timeline'], start=start, end=end, dataStart=earliest))
-    assert all(p['start'] == (earliest or start) and p['end'] == end for p in result['pens'])
-    return {p['id']: p for p in result['pens']}
+    assert result['start'] == (earliest or start) and result['end'] == end
+    return result['pens']
 
 
 drying['_query'] = query
@@ -41,11 +41,23 @@ assert data['batch'] == 'B-1053' and data['timeline']['references'] == ['G-01', 
 history = plot(data, 'dryer')
 limits = chart(data['examples']['limits'])
 by_id = {p['id']: p['ref'] for p in limits['pens']}
+# The chart must know the pen ids before SQL returns or its first link can save an empty chart.
+view_file = ROOT / 'projects/batch-trends/com.inductiveautomation.perspective/views/Analysis/view.json'
+workspace = json.loads(view_file.read_text())['root']['children'][1]
+trend = next(c for c in workspace['children'] if c['meta']['name'] == 'Trend')
+assert 'props.boundPens' not in trend['propConfig']
+definitions = {}
+for i, pen in enumerate(trend['props']['boundPens']):
+    definitions[pen['id']] = pen
+    for field in ('data', 'start', 'end'):
+        path = trend['propConfig']['props.boundPens[%d].%s' % (i, field)]['binding']['config']['path']
+        assert path == 'view.custom.plot.' + ('pens.%s.data' % pen['id'] if field == 'data' else field)
+assert set(definitions) == set(history) == set(by_id.values())
 levels = {p['ref']: by_id[p['limits']['pens']['hi']] for p in limits['pens'] if 'limits' in p}
 assert levels == {'temperature': 'temp_hi', 'humidity': 'rh_hi'}
 for signal, level in levels.items():
-    assert history[level]['unit'] == history[signal]['unit']
-    assert not history[level]['visible']
+    assert definitions[level]['unit'] == definitions[signal]['unit']
+    assert not definitions[level]['visible']
 steps = history['temp_hi']['data']
 assert [v for t, v in steps] == [71]*3 + [72]*3 + [69]*3 + [72]*3 + [69]*3 + [None] + [72]*3 + [None]
 assert steps[16][0] - steps[15][0] == 3600000
