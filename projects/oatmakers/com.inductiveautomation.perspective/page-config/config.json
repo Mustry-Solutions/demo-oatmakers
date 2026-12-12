@@ -147,6 +147,10 @@
     "/alarms": {
       "title": "Alarms",
       "viewPath": "Pages/Alarms"
+    },
+    "/notifications": {
+      "title": "Alarm notifications",
+      "viewPath": "Pages/Notifications"
     }
   },
   "sharedDocks": {

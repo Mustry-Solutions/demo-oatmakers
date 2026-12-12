@@ -15,6 +15,7 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/maintenance` | Mustry Calendar: cleaning, planned maintenance and inspections, repeating and single, with the built-in editor and an .ics export |
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
 | `/alarms` | Active alarms of the plant (Alarm Status Table) and the journal of what came and went (Alarm Journal Table); the header shows the number of active alarms on every page |
+| `/notifications` | Alarm Notifications module: trip the kiln fan, take the first channel down, and see the message retried, rerouted to the on-call phone and acknowledged in the name of the person notified |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -211,6 +212,51 @@ active alarms and the journal, the header dock counts the active ones on
 every page, and PowerChart Ultra's `timescale` configuration names the journal
 for its alarm overlay. Acknowledging on the Alarms page is open to every
 visitor, as the faceplate settings are.
+
+### Alarm notifications
+
+The Mustry Alarm Notifications module (`com.mustrysolutions.notify`) sends the
+alarms that name the pipeline `oatmakers/Mill`: the `Fault` alarm of every
+`Motor`, and the six alarms of `[default]OatMill/Notify/KilnTrip`, the staged
+trip of kiln fan FN401. The Notifications page (`/notifications`) shows what
+the module is for, a failure handled well:
+
+1. **Trip the kiln fan** writes an end time to `Notify/TripUntil`; `KilnTrip`
+   is true until then and raises its six alarms at once. The trip lasts 45
+   seconds and the fan rests 30 seconds before the next one.
+2. The pipeline waits 3 seconds and notifies the roster `ControlRoom` through
+   the notification profile `ControlRoom`, so one trip is one message.
+3. **Take the control room down** writes an end time to
+   `Notify/ControlRoomDownUntil`: for three minutes that channel answers 503.
+   The module tries three times, then falls back to the profile `OnCall`.
+4. **Acknowledge as the shift lead** presents the one-time token of a delivered
+   message to the module, which acknowledges the alarms in Ignition's alarm
+   manager in the name of the notified user.
+
+Both profiles are webhooks received by the gateway itself: the WebDev resource
+`api/notify` of the project, which accepts loopback requests only and stores
+every attempt with its answer in `oat_demo.notification` (migration 000009, the
+newest 400). The acknowledgement token stays in that table; the page
+acknowledges through `application.notify`, so a browser never sees a token.
+The trip and the outage are shared by every visitor, as the plant is.
+
+Three things here cannot be generated:
+
+- The pipeline is a binary resource
+  (`com.inductiveautomation.alarm-notification/alarm-pipelines/Mill/data.bin`)
+  that only the Designer writes. It holds one Notification block: profile
+  `ControlRoom`, roster `ControlRoom`, consolidation on with a delay of 3 and
+  a frequency of 5 seconds. To change it, open the project in the Designer,
+  edit the pipeline, save, and commit `data.bin` and its `resource.json`; a
+  Designer save also rewrites the generated `page-config`, so run
+  `tools/demo/build_views.py` afterwards.
+- The module only delivers to a user who has a contact of the channel's type.
+  That user is `shift.lead` in the user source `oncall`, which exists for this
+  alone: it has no password and no role, and the identity provider signs
+  people in from `default` only. It ships with the configuration; the
+  gateway's own users in `default` still never do.
+- The module is commercial. Without a licence it delivers during Ignition's
+  two-hour trial and then stops, and the page shows alarms that reach nobody.
 
 The `DemoContinuity` gateway timer writes the simulation into the process
 members every second. It finds the instances by browsing `[default]OatMill`,

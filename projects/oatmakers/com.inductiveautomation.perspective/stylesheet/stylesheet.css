@@ -198,3 +198,7 @@
 .psc-Hmi\/AlarmBell { background:transparent; border:1px solid transparent; border-radius:4px; color:#6d757c; font-size:12px; padding:2px 10px; height:28px; margin-right:14px; }
 .psc-Hmi\/AlarmBell > div { gap:6px; }
 .psc-Hmi\/AlarmBellActive { color:#b23b34; border-color:#e3b9b5; background:#fbeceb; font-weight:700; }
+
+.psc-Demo\/Fact { background:#fff; border:1px solid var(--demo-line); border-radius:6px; padding:12px 16px; gap:4px; }
+.psc-Demo\/FactValue { font-size:16px; font-weight:600; color:var(--demo-ink); font-variant-numeric:tabular-nums; }
+.psc-Demo\/Steps { font-size:13px; line-height:1.7; white-space:pre-line; }

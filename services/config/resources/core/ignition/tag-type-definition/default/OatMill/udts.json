@@ -170,7 +170,8 @@
             "priority": "High",
             "timeOnDelaySeconds": 5.0,
             "label": "Drive fault",
-            "setpointA": 1.0
+            "setpointA": 1.0,
+            "activePipeline": "oatmakers/Mill"
           }
         ]
       },
