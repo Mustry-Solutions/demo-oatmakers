@@ -62,6 +62,8 @@ PIPELINE='oatmakers/Mill'
 FAULT={'alarms':[alarm('Fault','Equality','High','Drive fault',setpointA=1.0,activePipeline=PIPELINE)]}
 # The staged trip of the Notifications page: one tag, the six alarms a kiln fan trip sets off.
 # TripUntil and ControlRoomDownUntil hold an end time (epoch ms) written by application.notify.
+# Links a visitor may cut (application.links, LINKS there): (name, title). One end-time tag each.
+LINKS=[]
 def trip_alarm(name,priority,label,path):
     return dict(alarm(name,'Equality',priority,label,setpointA=1.0,activePipeline=PIPELINE),timeOnDelaySeconds=0.0,displayPath=path)
 NOTIFY=[
@@ -141,3 +143,5 @@ def build_tags(area_tags):
         assert not missing,(area,sorted(missing))
         folder(root/area.title(),['udts.json'],sorted(tags.values(),key=lambda t:t['name']))
     folder(root/'Notify',['tags.json'],NOTIFY)
+    if LINKS:folder(root/'Links',['tags.json'],[{'name':name[:1].upper()+name[1:]+'DownUntil','tagType':'AtomicTag','valueSource':'memory','dataType':'Int8','value':0,
+        'documentation':'The link to the %s is down until this time (epoch ms).'%title} for name,title in LINKS])
