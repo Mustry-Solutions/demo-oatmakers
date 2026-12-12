@@ -163,6 +163,8 @@ def idle_guard():
     n=node(M+'screensaver.idleguard','IdleGuard',{'config':{'enabled':True,'timeoutSec':600,'mode':'pipes','wakeOnMove':True,'locale':'en-GB',
         # A plant dims an idle screen to a clock at night; the demo shows its mode at any hour.
         'burnIn':{'drift':True,'night':{'enabled':False,'from':'22:00','to':'06:00','mode':'clock','level':0.4}},
+        # Only the plant's own alarms reach a guard: every session has one, signed in or not.
+        'alarm':{'wakePriority':'High','pinPriority':'Medium','includeAcked':True,'sources':['*OatMill*'],'staleAfterSec':8},
         'modes':{'legend':True,'clock':{'title':'Oatmakers','showSeconds':False},'shuffle':{'modes':['pipes','aurora','halo','lava','synthwave'],'minutes':3}}},'data':{'lines':lines}},basis='0px')
     config={'props.config.enabled':expr('try({session.custom.screensaver.timeout}, 600) > 0'),
             'props.config.timeoutSec':expr('max(try({session.custom.screensaver.timeout}, 600), 30)'),
@@ -197,4 +199,8 @@ MUSTRY_CSS='''
 .psc-Demo\\/Colour { --cp-accent:var(--demo-accent); --cp-text:var(--demo-ink); --cp-border:var(--demo-line); --cp-bg:#fff; overflow:visible !important; }
 .psc-Demo\\/ColourField { gap:4px; overflow:visible !important; }
 .psc-Demo\\/Verdict { font-size:13px; line-height:1.6; white-space:pre-line; }
+.psc-Demo\\/AlarmTable { background:#fff; border:1px solid var(--demo-line); border-radius:4px; }
+.psc-Hmi\\/AlarmBell { background:transparent; border:1px solid transparent; border-radius:4px; color:#6d757c; font-size:12px; padding:2px 10px; height:28px; margin-right:14px; }
+.psc-Hmi\\/AlarmBell > div { gap:6px; }
+.psc-Hmi\\/AlarmBellActive { color:#b23b34; border-color:#e3b9b5; background:#fbeceb; font-weight:700; }
 '''

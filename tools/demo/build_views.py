@@ -234,13 +234,20 @@ for name,title,key,unit,hint in [('Age','LIVE DATA AGE','liveAgeSeconds','sec','
     card=embed(name,'Templates/Cards/Metric',{'title':title,'unit':unit,'hint':hint},basis='240px',grow=1);card['propConfig']={'props.params.value':prop('view.custom.health.'+key)};health_cards.append(card)
 page('Pages/Health','Demo health','Data freshness and automatic retention.',[flex('Metrics',health_cards,'row','Demo/Wrap'),label('Policy','One-second telemetry is retained for 6 hours. Minute history, recorded batch output and inspections are retained for at most 90 days or three calendar months.','Demo/Body')],custom={'health':{'liveAgeSeconds':'n/a','coverageDays':'n/a','lineCount':'n/a'}},config={'custom.health':struct_binding({'refresh':'now(5000)'},'\treturn application.demo.health()')})
 
+# Alarms: what is active now, and what happened, from the journal `Plant`.
+alarm_status=node('ia.display.alarmstatustable','Status',{'style':{'classes':'Demo/AlarmTable'}},basis='460px')
+alarm_journal=node('ia.display.alarmjournaltable','Journal',{'name':'Plant','style':{'classes':'Demo/AlarmTable'}},basis='420px')
+page('Pages/Alarms','Alarms','Active alarms of the plant, and the journal of what came and went.',[
+ panel('ActivePanel','Active alarms','Every instrument and silo alarms outside its limits, every drive on a fault. Move a limit on a faceplate and the alarm follows.',[alarm_status],grow=0),
+ panel('JournalPanel','Journal','Stored in the demo database for 90 days.',[alarm_journal],grow=0)],live_header=False)
+
 # Session settings: the theme applies to every page, popup and the navigation.
 theme_picker=select('Theme',THEMES,'session.custom.theme',width='40px');theme_picker['props']['style']['maxWidth']='320px'
 page('Pages/Settings','Settings','How the demo looks and behaves in this session.',[
  panel('Appearance','Theme','Standard follows high-performance HMI practice. Hello Kitty is the pink edition.',[theme_picker],grow=0)]+mustry.settings(select),live_header=False)
 
 mustry_routes=mustry.build_mustry_pages(page,select)
-routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada/Overview'),('/production','Production planning','Pages/Production'),('/performance','Performance','Pages/Performance'),('/line-stops','Line stops','Pages/LineStops'),('/quality','Quality & traceability','Pages/Quality'),('/operator','Batch output','Pages/Operator')]
+routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada/Overview'),('/production','Production planning','Pages/Production'),('/performance','Performance','Pages/Performance'),('/line-stops','Line stops','Pages/LineStops'),('/alarms','Alarms','Pages/Alarms'),('/quality','Quality & traceability','Pages/Quality'),('/operator','Batch output','Pages/Operator')]
 # PowerChart Ultra trends: the views under Trends/ are made by hand (not generated);
 # their routes and the Trends menu entry are generated here.
 trend_routes=[('/trends','Trends: both historians','Trends/Compare'),('/trends/timescale','Trends: TimescaleDB historian','Trends/Timescale'),('/trends/timescale/:chartId','Trend: TimescaleDB historian','Trends/Timescale'),('/trends/sql','Trends: SQL Historian','Trends/SQL'),('/trends/sql/:chartId','Trend: SQL Historian','Trends/SQL'),('/trends/dashboard','Trends: dashboard','Trends/Dashboard'),('/trends/conditions','Trends: conditions and Chain View','Trends/Conditions'),('/trends/speed','Historian speed','Trends/Speed'),('/trends/live','Trends: 200 ms live signal','Trends/Live')]
@@ -257,7 +264,7 @@ def item(title,target='',icon='',children=None):
 groups={}
 for route,title,_ in scada_routes:groups.setdefault(next(a[3] for a in AREAS if a[1]==route),[]).append(item(title,route))
 scada_menu=[item('Plant overview','/scada','material/dashboard')]+[item(g,icon=i,children=children) for (g,children),i in zip(groups.items(),['material/local_shipping','material/grain','material/layers','material/archive','material/build'])]
-menu_items=[item('Factory overview','/','material/home'),item('SCADA',icon='material/device_hub',children=scada_menu)]+[item(t,r,i) for (r,t,_),i in zip(routes[2:],['material/event','material/timeline','material/report','material/verified_user','material/assignment'])]
+menu_items=[item('Factory overview','/','material/home'),item('SCADA',icon='material/device_hub',children=scada_menu)]+[item(t,r,i) for (r,t,_),i in zip(routes[2:],['material/event','material/timeline','material/report','material/notifications','material/verified_user','material/assignment'])]
 # The pages around the other Mustry UI components sit next to the work they belong to.
 def after(title,entry):menu_items.insert(next(i for i,m in enumerate(menu_items) if m['label']['text']==title)+1,entry)
 after('Production planning',item('Maintenance calendar','/maintenance','material/build'))
@@ -289,9 +296,16 @@ for dock in config['sharedDocks'].get('left',[]):
 # A slim header dock on every page: where you are, and the session-wide label switch.
 titles={route:definition.get('title','') for route,definition in config['pages'].items()}
 where=label('Where','','Hmi/HeaderWhere');where['position']['grow']=1;where['propConfig']={'props.text':bind_script('page.props.path','\ttitles = system.util.jsonDecode('+json.dumps(json.dumps(titles))+')\n\treturn "OATMAKERS / " + titles.get(value, "").upper()')}
+bell=button('Alarms','',page='/alarms',classes='Hmi/AlarmBell')
+bell['props']['image']={'icon':{'path':'material/notifications','color':'#6d757c','style':{}},'position':'left','width':18,'height':18}
+ACTIVE='try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0)'
+bell['propConfig']={'props.text':expr('if(%s > 0, toString(%s) + " active", "No alarms")'%(ACTIVE,ACTIVE)),
+                    'props.image.icon.color':expr('if(try({[System]Gateway/Alarming/Active and Unacked}, 0) > 0, "#b23b34", "#6d757c")'),
+                    'props.style.classes':expr('if(try({[System]Gateway/Alarming/Active and Unacked}, 0) > 0, "Hmi/AlarmBell Hmi/AlarmBellActive", "Hmi/AlarmBell")')}
+bell['position']={'basis':'auto','shrink':0}
 switch=node('ia.input.toggle-switch','LabelSwitch',{'selected':True})
 switch['propConfig']={'props.selected':{'binding':{'type':'property','config':{'path':'session.custom.showLabels','bidirectional':True}}}}
-view('Docks/Header',theme_root(flex('root',[where,flex('Labels',[label('Caption','Labels','Demo/Muted'),switch],'row','Hmi/LabelToggle'),mustry.idle_guard()],'row','Hmi/HeaderDock')),height=40)
+view('Docks/Header',theme_root(flex('root',[where,bell,flex('Labels',[label('Caption','Labels','Demo/Muted'),switch],'row','Hmi/LabelToggle'),mustry.idle_guard()],'row','Hmi/HeaderDock')),height=40)
 config['sharedDocks']['top']=[{'anchor':'fixed','autoBreakpoint':0,'content':'push','handle':'hide','iconUrl':'','id':'header','modal':False,'resizable':False,'show':'visible','size':40,'viewParams':{},'viewPath':'Docks/Header'}]
 write(P/'page-config/config.json',config)
 write(P/'session-props/props.json',{'custom':{'showLabels':True,'demo':{'scadaLine':1,'scadaArea':'peeling','scadaMetric':'temperature'},'theme':'standard','lineColours':['','',''],'touch':False,'screensaver':{'mode':'pipes','timeout':600}},'props':{'theme':'light'}});resource(P/'session-props',['props.json'])

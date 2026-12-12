@@ -143,6 +143,10 @@
     "/recipes": {
       "title": "Recipes",
       "viewPath": "Pages/Recipes"
+    },
+    "/alarms": {
+      "title": "Alarms",
+      "viewPath": "Pages/Alarms"
     }
   },
   "sharedDocks": {
