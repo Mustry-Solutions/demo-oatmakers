@@ -1,0 +1,7 @@
+{
+  "title": "Batch trends",
+  "description": "Compare simulated drying cycles and their reference batches.",
+  "enabled": true,
+  "inheritable": false,
+  "parent": ""
+}

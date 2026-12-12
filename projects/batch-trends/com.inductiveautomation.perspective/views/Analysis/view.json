@@ -1,0 +1,1134 @@
+{
+  "custom": {
+    "slot": 3,
+    "campaign": 8,
+    "golden": false,
+    "previous": false,
+    "older": false
+  },
+  "params": {},
+  "propConfig": {
+    "custom.slot": {
+      "persistent": true
+    },
+    "custom.campaign": {
+      "persistent": true
+    },
+    "custom.golden": {
+      "persistent": true
+    },
+    "custom.previous": {
+      "persistent": true
+    },
+    "custom.older": {
+      "persistent": true
+    },
+    "custom.data": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "struct": {
+            "slot": "{view.custom.slot}",
+            "campaign": "{view.custom.campaign}",
+            "golden": "{view.custom.golden}",
+            "previous": "{view.custom.previous}",
+            "older": "{view.custom.older}"
+          },
+          "waitOnAll": true
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn drying.load(int(value['campaign']), int(value['slot']), value['golden'], value['previous'], value['older'])"
+          }
+        ]
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "style": {
+        "classes": "BtRoot"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Explorer"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "BtRail"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Brand"
+            },
+            "props": {
+              "style": {
+                "classes": "BtBrand"
+              },
+              "text": "Batch trends"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "39px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Type"
+            },
+            "props": {
+              "style": {
+                "classes": "BtKicker"
+              },
+              "text": "DRYING   /   SIMULATION"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "23px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CampaignLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "BtTitle"
+              },
+              "text": "Campaign"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "30px"
+            }
+          },
+          {
+            "type": "ia.input.dropdown",
+            "meta": {
+              "name": "Campaign"
+            },
+            "props": {
+              "value": 8,
+              "options": [],
+              "search": {
+                "enabled": false
+              },
+              "style": {
+                "classes": "BtCampaign"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.value": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.campaign",
+                    "bidirectional": true
+                  }
+                }
+              },
+              "props.options": {
+                "binding": {
+                  "type": "expr-struct",
+                  "config": {
+                    "struct": {
+                      "start": "now(0)"
+                    },
+                    "waitOnAll": true
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn drying.campaigns()"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Period"
+            },
+            "props": {
+              "style": {
+                "classes": "BtSmall"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.campaignTime"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BatchLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "BtTitle"
+              },
+              "text": "Batches"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "30px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Run1"
+            },
+            "props": {
+              "style": {
+                "classes": "BtChoice"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.batches[0]"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.slot} = 1, \"BtChoice BtActive\", \"BtChoice\")"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tself.view.custom.slot = 1"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Run2"
+            },
+            "props": {
+              "style": {
+                "classes": "BtChoice"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.batches[1]"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.slot} = 2, \"BtChoice BtActive\", \"BtChoice\")"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tself.view.custom.slot = 2"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Run3"
+            },
+            "props": {
+              "style": {
+                "classes": "BtChoice"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.batches[2]"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.slot} = 3, \"BtChoice BtActive\", \"BtChoice\")"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tself.view.custom.slot = 3"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "OperationsLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "BtTitle"
+              },
+              "text": "Operations"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "30px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Operation0"
+            },
+            "props": {
+              "style": {
+                "classes": "BtOp"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.operations[0]"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Operation1"
+            },
+            "props": {
+              "style": {
+                "classes": "BtOp"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.operations[1]"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Operation2"
+            },
+            "props": {
+              "style": {
+                "classes": "BtOp"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.operations[2]"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CompareLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "BtTitle"
+              },
+              "text": "Compare from start"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "30px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Golden"
+            },
+            "props": {
+              "style": {
+                "classes": "BtToggle"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.gold"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.golden}, \"BtToggle BtActive\", \"BtToggle\")"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tself.view.custom.golden = not self.view.custom.golden"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Previous"
+            },
+            "props": {
+              "style": {
+                "classes": "BtToggle"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.prior"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.previous}, \"BtToggle BtActive\", \"BtToggle\")"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tself.view.custom.previous = not self.view.custom.previous"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "Older"
+            },
+            "props": {
+              "style": {
+                "classes": "BtToggle"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.older"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.older}, \"BtToggle BtActive\", \"BtToggle\")"
+                  }
+                }
+              }
+            },
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tself.view.custom.older = not self.view.custom.older"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LimitsLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "BtTitle"
+              },
+              "text": "Batch limits"
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "30px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Limits"
+            },
+            "props": {
+              "style": {
+                "classes": "BtSmall"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.limits"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Heat"
+            },
+            "props": {
+              "style": {
+                "classes": "BtResult"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.hot"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Air"
+            },
+            "props": {
+              "style": {
+                "classes": "BtResult"
+              },
+              "text": ""
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "24px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.humid"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Method"
+            },
+            "props": {
+              "style": {
+                "classes": "BtSmall"
+              },
+              "text": "30 s samples, held until the next point."
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "26px"
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "basis": "264px"
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Workspace"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "BtMain"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Header"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": "BtHeader"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Selected"
+                },
+                "props": {
+                  "style": {
+                    "classes": "BtSelected"
+                  },
+                  "text": ""
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "245px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.data.heading"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Time"
+                },
+                "props": {
+                  "style": {
+                    "classes": "BtClock"
+                  },
+                  "text": ""
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "232px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.data.date"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Samples"
+                },
+                "props": {
+                  "style": {
+                    "classes": "BtCount"
+                  },
+                  "text": ""
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "196px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr-struct",
+                      "config": {
+                        "struct": {
+                          "batchStart": "{view.custom.data.range.start}",
+                          "start": "try({/root/Workspace/Trend.props.output.start},0)",
+                          "end": "try({/root/Workspace/Trend.props.output.end},0)"
+                        },
+                        "waitOnAll": true
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn drying.visible_count(value)"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "56px"
+            }
+          },
+          {
+            "type": "mustrysolutions.powerchartultra.chart",
+            "meta": {
+              "name": "Trend"
+            },
+            "props": {
+              "configuration": "live",
+              "chartUrl": "",
+              "newChartUrl": "",
+              "urlState": false,
+              "initial": {
+                "pens": [],
+                "span": "2h",
+                "live": false,
+                "stacked": true
+              },
+              "timeZone": "UTC",
+              "boundPens": [
+                {
+                  "id": "temperature",
+                  "name": "Temperature",
+                  "data": [],
+                  "unit": "\u00b0C",
+                  "color": "#cc4e30",
+                  "format": "0.0",
+                  "gapAfter": "30s",
+                  "limits": {}
+                },
+                {
+                  "id": "setpoint",
+                  "name": "Setpoint",
+                  "data": [],
+                  "unit": "\u00b0C",
+                  "color": "#586984",
+                  "format": "0.0",
+                  "gapAfter": "30s"
+                },
+                {
+                  "id": "flow",
+                  "name": "Air flow",
+                  "data": [],
+                  "unit": "m\u00b3/h",
+                  "color": "#1768c4",
+                  "format": "0.0",
+                  "gapAfter": "30s"
+                },
+                {
+                  "id": "humidity",
+                  "name": "Humidity",
+                  "data": [],
+                  "unit": "% RH",
+                  "color": "#008477",
+                  "format": "0.0",
+                  "gapAfter": "30s",
+                  "limits": {}
+                },
+                {
+                  "id": "Step",
+                  "name": "Step",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "Operation",
+                  "name": "Operation",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "Batch",
+                  "name": "Batch",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                },
+                {
+                  "id": "Campaign",
+                  "name": "Campaign",
+                  "data": [],
+                  "discrete": true,
+                  "states": {}
+                }
+              ],
+              "range": {},
+              "compareTo": [],
+              "panel": {
+                "open": false,
+                "width": 290
+              },
+              "style": {
+                "classes": "BtChart"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "545px",
+              "grow": 1
+            },
+            "version": 0,
+            "propConfig": {
+              "props.range": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.range"
+                  }
+                }
+              },
+              "props.compareTo": {
+                "binding": {
+                  "type": "expr-struct",
+                  "config": {
+                    "struct": {
+                      "start": "{this.props.output.start}",
+                      "offsets": "{view.custom.data.offsets}",
+                      "earliest": "try({this.props.output.dataStart}, 0)"
+                    },
+                    "waitOnAll": true
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn drying.comparisons(value)"
+                    }
+                  ]
+                }
+              },
+              "props.boundPens[0].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.temperature.data"
+                  }
+                }
+              },
+              "props.boundPens[0].limits": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.temperature.limits"
+                  }
+                }
+              },
+              "props.boundPens[1].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.setpoint.data"
+                  }
+                }
+              },
+              "props.boundPens[2].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.flow.data"
+                  }
+                }
+              },
+              "props.boundPens[3].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.humidity.data"
+                  }
+                }
+              },
+              "props.boundPens[3].limits": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.humidity.limits"
+                  }
+                }
+              },
+              "props.boundPens[4].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Step.data"
+                  }
+                }
+              },
+              "props.boundPens[4].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Step.states"
+                  }
+                }
+              },
+              "props.boundPens[5].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Operation.data"
+                  }
+                }
+              },
+              "props.boundPens[5].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Operation.states"
+                  }
+                }
+              },
+              "props.boundPens[6].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Batch.data"
+                  }
+                }
+              },
+              "props.boundPens[6].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Batch.states"
+                  }
+                }
+              },
+              "props.boundPens[7].data": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Campaign.data"
+                  }
+                }
+              },
+              "props.boundPens[7].states": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.data.pens.Campaign.states"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Guide"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "BtFoot"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Inspect"
+                },
+                "props": {
+                  "style": {
+                    "classes": "BtGuide"
+                  },
+                  "text": "Click, then Ctrl+click for two readings. Brush a span for duration, delta, min, max and average."
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "22px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Settings"
+                },
+                "props": {
+                  "style": {
+                    "classes": "BtGuide"
+                  },
+                  "text": "Use Zoom to on a brush for the point count above. Hover a legend pen to edit. Export offers CSV and Excel."
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "22px"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "58px"
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "basis": "0px",
+          "grow": 1
+        }
+      }
+    ]
+  }
+}
