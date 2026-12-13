@@ -16,6 +16,7 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
 | `/alarms` | Active alarms of the plant (Alarm Status Table) and the journal of what came and went (Alarm Journal Table); the header shows the number of active alarms on every page |
 | `/notifications` | Alarm Notifications module: trip the kiln fan, take the first channel down, and see the message retried, rerouted to the on-call phone and acknowledged in the name of the person notified |
+| `/integrations/secrets` | Secrets module: cut the link to Vault and see a key still resolve from the module's cache while the same Vault without a cache fails, then rotate the key and see the new version picked up |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -257,6 +258,88 @@ Three things here cannot be generated:
   gateway's own users in `default` still never do.
 - The module is commercial. Without a licence it delivers during Ignition's
   two-hour trial and then stops, and the page shows alarms that reach nobody.
+
+### Secrets
+
+The Mustry Secrets module (`com.mustrysolutions.secrets`) adds secret provider
+types to Ignition, among them HashiCorp Vault. A database connection, a device
+or a script names such a provider and a secret, as it does for the built-in
+providers. The Secrets page (`/integrations/secrets`) shows what the module
+adds to that: a secret store that goes away, and a gateway that keeps working.
+
+The service `vault` holds one made-up secret, `secret/demo/erp-api-key`: the
+API key of a fictional ERP. It holds nothing of the demo itself; the database
+password stays in the file provider `environment`. Two providers of the
+module's Vault type read that key through the link `vault`
+(`toxiproxy:8200`):
+
+| Provider | Cache | When Vault does not answer | Rotation check |
+|---|---|---|---|
+| `VaultCached` | 30 seconds in memory, and an encrypted last-known-good copy on the gateway's disk | serves the last-known-good copy | asks Vault for the version number every 10 seconds |
+| `VaultUncached` | none | fails (`STRICT`) | none |
+
+`VaultUncached` is the same module with its cache switched off. It stands for
+an integration that has none, and the page says so.
+
+Something has to need the key for an outage to matter. The gateway timer
+`SecretsProbe` (`application.vault.probe`) asks both providers for the key and
+signs in to a stand-in ERP with it: `oat_demo.erp_sign_in` (migration 000012),
+which only knows the SHA-256 of the keys it accepts. It runs every 5 seconds
+while a Secrets page is open and once a minute otherwise.
+
+1. **Cut the link to Vault** calls `application.links.cut('vault')`: two
+   minutes without Vault. `VaultCached` keeps resolving the key, first from
+   memory and then from its last-known-good copy, and the sign-in keeps
+   working. `VaultUncached` fails at once. The page counts both.
+2. **Restore the link** ends the outage early. The next read of either
+   provider goes to Vault again.
+3. **Rotate the key** writes a new random key to Vault and gives the ERP its
+   hash: at most once in 30 seconds, and not while the link is down, because
+   the gateway has no other way to Vault. `VaultUncached` reads the new
+   version at once; `VaultCached` learns it from its rotation check. The ERP
+   accepts the previous key for one more minute, as a rotation overlaps the
+   two in practice.
+
+Where a value came from, how old that copy is and which rotations were
+noticed is not measured by the page: it is the module's own audit trail. Both
+providers name the audit profile `Secrets`, which writes to
+`oat_demo.secret_audit` (the newest 600 records). The module never records a
+value, and the page never gets one: `application.vault` passes on the first
+eight characters of the key's hash and nothing else.
+
+What a visitor can reach is three fixed buttons; nothing is typed. The
+gateway holds two Vault tokens, both files read by the provider `environment`:
+
+| File in `/run/secrets/` | Who uses it | What Vault lets it do |
+|---|---|---|
+| `VAULT_READ_TOKEN` | the two providers | read `secret/demo/*` and its version numbers |
+| `VAULT_ROTATE_TOKEN` | the rotate button | write `secret/demo/erp-api-key`; it cannot read it |
+
+Vault runs in memory. Its start script (`ops/vault/start.sh`) initialises a
+new Vault at every start, enables one KV v2 engine, writes those two policies,
+creates the two tokens from the files and then revokes the root token: after
+that nothing holds more rights on this Vault than the two tokens. A restart
+forgets the key and its versions. The gateway notices that Vault and the ERP
+no longer agree and writes a new key within a minute; until then both
+providers fail, because the module never serves a copy of a secret that Vault
+says does not exist. The service has no host port and sits on a network of its
+own that only the proxy shares, so the gateway has no way to it but
+`toxiproxy:8200`.
+
+Three things to know:
+
+- The module is commercial. Without a licence it reads from Vault during
+  Ignition's two-hour trial; after that it serves cached values for 72 hours
+  and then nothing, and the page shows two failing providers.
+- The Vault provider has the cache built in. The module also has a provider
+  type *Cached Provider*, which wraps another provider of the gateway; it is
+  meant for providers without a cache of their own (the built-in Remote
+  provider), and the module warns when it wraps its own Vault type, so the
+  scene does not use it.
+- A database connection resolves its password when it starts and then keeps
+  its sessions, so an outage of the secret store shows first on what resolves
+  again: a script, a reconnect, a gateway that restarts. That is why the scene
+  uses a script that signs in every few seconds.
 
 ### Links a visitor may cut
 

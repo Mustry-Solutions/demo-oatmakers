@@ -63,7 +63,7 @@ FAULT={'alarms':[alarm('Fault','Equality','High','Drive fault',setpointA=1.0,act
 # The staged trip of the Notifications page: one tag, the six alarms a kiln fan trip sets off.
 # TripUntil and ControlRoomDownUntil hold an end time (epoch ms) written by application.notify.
 # Links a visitor may cut (application.links, LINKS there): (name, title). One end-time tag each.
-LINKS=[]
+LINKS=[('vault','secret store')]
 def trip_alarm(name,priority,label,path):
     return dict(alarm(name,'Equality',priority,label,setpointA=1.0,activePipeline=PIPELINE),timeOnDelaySeconds=0.0,displayPath=path)
 NOTIFY=[

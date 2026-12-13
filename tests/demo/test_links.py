@@ -52,6 +52,7 @@ sys.modules.update({'java': java, 'java.lang': java.lang})
 links = types.ModuleType('links')
 links.__dict__.update(system=system, long=int, unicode=str)
 exec(compile(SOURCE.read_text(), str(SOURCE), 'exec'), links.__dict__)
+links.LINKS.clear()   # the scenes' own links are theirs to test
 
 
 def check(ok, message):

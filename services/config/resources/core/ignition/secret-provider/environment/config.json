@@ -13,6 +13,16 @@
         "description": "Database password (local-development/secrets locally; mounted by the server stack on production)",
         "filePath": "/run/secrets/POSTGRES_PASSWORD",
         "fileType": "CLEARTEXT"
+      },
+      "VAULT_READ_TOKEN": {
+        "description": "Secrets scene: the token the two Vault providers log in with. It can only read the demo secrets (local-development/secrets locally; a file made by hand on production)",
+        "filePath": "/run/secrets/VAULT_READ_TOKEN",
+        "fileType": "CLEARTEXT"
+      },
+      "VAULT_ROTATE_TOKEN": {
+        "description": "Secrets scene: the token of the Rotate button. It can only write the one demo key (local-development/secrets locally; a file made by hand on production)",
+        "filePath": "/run/secrets/VAULT_ROTATE_TOKEN",
+        "fileType": "CLEARTEXT"
       }
     }
   }

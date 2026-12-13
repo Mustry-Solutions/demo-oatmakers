@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "description": "Secrets scene: Vault through the Mustry Secrets module, with its cache and last-known-good copy.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "uuid": "4f8663d2-49c2-404f-be96-c5afd9df5346",
+    "enabled": true
+  }
+}

@@ -19,7 +19,9 @@ PROXY = 'http://toxiproxy:8474'
 TAGS = '[default]OatMill/Links/'
 DOWN_SECONDS = 120
 # name: what the pages call it, where the gateway connects (toxiproxy:<port>) and where that leads.
-LINKS = {}
+LINKS = {
+	'vault': {'title': u'secret store', 'listen': '0.0.0.0:8200', 'upstream': 'vault:8200'},
+}
 LOG = system.util.getLogger('Oatmakers.Links')
 _pause = {'until': 0}
 
