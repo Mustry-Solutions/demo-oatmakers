@@ -2,8 +2,10 @@
 
 Prometheus and Grafana for the Observability page (`/integrations/observability`).
 The Mustry Observability module serves the gateway's metrics on `ignition:9464`;
-Prometheus scrapes them, Grafana shows them. Neither is part of the gateway
-payload that `deploy.yml` ships.
+Prometheus scrapes them, Grafana shows them. Both read this folder at
+`/etc/oatmakers/observability/`: locally a bind mount of this folder, on
+production the `scene-files` volume, which `deploy.yml` fills from the
+`oatmakers` tag (step "Ship the files of the scene services").
 
 | Path | What it is |
 |---|---|
@@ -51,11 +53,26 @@ no route. Grafana's container environment on production:
 ```yaml
 GRAFANA_ROOT_URL: "https://cloud.mustrysolutions.com/grafana/"
 GRAFANA_FRAME_ANCESTORS: "'self'"
-GOMEMLIMIT: 200MiB
+GOMEMLIMIT: 256MiB
+GF_PATHS_CONFIG: /etc/oatmakers/observability/grafana/grafana.ini
+GF_PATHS_PROVISIONING: /etc/oatmakers/observability/grafana/provisioning
 ```
 
-and the admin password as a file at `/run/secrets/GRAFANA_ADMIN_PASSWORD`. It
+with the volume `scene-files` mounted read-only at `/etc/oatmakers` and a
+memory limit of 320M
+
+It also gets the admin password as a file at `/run/secrets/GRAFANA_ADMIN_PASSWORD`. It
 is read once, when Grafana creates its database; nobody can sign in with it.
+
+### How the files get there
+
+The deploy ships this folder and `ops/vault/` into the volume
+`oatmakers-production_scene-files` as they are at the pinned `oatmakers` tag,
+so the release decides them, as it does for everything else. When they changed,
+it reloads Prometheus (SIGHUP) and restarts Grafana, and Vault only when its
+start script changed (a restart empties Vault; the gateway writes a new key
+within a minute). Until the production stack has the volume, the step skips
+with a warning.
 
 ## What a visitor can do in Grafana
 

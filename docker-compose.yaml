@@ -215,12 +215,14 @@ services:
     image: hashicorp/vault:2.2.2
     container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-vault
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "/usr/local/bin/start-vault.sh"]
+    # The start script sits at the same path on production, where the deploy
+    # ships ops/vault/ into the scene-files volume.
+    entrypoint: ["/bin/sh", "/etc/oatmakers/vault/start.sh"]
     environment:
       # Go's own ceiling, below the container's.
       GOMEMLIMIT: 96MiB
     volumes:
-      - ./ops/vault/start.sh:/usr/local/bin/start-vault.sh:ro
+      - ./ops/vault:/etc/oatmakers/vault:ro
       - ./local-development/secrets/VAULT_READ_TOKEN:/run/secrets/VAULT_READ_TOKEN:ro
       - ./local-development/secrets/VAULT_ROTATE_TOKEN:/run/secrets/VAULT_ROTATE_TOKEN:ro
     healthcheck:
@@ -249,7 +251,7 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-prometheus
     restart: unless-stopped
     command:
-      - --config.file=/etc/prometheus/prometheus.yml
+      - --config.file=/etc/oatmakers/observability/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=3d
       - --storage.tsdb.retention.size=200MB
@@ -258,8 +260,9 @@ services:
       - --query.max-samples=2000000
       - --log.level=warn
     volumes:
-      - ./services/observability/prometheus:/etc/prometheus:ro
-      - ./services/observability/pack/alert-rules.yml:/etc/prometheus-pack/alert-rules.yml:ro
+      # services/observability/ at the path where production has it: there
+      # the deploy ships it into the scene-files volume.
+      - ./services/observability:/etc/oatmakers/observability:ro
       - prometheus-data:/prometheus
     deploy:
       resources:
@@ -288,17 +291,19 @@ services:
       # (another port); on production it is the same one, so 'self' is enough.
       GRAFANA_FRAME_ANCESTORS: "'self' http://localhost:${GATEWAY_PORT:-8088}"
       # Go collects garbage before the container reaches its memory limit.
-      GOMEMLIMIT: 200MiB
+      GOMEMLIMIT: 256MiB
+      # The files of services/observability/grafana/, at the path where
+      # production has them (the scene-files volume, filled by the deploy).
+      GF_PATHS_CONFIG: /etc/oatmakers/observability/grafana/grafana.ini
+      GF_PATHS_PROVISIONING: /etc/oatmakers/observability/grafana/provisioning
     volumes:
-      - ./services/observability/grafana/grafana.ini:/etc/grafana/grafana.ini:ro
-      - ./services/observability/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./services/observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - ./services/observability:/etc/oatmakers/observability:ro
       # Local stand-in; production mounts its own file at the same path.
       - ./local-development/secrets/GRAFANA_ADMIN_PASSWORD:/run/secrets/GRAFANA_ADMIN_PASSWORD:ro
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 320M
     logging: *logging
     depends_on:
       - prometheus

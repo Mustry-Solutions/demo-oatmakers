@@ -12,8 +12,8 @@ global:
 
 rule_files:
   # The module's own rule pack, as released (services/observability/pack/).
-  - /etc/prometheus-pack/alert-rules.yml
-  - /etc/prometheus/rules/*.yml
+  - /etc/oatmakers/observability/pack/alert-rules.yml
+  - /etc/oatmakers/observability/prometheus/rules/*.yml
 
 scrape_configs:
   # The module's rule pack and dashboards expect this job name.

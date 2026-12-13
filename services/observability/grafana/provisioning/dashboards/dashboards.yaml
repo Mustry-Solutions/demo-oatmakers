@@ -1,4 +1,4 @@
-# The dashboards in /etc/grafana/dashboards, read-only: they cannot be changed
+# The dashboards in services/observability/grafana/dashboards/, read-only: they cannot be changed
 # or deleted in the browser, by anyone.
 apiVersion: 1
 providers:
@@ -8,5 +8,5 @@ providers:
     allowUiUpdates: false
     updateIntervalSeconds: 60
     options:
-      path: /etc/grafana/dashboards
+      path: /etc/oatmakers/observability/grafana/dashboards
       foldersFromFilesStructure: false
