@@ -203,4 +203,6 @@
 .psc-Demo\/FactValue { font-size:16px; font-weight:600; color:var(--demo-ink); font-variant-numeric:tabular-nums; }
 .psc-Demo\/Steps { font-size:13px; line-height:1.7; white-space:pre-line; }
 
+.psc-Demo\/Check { font-size:13px; line-height:1.6; color:var(--demo-ink); }
+
 .psc-Demo\/Frame { border:1px solid var(--demo-line); border-radius:4px; background:#fff; }

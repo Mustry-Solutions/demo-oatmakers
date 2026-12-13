@@ -16,9 +16,10 @@ struct_binding, bind_script, grid, select) and the helpers of this file (act, wi
 """
 from types import SimpleNamespace
 from view_primitives import *
+import scene_nats
 import scene_observability
 
-SCENES=[scene_observability]
+SCENES=[scene_nats,scene_observability]
 
 def act(call,title):
     """A button script: run application.<call> on the gateway, which returns (done, message);
