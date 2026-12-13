@@ -205,4 +205,6 @@
 
 .psc-Demo\/Check { font-size:13px; line-height:1.6; color:var(--demo-ink); }
 
+.psc-Demo\/ShortGrid { min-height:0; }
+
 .psc-Demo\/Frame { border:1px solid var(--demo-line); border-radius:4px; background:#fff; }

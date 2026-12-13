@@ -197,6 +197,45 @@ services:
         limits:
           memory: 64M
     logging: *logging
+    networks:
+      - default
+      # The only way to the secret store below.
+      - secret-store
+
+  # ---- Secrets scene: the secret store ----------------------------------------
+  # HashiCorp Vault for the Mustry Secrets module (docs/customer-demo.md,
+  # Secrets). It holds one made-up secret, the API key of a fictional ERP, and
+  # nothing of the demo itself: the database password stays where it is.
+  # In memory: ops/vault/start.sh initialises and seeds a new Vault at every
+  # start, then revokes the root token. No host port, and only the proxy shares
+  # its network, so the gateway reaches it as toxiproxy:8200 and in no other
+  # way. The two tokens are local stand-ins here and files made by hand on
+  # production.
+  vault:
+    image: hashicorp/vault:2.2.2
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-vault
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/start-vault.sh"]
+    environment:
+      # Go's own ceiling, below the container's.
+      GOMEMLIMIT: 96MiB
+    volumes:
+      - ./ops/vault/start.sh:/usr/local/bin/start-vault.sh:ro
+      - ./local-development/secrets/VAULT_READ_TOKEN:/run/secrets/VAULT_READ_TOKEN:ro
+      - ./local-development/secrets/VAULT_ROTATE_TOKEN:/run/secrets/VAULT_ROTATE_TOKEN:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/seeded && wget -q -O /dev/null http://127.0.0.1:8200/v1/sys/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    logging: *logging
+    networks:
+      - secret-store
 
   # ---- Module scenes: observability ------------------------------------------
   # Prometheus scrapes the endpoint the Mustry Observability module serves on
@@ -465,6 +504,10 @@ networks:
   # Your test gateway, its database and your runner. Kept apart from the local
   # pair on `default`, where `postgres` means your local database.
   test:
+  # The secret store and the proxy in front of it, and nothing else. Internal:
+  # the store has no way out either.
+  secret-store:
+    internal: true
 
 volumes:
   gateway-data:

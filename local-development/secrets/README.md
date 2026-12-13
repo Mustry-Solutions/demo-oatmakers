@@ -9,6 +9,8 @@ on your machine and on production:
 | `POSTGRES_USERNAME` | `ignition` | not mounted (Ignition only accepts a referenced secret for the password; the username is the plain setting `ignition`) |
 | `POSTGRES_PASSWORD` | `oatmakers-local-pw` | the production database password, mounted by the server stack |
 | `GRAFANA_ADMIN_PASSWORD` | `oatmakers-local-grafana` | a long random password, mounted into Grafana only; nobody signs in with it (`services/observability/grafana/grafana.ini`) |
+| `VAULT_READ_TOKEN` | `oatmakers-local-vault-read-token` | Secrets scene: a random token made by hand, mounted into the gateway and into the `vault` service |
+| `VAULT_ROTATE_TOKEN` | `oatmakers-local-vault-rotate-token` | Secrets scene: a second random token, mounted the same way |
 
 `docker-compose.yaml` mounts this folder at `/run/secrets/` in the local
 gateway, the test gateway and the local database. The gateway's file secret
@@ -21,3 +23,10 @@ first start (`POSTGRES_USER_FILE` / `POSTGRES_PASSWORD_FILE`), and
 
 Real secrets never go in this folder. Production values live on the
 production server only.
+
+The two Vault tokens belong to the Secrets scene (`docs/customer-demo.md`).
+The `vault` service creates them in its in-memory Vault at every start, with
+exactly these values: one may only read the demo secret, the other may only
+write it. The gateway's Vault providers and its rotate button read the same
+files through the provider `environment`. A token holds letters, digits, `-`
+and `_` only, at least 24 of them.

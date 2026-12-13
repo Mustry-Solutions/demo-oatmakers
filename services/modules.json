@@ -195,6 +195,12 @@
     "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
     "licenseAgreementHash": 2475625114
   },
+  "com.mustrysolutions.secrets": {
+    "filename": "/third-party-modules/Mustry-Secrets-0.4.0.modl",
+    "onStartup": "enabled",
+    "certFingerprint": "6c165c073042e8dd0fdf8f59929d20cd0f38adf1",
+    "licenseAgreementHash": 3388493218
+  },
   "com.mustrysolutions.timescaledb": {
     "filename": "/third-party-modules/TimescaleDB-Historian-1.0.22.modl",
     "onStartup": "enabled",

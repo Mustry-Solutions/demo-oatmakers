@@ -152,6 +152,10 @@
       "title": "Alarm notifications",
       "viewPath": "Pages/Notifications"
     },
+    "/integrations/secrets": {
+      "title": "Secrets",
+      "viewPath": "Pages/Integrations/Secrets"
+    },
     "/integrations/nats": {
       "title": "NATS",
       "viewPath": "Pages/Integrations/Nats"
