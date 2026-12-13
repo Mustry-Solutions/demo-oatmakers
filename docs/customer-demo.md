@@ -19,6 +19,7 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/integrations/observability` | Mustry Observability module: the gateway's health and the plant's own numbers as Prometheus metrics, the Grafana dashboards next to them, and the failures of the Notifications page arriving in both |
 | `/integrations/nats` | NATS module: the plant publishes its line readings to a NATS broker; cut the link to the broker and see the readings wait on the gateway and arrive in order, with none missing |
 | `/integrations/secrets` | Secrets module: cut the link to Vault and see a key still resolve from the module's cache while the same Vault without a cache fails, then rotate the key and see the new version picked up |
+| `/integrations/amqp` | AMQP module: the ERP sends production orders through RabbitMQ; take the plant offline, keep sending, and see each order wait on the broker and arrive once when the plant is back |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -463,6 +464,62 @@ Three things to know:
   its sessions, so an outage of the secret store shows first on what resolves
   again: a script, a reconnect, a gateway that restarts. That is why the scene
   uses a script that signs in every few seconds.
+
+### AMQP order queue
+
+The Mustry AMQP module (`com.mustrysolutions.amqp`) connects the gateway to
+RabbitMQ (service `rabbitmq`). The page `/integrations/amqp` shows what it is
+for: the ERP and the plant talk through a durable queue, and an Ignition Event
+Stream consumes that queue with acknowledgements. While the plant is offline
+the orders wait on the broker; when it is back, each one is processed once.
+
+1. The gateway has two AMQP connections (service connectors). `ERP` goes
+   straight to `rabbitmq:5672` and stands in for the ERP: it publishes the
+   orders and reads the queue depth. `Plant` goes through
+   `toxiproxy:5672`, the link `amqp` a visitor may cut.
+2. **Send an order from the ERP** publishes one generated order (the next
+   number, a product of the plant, whole pallets) to the exchange
+   `oatmakers.erp`, mandatory and with a publisher confirm. The broker routes
+   it to the durable queue `oatmakers.plant.orders`. One order every 2
+   seconds from the page; nothing is sent while 25 orders wait. The ERP also
+   sends one by itself every 20 seconds, up to 8 waiting.
+3. The Event Stream `ErpOrders` of the project has the module's AMQP consumer
+   as its source on the connection `Plant`: prefetch 8, one order at a time,
+   acknowledged after the stream handled it, put back on failure (at most 3
+   times). Its script handler calls `application.erp.receive`, which stores
+   the order.
+4. **Take the plant offline** cuts the link for two minutes. The orders wait
+   on the broker. When the link is back, the module reconnects by itself
+   and the stream takes the waiting orders in order. The module waits 1.5
+   times longer after each failed try, so after a two-minute outage it can
+   take up to a minute to notice that the link is back.
+
+The page compares what the ERP sent (`oat_demo.erp_order_sent`) with what the
+plant took from the queue (`oat_demo.plant_order`), order by order (migration
+000011, the newest 100 of each). The order number is the key: an order the
+broker delivers a second time, after a reconnect, is counted and kept once.
+The page says how many orders wait, how many arrived twice, and whether one
+arrived after a later one or went missing; it works this out from the two
+lists. The outage is shared by every visitor, as the plant is.
+
+The broker has one user, `oatmakers`. Its password is the file
+`RABBITMQ_PASSWORD`, which RabbitMQ reads at its first start and both
+connections reference through the `environment` secret provider. RabbitMQ
+runs in 256 MB, blocks publishers above 180 MB, has no management plugin, no
+host port, and caps every queue at 200 messages.
+
+Nothing here is generated, and two things are easy to get wrong:
+
+- The Event Stream is plain JSON
+  (`com.inductiveautomation.eventstream/event-streams/ErpOrders/config.json`),
+  written by hand; the Designer shows it with the module's source editor.
+  Write each connection setting out in full in `service-connector/*/config.json`: a setting left out of the
+  file is read as off or zero, not as the default the form shows. With
+  Automatic Recovery off, a dropped connection never comes back
+  (ignition-amqp-module issue #10).
+- The module is commercial. Without a licence it runs during Ignition's
+  two-hour trial and then closes its connections. The orders then stay on
+  the broker, and the page shows the broker as not answering.
 
 ### Links a visitor may cut
 

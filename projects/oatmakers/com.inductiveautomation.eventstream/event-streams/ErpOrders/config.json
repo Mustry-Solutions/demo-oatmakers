@@ -1,0 +1,40 @@
+{
+  "enabled": true,
+  "source": {
+    "type": "com.mustrysolutions.amqp.source",
+    "config": {
+      "connection": "Plant",
+      "endpointStyle": "direct",
+      "queueName": "oatmakers.plant.orders",
+      "declareQueue": true,
+      "declareTopology": true,
+      "bindExchange": "oatmakers.erp",
+      "bindExchangeType": "direct",
+      "bindRoutingKey": "order.created",
+      "errorQueue": "oatmakers.plant.orders.error",
+      "prefetchCount": 8,
+      "maxInFlight": 1,
+      "ackMode": "ON_HANDLED",
+      "ackTimeoutMs": 15000,
+      "onFailure": "REQUEUE",
+      "maxRedeliveries": 3,
+      "includeAmqpMetadata": true
+    }
+  },
+  "sourceEncoder": { "type": "ignition.jsonObject", "properties": { "encoding": "UTF-8" } },
+  "handlers": [
+    {
+      "enabled": true,
+      "type": "ignition.script",
+      "config": {
+        "userCode": "\tapplication.erp.receive(events)\n"
+      },
+      "failureStrategy": { "type": "ABORT", "retryPolicy": null }
+    }
+  ],
+  "batch": { "debounceMs": 0, "maxWaitMs": 50, "maxQueueSize": 0, "overflow": "DROP_OLDEST" },
+  "filter": { "enabled": false, "userCode": "\treturn True" },
+  "transform": { "enabled": false, "userCode": "\treturn event.data" },
+  "transformEncoder": { "type": "ignition.jsonObject", "properties": { "encoding": "UTF-8" } },
+  "onError": { "enabled": false, "userCode": "" }
+}

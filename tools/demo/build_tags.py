@@ -63,7 +63,7 @@ FAULT={'alarms':[alarm('Fault','Equality','High','Drive fault',setpointA=1.0,act
 # The staged trip of the Notifications page: one tag, the six alarms a kiln fan trip sets off.
 # TripUntil and ControlRoomDownUntil hold an end time (epoch ms) written by application.notify.
 # Links a visitor may cut (application.links, LINKS there): (name, title). One end-time tag each.
-LINKS=[('nats','NATS broker'),('vault','secret store')]
+LINKS=[('amqp','order broker'),('nats','NATS broker'),('vault','secret store')]
 # The NATS scene (application.messaging): the number of the last reading the gateway published.
 NATS=[{'name':'Published','tagType':'AtomicTag','valueSource':'memory','dataType':'Int8','value':0,
        'documentation':'The number of the last line reading published to the NATS stream OATMILL.'}]

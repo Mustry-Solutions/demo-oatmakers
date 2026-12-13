@@ -20,6 +20,7 @@ TAGS = '[default]OatMill/Links/'
 DOWN_SECONDS = 120
 # name: what the pages call it, where the gateway connects (toxiproxy:<port>) and where that leads.
 LINKS = {
+	'amqp': {'title': u'order broker', 'listen': '0.0.0.0:5672', 'upstream': 'rabbitmq:5672'},
 	'nats': {'title': u'NATS broker', 'listen': '0.0.0.0:4222', 'upstream': 'nats:4222'},
 	'vault': {'title': u'secret store', 'listen': '0.0.0.0:8200', 'upstream': 'vault:8200'},
 }

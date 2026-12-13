@@ -201,7 +201,8 @@ if python3 tools/demo/check_generated.py > /dev/null \
   && python3 tests/demo/test_links.py > /dev/null \
   && python3 tests/demo/test_telemetry.py > /dev/null \
   && python3 tests/demo/test_nats.py > /dev/null \
-  && python3 tests/demo/test_vault.py > /dev/null; then
+  && python3 tests/demo/test_vault.py > /dev/null \
+  && python3 tests/demo/test_amqp.py > /dev/null; then
   echo -e "  ${GREEN}ok${NC}"
 else
   python3 tools/demo/check_generated.py | sed 's/^/  /'

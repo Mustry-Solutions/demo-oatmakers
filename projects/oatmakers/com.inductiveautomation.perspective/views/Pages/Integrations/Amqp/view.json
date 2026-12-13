@@ -1,0 +1,1041 @@
+{
+  "custom": {
+    "state": {
+      "offline": false,
+      "connected": false,
+      "plantText": "",
+      "queueText": "",
+      "sent": 0,
+      "received": 0,
+      "waiting": 0,
+      "twice": 0,
+      "outOfOrder": 0,
+      "check": "",
+      "ok": true,
+      "orders": []
+    }
+  },
+  "params": {},
+  "propConfig": {
+    "custom.state": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(2000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.erp.state()"
+          }
+        ]
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Eyebrow"
+                },
+                "props": {
+                  "text": "OATMAKERS / LIVE OPERATIONS",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Orders through a durable queue",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "The ERP sends production orders to the plant through RabbitMQ. Take the plant offline, keep sending, and see each order arrive once when it is back.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Top"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/Wrap"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Try"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TryTitle"
+                },
+                "props": {
+                  "text": "Break it",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TrySubtitle"
+                },
+                "props": {
+                  "text": "The ERP is staged: this gateway publishes the orders for it, straight to the broker. The plant reads them through a link that the button cuts for two minutes. Everyone on the demo shares the same queue.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Buttons"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Filters"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Send"
+                    },
+                    "props": {
+                      "text": "Send an order from the ERP",
+                      "style": {
+                        "classes": "Demo/Button",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.erp.send()\n\tsystem.mustry.toast(message=message, title='ERP', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Offline"
+                    },
+                    "props": {
+                      "text": "Take the plant offline",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.erp.offline()\n\tsystem.mustry.toast(message=message, title='Plant', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "position.display": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "!{view.custom.state.offline}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Online"
+                    },
+                    "props": {
+                      "text": "Bring the plant back",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.erp.online()\n\tsystem.mustry.toast(message=message, title='Plant', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "position.display": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.offline"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Facts"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Wrap"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Plant"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "PlantTitle"
+                        },
+                        "props": {
+                          "text": "Plant connection",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "PlantValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.plantText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Queue"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "QueueTitle"
+                        },
+                        "props": {
+                          "text": "Orders on the broker now",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "QueueValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.queueText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Setup"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SetupTitle"
+                },
+                "props": {
+                  "text": "What is configured",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SetupSubtitle"
+                },
+                "props": {
+                  "text": "This is a native Ignition Event Stream. The module adds its source, the AMQP consumer, and two broker connections.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Steps"
+                },
+                "props": {
+                  "text": "1. Two AMQP connections of the module: ERP goes straight to RabbitMQ, Plant goes through a proxy.\n2. The ERP publishes each order with a publisher confirm. The broker routes it to the durable queue oatmakers.plant.orders.\n3. The Event Stream ErpOrders in this project consumes that queue on the connection Plant, one order at a time.\n4. Its script handler stores the order. Only then is the order acknowledged. An order that is not acknowledged stays on the broker.\n5. The order number is the key: an order the broker delivers twice is stored once.",
+                  "style": {
+                    "classes": "Demo/Steps"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Schedule"
+                },
+                "props": {
+                  "text": "The ERP also sends an order by itself every 20 seconds. It stops at 8 waiting orders, a visitor at 25.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Counts"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/Wrap"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Sent"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SentTitle"
+                },
+                "props": {
+                  "text": "Orders the ERP sent",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SentValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.sent"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Waiting"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "WaitingTitle"
+                },
+                "props": {
+                  "text": "Sent, not received yet",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "WaitingValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.waiting"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Received"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ReceivedTitle"
+                },
+                "props": {
+                  "text": "Received by the plant",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ReceivedValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.received"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Twice"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Fact"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TwiceTitle"
+                },
+                "props": {
+                  "text": "Delivered a second time",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TwiceValue"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/FactValue"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.state.twice"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "200px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Compare"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CompareTitle"
+            },
+            "props": {
+              "text": "Sent and received, order by order",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CompareSubtitle"
+            },
+            "props": {
+              "text": "The ERP keeps a list of what it sent, the plant a list of what it took from the queue. This compares the two by order number, over the newest 100 orders.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Check"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.check"
+                  }
+                }
+              },
+              "props.style.color": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.state.ok}, \"#3f4a54\", \"#b23b34\")"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "mustrysolutions.perspective.input.datagrid",
+            "meta": {
+              "name": "Orders"
+            },
+            "props": {
+              "config": {
+                "columns": [
+                  {
+                    "field": "order",
+                    "header": "Order",
+                    "width": 100
+                  },
+                  {
+                    "field": "sent",
+                    "header": "Sent",
+                    "width": 100
+                  },
+                  {
+                    "field": "by",
+                    "header": "Sent by",
+                    "width": 130
+                  },
+                  {
+                    "field": "product",
+                    "header": "Product",
+                    "width": 150
+                  },
+                  {
+                    "field": "quantity",
+                    "header": "Quantity",
+                    "width": 110
+                  },
+                  {
+                    "field": "state",
+                    "header": "State",
+                    "width": 210,
+                    "cellStyles": [
+                      {
+                        "equals": "Received",
+                        "color": "#3f4a54",
+                        "background": "#eef1f3"
+                      },
+                      {
+                        "equals": "Waiting on the broker",
+                        "color": "#b57a17",
+                        "background": "#fdf3e0"
+                      },
+                      {
+                        "equals": "Received twice, kept once",
+                        "color": "#b57a17",
+                        "background": "#fdf3e0"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "received",
+                    "header": "Received",
+                    "width": 100
+                  },
+                  {
+                    "field": "waited",
+                    "header": "Waited",
+                    "width": 110
+                  }
+                ],
+                "idField": "order",
+                "rowHeight": 44,
+                "locale": "en-GB",
+                "rowSelect": "none",
+                "showToolbar": true,
+                "showExport": false,
+                "editable": false,
+                "emptyMessage": "No orders yet. Send one from the ERP."
+              },
+              "data": {
+                "rows": []
+              },
+              "state": {
+                "selection": []
+              },
+              "style": {
+                "classes": "Demo/DataGrid"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "420px"
+            },
+            "propConfig": {
+              "props.data.rows": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.orders"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}

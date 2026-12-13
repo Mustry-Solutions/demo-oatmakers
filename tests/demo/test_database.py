@@ -104,6 +104,18 @@ try:
     # A running gateway may add its own records meanwhile, so look at the test's own: the oldest went, the newest stayed.
     check(sql("SELECT count(*)<=600, bool_or(action_value='v700' AND action_target='Test:erp-api-key'), bool_or(action_value='v100' AND action_target='Test:erp-api-key') FROM oat_demo.secret_audit")=='t|t|f','the newest 600 audit records are kept')
     sql('TRUNCATE oat_demo.erp_key, oat_demo.secret_audit')
+    # The AMQP scene: what the ERP sent and what the plant took from the queue (migration 000011).
+    first=sql("SELECT row_to_json(o) FROM oat_demo.erp_order_create('visitor') o")
+    order=json.loads(first)
+    check(order['order_no']==100001 and order['product'] in ('Rolled oats','Steel-cut oats','Oat flour') and order['quantity_kg']%600==0 and 600<=order['quantity_kg']<=4800,'an ERP order is generated: the next number, a product of the plant and whole pallets')
+    check(sql("SELECT oat_demo.erp_order_create('someone')",expected=False)!=0,'an order from an unknown source is refused')
+    receive="SELECT oat_demo.plant_order_receive(%d,'Rolled oats',1200)"
+    check([sql(receive%100001),sql(receive%100001)]==['1','2'] and sql('SELECT count(*) FROM oat_demo.plant_order')=='1','an order the broker delivers twice is stored once and counted twice')
+    check(sql("SELECT oat_demo.plant_order_receive(5,'Muesli',1200)",expected=False)!=0,'an order of a product the plant does not make is refused')
+    sql("SELECT oat_demo.erp_order_create('schedule') FROM generate_series(1,150)")
+    sql("SELECT oat_demo.plant_order_receive(n,'Oat flour',600) FROM generate_series(100002,100151) n")
+    check(sql('SELECT count(*) FROM oat_demo.erp_order_sent')=='100' and sql('SELECT count(*) FROM oat_demo.plant_order')=='100' and sql('SELECT min(order_no) FROM oat_demo.plant_order')=='100052','both lists keep the newest 100 orders')
+    sql('TRUNCATE oat_demo.erp_order_sent, oat_demo.plant_order')
     live=value('SELECT oat_demo.health_live()')
     check(live['ok'] and 64000<live['liveSampleCount']<=64800,'one-second telemetry is fresh and bounded to 6 hours')
     check(live['liveIntervalSeconds']==1 and live['liveRetentionHours']==6,'health reports the one-second grid the screens poll at')

@@ -11,9 +11,10 @@ on your machine and on production:
 | `GRAFANA_ADMIN_PASSWORD` | `oatmakers-local-grafana` | a long random password, mounted into Grafana only; nobody signs in with it (`services/observability/grafana/grafana.ini`) |
 | `VAULT_READ_TOKEN` | `oatmakers-local-vault-read-token` | Secrets scene: a random token made by hand, mounted into the gateway and into the `vault` service |
 | `VAULT_ROTATE_TOKEN` | `oatmakers-local-vault-rotate-token` | Secrets scene: a second random token, mounted the same way |
+| `RABBITMQ_PASSWORD` | `oatmakers-local-amqp` | the password of the RabbitMQ user `oatmakers` (AMQP scene), mounted into the gateway and the `rabbitmq` service |
 
 `docker-compose.yaml` mounts this folder at `/run/secrets/` in the local
-gateway, the test gateway and the local database. The gateway's file secret
+gateway, the test gateway, the local database and RabbitMQ. The gateway's file secret
 provider `environment` reads `/run/secrets/POSTGRES_PASSWORD`, the same path it
 reads on cloud.mustrysolutions.com, so a database connection that references
 the secret `POSTGRES_PASSWORD` resolves locally and on production, each

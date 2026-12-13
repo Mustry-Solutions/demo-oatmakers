@@ -64,6 +64,7 @@ def check(ok, message):
     print('ok', message)
 
 
+check({name: spec['upstream'] for name, spec in SCENE_LINKS.items()} == {'amqp': 'rabbitmq:5672', 'nats': 'nats:4222', 'vault': 'vault:8200'}, 'the scenes register their links')
 links.reconcile()
 check(proxy['calls'] == 0, 'without links the proxy is never called')
 links.LINKS['broker'] = {'title': u'broker', 'listen': '0.0.0.0:4222', 'upstream': 'nats:4222'}

@@ -34,6 +34,10 @@ def tick():
 		application.links.reconcile()
 	except (Exception, JavaException) as exc:
 		system.util.getLogger('Oatmakers.Demo').warn('The links could not be checked: {0}'.format(exc))
+	try:
+		application.erp.tick()
+	except (Exception, JavaException) as exc:
+		system.util.getLogger('Oatmakers.Demo').warn('The ERP could not send its order: {0}'.format(exc))
 
 
 def health():

@@ -338,6 +338,51 @@ services:
           memory: 64M
     logging: *logging
 
+  # ---- AMQP scene: the broker between the ERP and the plant ------------------
+  # One RabbitMQ for the page /integrations/amqp. The gateway holds two AMQP
+  # connections to it (Mustry AMQP module): `ERP` goes straight to rabbitmq:5672
+  # and only publishes orders and reads the queue depth; `Plant` goes through
+  # toxiproxy:5672, the link a visitor may cut, and consumes the queue with an
+  # Event Stream. No host port and no management plugin: nothing but the
+  # gateway talks to it.
+  # The one user is made at the first start from the file RABBITMQ_PASSWORD
+  # (the image no longer takes a *_FILE variable, hence the entrypoint); the
+  # gateway reads the same file through its `environment` secret provider.
+  rabbitmq:
+    image: rabbitmq:3.13.7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-rabbitmq
+    # The node is rabbit@<hostname> and its data directory carries that name:
+    # a fixed hostname keeps the durable queue across a recreate.
+    hostname: rabbitmq
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", 'RABBITMQ_DEFAULT_PASS="$$(cat /run/secrets/RABBITMQ_PASSWORD)" exec docker-entrypoint.sh rabbitmq-server']
+    environment:
+      RABBITMQ_DEFAULT_USER: oatmakers
+      # Two schedulers that sleep when idle instead of spinning: less memory,
+      # no CPU while nothing happens.
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    configs:
+      - source: rabbitmq-conf
+        target: /etc/rabbitmq/conf.d/30-oatmakers.conf
+      - source: rabbitmq-plugins
+        target: /etc/rabbitmq/enabled_plugins
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./local-development/secrets:/run/secrets:ro
+    healthcheck:
+      # A port check, not rabbitmq-diagnostics: that starts a second Erlang VM
+      # inside the memory limit every time it runs.
+      test: ["CMD-SHELL", "nc -z localhost 5672"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    logging: *logging
+
   # ---- Lab 07 Part 0: your personal test gateway ---------------------------
   # Deliberately NOT bind-mounted: like production, it only receives files from
   # a deploy (docker cp + an authenticated scan), so `git status` stays clean
@@ -500,6 +545,23 @@ configs:
         max_file_store: 64MB
       }
 
+  # RabbitMQ for the AMQP scene. It blocks publishers above 180 MB of its own
+  # memory (it idles between 50 and 110 MB), inside the 256 MB container limit,
+  # and below 200 MB of free disk (the default is 50 MB). The operator policy
+  # caps every queue at 200 messages: the page stops sending at 25
+  # (application.erp), this is the broker's own guard. Past it the broker would
+  # drop the oldest order, and the page would report it missing.
+  rabbitmq-conf:
+    content: |
+      vm_memory_high_watermark.absolute = 180MB
+      disk_free_limit.absolute = 200MB
+      default_policies.operator.oatmakers-cap.vhost_pattern = .*
+      default_policies.operator.oatmakers-cap.queue_pattern = .*
+      default_policies.operator.oatmakers-cap.max_length = 200
+  # No plugins: the image's default enables the Prometheus endpoint.
+  rabbitmq-plugins:
+    content: "[]."
+
 networks:
   # Your test gateway, its database and your runner. Kept apart from the local
   # pair on `default`, where `postgres` means your local database.
@@ -514,6 +576,7 @@ volumes:
   postgres-data:
   prometheus-data:
   nats-data:
+  rabbitmq-data:
   test-gateway-data:
   test-gateway-modules:
   test-gateway-jars:

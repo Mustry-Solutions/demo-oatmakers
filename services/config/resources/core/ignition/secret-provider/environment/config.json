@@ -14,6 +14,11 @@
         "filePath": "/run/secrets/POSTGRES_PASSWORD",
         "fileType": "CLEARTEXT"
       },
+      "RABBITMQ_PASSWORD": {
+        "description": "Password of the RabbitMQ user `oatmakers`, for the AMQP connections ERP and Plant (local-development/secrets locally; mounted by the server stack on production)",
+        "filePath": "/run/secrets/RABBITMQ_PASSWORD",
+        "fileType": "CLEARTEXT"
+      },
       "VAULT_READ_TOKEN": {
         "description": "Secrets scene: the token the two Vault providers log in with. It can only read the demo secrets (local-development/secrets locally; a file made by hand on production)",
         "filePath": "/run/secrets/VAULT_READ_TOKEN",
