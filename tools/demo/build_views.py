@@ -276,7 +276,7 @@ menu_items[next(i for i,m in enumerate(menu_items) if m['label']['text']=='Alarm
 after('Quality & traceability',item('Recipes','/recipes','material/tune'))
 after('Batch output',item('Shift team',icon='material/people',children=[item('Shift handover','/handover'),item('Shifts and people','/team')]))
 # One page per commercial module (tools/demo/build_module_pages.py), once there is one.
-if integrations:menu_items.append(item('Integrations',icon='material/hub',children=[item(t,r) for t,r in integrations]))
+if integrations:menu_items.append(item('Integrations',icon='material/compare_arrows',children=[item(t,r) for t,r in integrations]))
 menu_items.append(item('Trends',icon='material/show_chart',children=[item(t,r) for r,t in [('/trends','Both historians'),('/trends/timescale','TimescaleDB historian'),('/trends/sql','SQL Historian'),('/trends/dashboard','Dashboard'),('/trends/conditions','Conditions and Chain View'),('/trends/speed','Historian speed'),('/trends/live','Live 200 ms')]]))
 menu=node('ia.navigation.menutree','Menu',{'items':menu_items,'layoutAlignment':'left','backActionText':'Back','style':{'classes':'Demo/Menu'}},basis='auto',grow=1)
 menu['propConfig']={'props.items':bind_script('page.props.path','\titems = system.util.jsonDecode('+json.dumps(json.dumps(menu_items))+')\n\tdef mark(nodes):\n\t\tfound = False\n\t\tfor n in nodes:\n\t\t\tchild = mark(n["items"])\n\t\t\tactive = n["target"] == value\n\t\t\tn["style"]["classes"] = "Demo/MenuActive" if active else ("Demo/MenuTrail" if child else "")\n\t\t\tfound = found or active or child\n\t\treturn found\n\tmark(items)\n\treturn items')}
