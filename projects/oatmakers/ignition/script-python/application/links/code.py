@@ -19,7 +19,9 @@ PROXY = 'http://toxiproxy:8474'
 TAGS = '[default]OatMill/Links/'
 DOWN_SECONDS = 120
 # name: what the pages call it, where the gateway connects (toxiproxy:<port>) and where that leads.
-LINKS = {}
+LINKS = {
+	'amqp': {'title': u'order broker', 'listen': '0.0.0.0:5672', 'upstream': 'rabbitmq:5672'},
+}
 LOG = system.util.getLogger('Oatmakers.Links')
 _pause = {'until': 0}
 

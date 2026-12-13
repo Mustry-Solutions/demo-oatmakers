@@ -13,6 +13,11 @@
         "description": "Database password (local-development/secrets locally; mounted by the server stack on production)",
         "filePath": "/run/secrets/POSTGRES_PASSWORD",
         "fileType": "CLEARTEXT"
+      },
+      "RABBITMQ_PASSWORD": {
+        "description": "Password of the RabbitMQ user `oatmakers`, for the AMQP connections ERP and Plant (local-development/secrets locally; mounted by the server stack on production)",
+        "filePath": "/run/secrets/RABBITMQ_PASSWORD",
+        "fileType": "CLEARTEXT"
       }
     }
   }

@@ -60,6 +60,8 @@ def check(ok, message):
     print('ok', message)
 
 
+check(set(links.LINKS) == {'amqp'} and links.LINKS['amqp']['upstream'] == 'rabbitmq:5672', 'the scenes register their links')
+links.LINKS.clear()  # the checks below use a link of their own
 links.reconcile()
 check(proxy['calls'] == 0, 'without links the proxy is never called')
 links.LINKS['broker'] = {'title': u'broker', 'listen': '0.0.0.0:4222', 'upstream': 'nats:4222'}

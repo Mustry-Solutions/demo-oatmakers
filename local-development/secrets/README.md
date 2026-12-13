@@ -8,9 +8,10 @@ on your machine and on production:
 |---|---|---|
 | `POSTGRES_USERNAME` | `ignition` | not mounted (Ignition only accepts a referenced secret for the password; the username is the plain setting `ignition`) |
 | `POSTGRES_PASSWORD` | `oatmakers-local-pw` | the production database password, mounted by the server stack |
+| `RABBITMQ_PASSWORD` | `oatmakers-local-amqp` | the password of the RabbitMQ user `oatmakers` (AMQP scene), mounted into the gateway and the `rabbitmq` service |
 
 `docker-compose.yaml` mounts this folder at `/run/secrets/` in the local
-gateway, the test gateway and the local database. The gateway's file secret
+gateway, the test gateway, the local database and RabbitMQ. The gateway's file secret
 provider `environment` reads `/run/secrets/POSTGRES_PASSWORD`, the same path it
 reads on cloud.mustrysolutions.com, so a database connection that references
 the secret `POSTGRES_PASSWORD` resolves locally and on production, each

@@ -151,6 +151,10 @@
     "/notifications": {
       "title": "Alarm notifications",
       "viewPath": "Pages/Notifications"
+    },
+    "/integrations/amqp": {
+      "title": "AMQP order queue",
+      "viewPath": "Pages/Integrations/Amqp"
     }
   },
   "sharedDocks": {
