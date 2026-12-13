@@ -14,6 +14,7 @@ SOURCE = ROOT / 'projects/oatmakers/ignition/script-python/application/notify/co
 clock = {'now': 1_000_000}
 tags = {'[default]OatMill/Notify/TripUntil': 0, '[default]OatMill/Notify/ControlRoomDownUntil': 0}
 stored, updates, acks = [], [], {'status': 200, 'tokens': []}
+counted = []    # what application.telemetry was asked to count
 
 
 def run_query(sql, args, db):
@@ -42,7 +43,8 @@ system = SimpleNamespace(
 java = types.ModuleType('java'); java.lang = types.ModuleType('java.lang'); java.lang.Exception = Exception
 sys.modules.update({'java': java, 'java.lang': java.lang})
 notify = types.ModuleType('notify')
-notify.__dict__.update(system=system, long=int, unicode=str)
+application = SimpleNamespace(telemetry=SimpleNamespace(count=lambda name, labels=None, amount=1: counted.append((name, labels))))
+notify.__dict__.update(system=system, application=application, long=int, unicode=str)
 exec(compile(SOURCE.read_text(), str(SOURCE), 'exec'), notify.__dict__)
 
 
@@ -55,6 +57,7 @@ def check(ok, message):
 body = {'summary': '6 alarms', 'eventId': 'e1', 'displayPath': 'Kiln/FN401', 'priority': 'Critical', 'count': '6', 'recipient': 'shift.lead', 'ackToken': 't'}
 check(notify.receive('control-room', body) == 200 and stored[-1][:2] == ['control-room', 200] and stored[-1][6] == 6, 'a channel that is up answers 200 and the attempt is stored')
 check(notify.receive('teams', body) == 400 and notify.receive('on-call', 'text') == 400 and len(stored) == 1, 'an unknown channel or a body that is not an object is refused and not stored')
+check(counted == [('notification.attempts', {'channel': 'control-room', 'answer': 200})], 'a stored attempt is counted once for the Observability page, a refused one is not')
 
 done, message = notify.breakChannel()
 check(done and notify.receive('control-room', body) == 503 and notify.receive('on-call', body) == 200, 'a channel taken down answers 503, the other channel still answers')

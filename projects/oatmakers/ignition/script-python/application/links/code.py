@@ -60,6 +60,7 @@ def cut(link, seconds=DOWN_SECONDS):
 		LOG.warn('The link {0} could not be cut: {1}'.format(link, exc))
 		return False, u'The link to the %s could not be cut. Try again.' % title
 	system.tag.writeBlocking([_tag(link)], [now + int(seconds) * 1000])
+	application.telemetry.count('links.cut', {'link': link})
 	return True, u'The link to the %s is down for %d minutes.' % (title, int(seconds) // 60)
 
 

@@ -151,6 +151,10 @@
     "/notifications": {
       "title": "Alarm notifications",
       "viewPath": "Pages/Notifications"
+    },
+    "/integrations/observability": {
+      "title": "Observability",
+      "viewPath": "Pages/Integrations/Observability"
     }
   },
   "sharedDocks": {

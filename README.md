@@ -91,6 +91,7 @@ python3 tests/demo/test_view_startup.py
 python3 tests/demo/test_records.py
 python3 tests/demo/test_notify.py
 python3 tests/demo/test_links.py
+python3 tests/demo/test_telemetry.py
 python3 tests/demo/test_database.py
 python3 tests/test_deploy_payload.py    # needs PyYAML
 ```

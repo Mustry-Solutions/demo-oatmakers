@@ -14,6 +14,7 @@ SOURCE = ROOT / 'projects/oatmakers/ignition/script-python/application/links/cod
 clock = {'now': 5_000_000}
 tags = {}
 proxy = {'up': True, 'proxies': {}, 'calls': 0}
+counted = []    # what application.telemetry was asked to count
 
 
 class Client(object):
@@ -50,7 +51,8 @@ system = SimpleNamespace(
 java = types.ModuleType('java'); java.lang = types.ModuleType('java.lang'); java.lang.Exception = Exception
 sys.modules.update({'java': java, 'java.lang': java.lang})
 links = types.ModuleType('links')
-links.__dict__.update(system=system, long=int, unicode=str)
+application = SimpleNamespace(telemetry=SimpleNamespace(count=lambda name, labels=None, amount=1: counted.append((name, labels))))
+links.__dict__.update(system=system, application=application, long=int, unicode=str)
 exec(compile(SOURCE.read_text(), str(SOURCE), 'exec'), links.__dict__)
 
 
@@ -85,6 +87,7 @@ check(links.restore('broker')[0] and proxy['proxies']['broker']['enabled'] is Tr
 
 proxy['up'] = False
 check(links.cut('broker')[0] is False and tags[TAG] == 0, 'when the proxy is away nothing is marked as cut')
+check(counted == [('links.cut', {'link': 'broker'})] * 2, 'each cut is counted once for the Observability page; a refused or failed cut is not')
 links.reconcile(); calls = proxy['calls']
 links.reconcile(); clock['now'] += 5000; links.reconcile()
 check(proxy['calls'] == calls, 'an unreachable proxy is left alone for half a minute')

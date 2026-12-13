@@ -16,6 +16,7 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
 | `/alarms` | Active alarms of the plant (Alarm Status Table) and the journal of what came and went (Alarm Journal Table); the header shows the number of active alarms on every page |
 | `/notifications` | Alarm Notifications module: trip the kiln fan, take the first channel down, and see the message retried, rerouted to the on-call phone and acknowledged in the name of the person notified |
+| `/integrations/observability` | Mustry Observability module: the gateway's health and the plant's own numbers as Prometheus metrics, the Grafana dashboards next to them, and the failures of the Notifications page arriving in both |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -257,6 +258,55 @@ Three things here cannot be generated:
   gateway's own users in `default` still never do.
 - The module is commercial. Without a licence it delivers during Ignition's
   two-hour trial and then stops, and the page shows alarms that reach nobody.
+
+### Observability
+
+The Mustry Observability module (`com.mustrysolutions.observability`) serves
+the gateway's health as Prometheus metrics on port 9464 of the gateway: CPU,
+memory, threads, uptime, Perspective sessions, alarms and more, with no
+project code. Its settings are the gateway resource
+`com.mustrysolutions.observability/settings`: metrics only, nothing is pushed
+anywhere. The Observability page (`/integrations/observability`) shows them
+next to the plant's own numbers:
+
+1. A number of the plant is one line where the event already happens,
+   `application.telemetry.count(...)` or `gauge(...)`: notification attempts
+   by channel and answer (`application.notify`), links cut
+   (`application.links`), throughput and producing state per line, orders and
+   batch outputs (`application.demo`). `application.telemetry` calls the
+   module's `system.observability.incCounter` and `setGauge` behind a guard,
+   and only for the names and label keys in its `METRICS`, so a visitor cannot
+   make a series grow.
+2. Prometheus (`services/observability/prometheus/`) scrapes `ignition:9464`
+   every 10 seconds, keeps three days or 200 MB, and evaluates the module's
+   rule pack and one rule of the plant, `OatmakersNotificationAttemptsFailing`.
+3. Grafana (`services/observability/grafana/`) shows the module's gateway and
+   fleet dashboards and an Oatmakers plant dashboard, all provisioned
+   read-only. Visitors are anonymous Viewers; nobody can sign in.
+4. The page reads its numbers from the module's endpoint itself, through a
+   gateway script that asks at most once in four seconds for all visitors, so
+   they are there when Grafana is not. It shows the plant dashboard in a
+   frame while Grafana answers, and a short note when it does not.
+
+The page adds no way to break anything and no load. Its buttons are the kiln
+fan trip and the control room outage of the Notifications page: the six
+alarms, the failed attempts and the alert rule show up on the page and on the
+dashboard within half a minute, and the rule is quiet again two minutes after
+the last failed attempt. A link cut on another module's page is counted too.
+
+Locally Grafana is on its own port (`GRAFANA_PORT`, default 3000, at
+`/grafana/`) and the gateway learns it from `OATMAKERS_GRAFANA_PORT`. On
+production the edge proxy serves it on the demo's own address under
+`/grafana/`; `services/observability/README.md` has the route and the
+hardening.
+
+Two things to know:
+
+- Counters start again at zero when the gateway restarts. The dashboards say
+  "since the gateway started" for that reason.
+- The module is commercial. Without a licence it exports during Ignition's
+  two-hour trial and then stops; the page then says the module is not
+  exporting and Grafana's panels go flat.
 
 ### Links a visitor may cut
 

@@ -47,6 +47,7 @@ def receive(channel, body):
 	system.db.runPrepQuery('SELECT oat_demo.record_notification(?, ?, ?, ?, ?, ?, ?, ?, ?)', [
 		channel, status, text('eventId'), text('summary'), text('displayPath'), text('priority'), count,
 		text('recipient'), text('ackToken')], DATABASE)
+	application.telemetry.count('notification.attempts', {'channel': channel, 'answer': status})
 	return status
 
 
@@ -76,17 +77,22 @@ def restoreChannel():
 	return True, u'The control room answers again.'
 
 
-def state():
-	"""Everything the Notifications page shows: the trip, the channel and the latest attempts."""
+def status():
+	"""The trip and the channel, read from their two tags. Also shown on the Observability page."""
 	now = _now()
 	tripUntil, downUntil = _ends('TripUntil', 'ControlRoomDownUntil')
 	tripLeft, downLeft = max(0, tripUntil - now) // 1000, max(0, downUntil - now) // 1000
 	rest = max(0, tripUntil + TRIP_REST_SECONDS * 1000 - now) // 1000
-	result = {
+	return {
 		'tripped': tripLeft > 0, 'canTrip': rest == 0, 'down': downLeft > 0,
 		'tripText': (u'Tripped. Resets in %d s.' % tripLeft) if tripLeft else (u'Running.' if rest == 0 else u'Running. Can trip again in %d s.' % rest),
-		'channelText': (u'Not answering for another %d:%02d.' % (downLeft // 60, downLeft % 60)) if downLeft else u'Answering.',
-		'attempts': [], 'inbox': [], 'delivered': 0, 'failed': 0, 'rescued': 0}
+		'channelText': (u'Not answering for another %d:%02d.' % (downLeft // 60, downLeft % 60)) if downLeft else u'Answering.'}
+
+
+def state():
+	"""Everything the Notifications page shows: the trip, the channel and the latest attempts."""
+	result = status()
+	result.update({'attempts': [], 'inbox': [], 'delivered': 0, 'failed': 0, 'rescued': 0})
 	try:
 		rows = system.db.runPrepQuery("""
 			SELECT id, to_char(received_at AT TIME ZONE 'Europe/Brussels', 'HH24:MI:SS'), channel, answered, attempt, summary,

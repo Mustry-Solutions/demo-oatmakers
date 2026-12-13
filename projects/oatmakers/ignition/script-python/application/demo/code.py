@@ -132,6 +132,7 @@ def createOrder(values, requestId):
 		[requestId,v['reference'],v['product'],v['quantity'],v['bags'],v['mode'],requestId,v['reference'],v['product'],v['quantity'],v['bags'],v['mode']])
 	if not result['created'] and not result['exists']:
 		raise ValueError('Demo is busy. Try again in one minute.')
+	application.telemetry.count('orders.created', {'product': v['product']}, int(result['created']))
 	_lock.lock()
 	try:
 		_cache.clear()
@@ -367,6 +368,8 @@ def _writeLiveTags(data):
 			paths.append(base+metadata[0]); values.append(float(line[key]))
 		paths.extend([base+'State',base+'LastUpdate'])
 		values.extend([line['state'],system.date.fromMillis(long(line['updatedEpochMs']))])
+		application.telemetry.gauge('line.throughput.kg.per.hour', line['rate'], {'line': line['lineNumber']})
+		application.telemetry.gauge('line.producing', line['rate'] > 0, {'line': line['lineNumber']})
 	qualities = system.tag.writeBlocking(paths, values)
 	if any(not quality.isGood() for quality in qualities):
 		raise ValueError('A demo tag write failed')
@@ -901,4 +904,5 @@ def recordBatchOutput(values, requestId):
 	v = validation['values']
 	result = _queryJson('SELECT oat_demo.record_batch_output(CAST(? AS uuid), ?, CAST(? AS numeric), CAST(? AS integer))',
 		[str(UUID.fromString(str(requestId))),str(v['reference']),v['quantity'],v['bags']])
+	application.telemetry.count('batch.outputs.recorded', None, int(result['created']))
 	return 'Output recorded for batch {0}.'.format(result['reference']) if result['created'] else 'Output was already recorded for batch {0}.'.format(result['reference'])
