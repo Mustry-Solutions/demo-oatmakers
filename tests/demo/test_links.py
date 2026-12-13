@@ -52,6 +52,8 @@ sys.modules.update({'java': java, 'java.lang': java.lang})
 links = types.ModuleType('links')
 links.__dict__.update(system=system, long=int, unicode=str)
 exec(compile(SOURCE.read_text(), str(SOURCE), 'exec'), links.__dict__)
+SCENE_LINKS = dict(links.LINKS)
+links.LINKS.clear()   # the checks below use a link of their own
 
 
 def check(ok, message):
@@ -90,4 +92,7 @@ links.reconcile(); clock['now'] += 5000; links.reconcile()
 check(proxy['calls'] == calls, 'an unreachable proxy is left alone for half a minute')
 proxy['up'] = True; clock['now'] += 30000; links.reconcile()
 check(proxy['calls'] > calls, 'and then tried again')
+listens = [spec['listen'] for spec in SCENE_LINKS.values()]
+check(all(set(spec) == {'title', 'listen', 'upstream'} for spec in SCENE_LINKS.values()) and len(set(listens)) == len(listens),
+      'every link of a scene names its title and upstream, and has its own port on the proxy')
 print('links: all checks passed')

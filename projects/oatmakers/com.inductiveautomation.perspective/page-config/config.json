@@ -151,6 +151,10 @@
     "/notifications": {
       "title": "Alarm notifications",
       "viewPath": "Pages/Notifications"
+    },
+    "/integrations/nats": {
+      "title": "NATS",
+      "viewPath": "Pages/Integrations/Nats"
     }
   },
   "sharedDocks": {

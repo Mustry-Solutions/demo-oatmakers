@@ -16,6 +16,7 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
 | `/alarms` | Active alarms of the plant (Alarm Status Table) and the journal of what came and went (Alarm Journal Table); the header shows the number of active alarms on every page |
 | `/notifications` | Alarm Notifications module: trip the kiln fan, take the first channel down, and see the message retried, rerouted to the on-call phone and acknowledged in the name of the person notified |
+| `/integrations/nats` | NATS module: the plant publishes its line readings to a NATS broker; cut the link to the broker and see the readings wait on the gateway and arrive in order, with none missing |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -257,6 +258,78 @@ Three things here cannot be generated:
   gateway's own users in `default` still never do.
 - The module is commercial. Without a licence it delivers during Ignition's
   two-hour trial and then stops, and the page shows alarms that reach nobody.
+
+### NATS
+
+The Mustry NATS module (`com.mustrysolutions.nats`, 1.0.0-rc.1, a prerelease)
+connects the gateway to the `nats` service, one nats-server with JetStream.
+The NATS page (`/integrations/nats`) shows its store and forward: the broker
+cannot be reached and no reading is lost.
+
+1. The gateway timer `PlantMessages` calls `application.messaging.tick()` every
+   second. Every two seconds it publishes the reading of one production line
+   (state, throughput, temperature, read from `[default]OatmakersDemo`) to the
+   stream `OATMILL` with `system.nats.jetStreamPublish(..., storeAndForward=True)`
+   on connection `Nats`. A reading carries a number, kept in
+   `[default]OatMill/Nats/Published`, and the message id `reading-<number>`.
+2. Connection `Nats` (`ignition/service-connector/Nats`) reaches the broker
+   through `toxiproxy:4222`, the link `nats` of `application.links`, and has
+   Store and Forward on, with a queue of at most 16 MB.
+3. **Cut the link to the broker** takes that link down for 117 seconds. The
+   module answers each publish with `queued` and writes the reading to its
+   queue on the gateway's disk
+   (`data/var/com.mustrysolutions.nats/store-and-forward/Nats/`). When the link
+   is back it sends the queue, oldest first. **Bring the link back** ends the
+   outage early.
+4. Connection `NatsMonitor` goes straight to `nats:4222`. The page reads the
+   stream with it, also while the link is cut: the newest readings, and for
+   each the time between publishing and storing.
+
+Missing is counted, not claimed. From the number of the oldest reading the
+stream holds up to the last number published, every number has to be in the
+stream or in the queue: `missing = published - oldest + 1 - readings in the
+stream - readings waiting`. The three terms come from three places: the
+gateway's counter, the broker, and the module's queue. The queue is read before
+and after the stream, and a count taken while the queue is being sent is not
+used, because a reading can then be in both. `tests/demo/test_nats.py` drops a
+reading from the queue and sees it counted.
+
+Order is read back, not claimed either. The gateway notes the first and the
+last number it queued during an outage. Once the queue is empty again it reads
+the stream backwards from its newest message (at most 400 messages, about 60
+for one outage) and says how many of those numbers it found, whether they are
+in the stream in the order they were published, and the longest wait.
+
+The page also shows the module's Key-Value tags. The service connector `NatsKV`
+(type `nats-kv-tags`) makes the bucket `oatmill` the tag provider `[NatsKV]`,
+read-only. The gateway writes the state and the throughput of each line to the
+bucket through `NatsMonitor`; the tags read it through the link, so they keep
+their last value with quality `Bad_NotConnected` while it is cut. Writes to the
+bucket are not queued: a value that could not be written is written on the
+line's next turn.
+
+What to know:
+
+- The module has no function that makes a stream. `application.messaging` asks
+  the JetStream API (`$JS.API.STREAM.CREATE.OATMILL`) through
+  `system.nats.request` when the stream is missing, and makes the bucket with
+  `system.nats.kvCreateBucket`. Both change nothing when they exist. The stream
+  keeps 1,000 readings, at most a day old and 2 MB; the server stores at most
+  64 MB.
+- After an outage the module tries the broker again 1, 2, 4, 8 and 16 seconds
+  after the attempt before, then every 30 seconds. The 117 seconds end just
+  before the attempt of the second minute, so the queue is sent a few seconds
+  after the link is back. After **Bring the link back** it can take up to 30
+  seconds, and the page says so.
+- The broker has no login. It has no host port and only the gateway reaches it.
+- The tag provider `NatsKV` and its tag groups are written by the module when
+  the connector starts. They are committed, because a deploy replaces the
+  gateway's configuration with the repository's.
+- The queue is on the gateway's disk, not in a gateway backup. The module's own
+  page, Platform > System > NATS Store & Forward, lists it.
+- The module is commercial. Without a licence it runs during Ignition's
+  two-hour trial. After that, by its manual, a publish is refused and nothing
+  is queued; the page then says that the module did not answer.
 
 ### Links a visitor may cut
 

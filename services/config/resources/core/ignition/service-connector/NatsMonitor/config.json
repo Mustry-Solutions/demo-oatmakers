@@ -1,0 +1,13 @@
+{
+  "profile": {
+    "type": "nats"
+  },
+  "settings": {
+    "hosts": "nats://nats:4222",
+    "connectionName": "Oatmakers gateway (monitor)",
+    "authMethod": "NONE",
+    "reconnectWaitMs": 1000,
+    "requestTimeoutMs": 1500,
+    "reconnectBufferKb": 0
+  }
+}

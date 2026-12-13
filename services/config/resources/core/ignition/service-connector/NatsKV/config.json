@@ -1,0 +1,15 @@
+{
+  "profile": {
+    "type": "nats-kv-tags"
+  },
+  "settings": {
+    "connection": "Nats",
+    "bucket": "oatmill",
+    "keyFilter": ">",
+    "folderSeparator": "DOT",
+    "valueFormat": "AUTO",
+    "onDelete": "REMOVE",
+    "writable": false,
+    "compareAndSet": true
+  }
+}
