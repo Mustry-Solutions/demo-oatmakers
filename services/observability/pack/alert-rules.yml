@@ -1,0 +1,457 @@
+# Prometheus alerting rules for Ignition gateways monitored by the
+# Mustry Observability module.
+#
+# Usage (Prometheus): add this file to `rule_files:` in prometheus.yml.
+# Usage (Grafana-managed alerts): import each expression as an alert rule.
+#
+# Assumes the scrape job is named "ignition" — adjust `job` matchers to your
+# scrape config. Thresholds are starting points; tune per site.
+
+groups:
+  - name: ignition-gateway
+    rules:
+      - alert: IgnitionGatewayScrapeDown
+        expr: up{job="ignition"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Ignition gateway {{ $labels.instance }} is not scrapeable"
+          description: "The Prometheus endpoint has been unreachable for 2 minutes — gateway down, module stopped, or network path broken."
+
+      # The module's own push export (OTLP / Azure Monitor), per destination
+      # and signal. Seen here through the scrape, so a broken push path is
+      # reported by a working one. Pushed through the failing destination
+      # itself, these series stop arriving instead: alert on their absence
+      # there (docs/METRICS.md, Module self-health, lists what each setup covers).
+      #
+      # Logs are exported only when there are records. After an outage during
+      # a log burst, the logs streak keeps its last value until the next log
+      # batch succeeds, so on a quiet gateway this can keep firing for logs
+      # after the backend has recovered; it resolves with the next delivered
+      # log batch.
+      - alert: IgnitionExportFailing
+        expr: ignition_observability_export_consecutive_failures > 3
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.destination }} {{ $labels.signal }} export failing on {{ $labels.instance }}"
+          description: "{{ $value }} {{ $labels.signal }} export batches in a row have failed to {{ $labels.destination }}. Telemetry is not reaching that backend; the gateway log and the Export Status page give the reason."
+
+      # Metrics only. Metric batches go out every 15 s whether or not anything
+      # changed, so 5 minutes without a success means something is wrong. Log
+      # batches go out only when something is logged: the logs last_success is
+      # "last log batch delivered", and a quiet gateway lets it age for hours.
+      #
+      # Quiet while the same destination and signal are failing, which
+      # IgnitionExportFailing reports, so one outage raises one alert; this
+      # rule covers batches that neither succeed nor fail (a hung export).
+      # No series before the first success, so a destination that never
+      # worked does not fire here either. The 1m "for" absorbs the last
+      # ~15 s of a pushed sample's age when it arrives over OTLP.
+      #
+      # A settings save keeps both series' values for a destination whose
+      # endpoint and credentials did not change (issue #126): the streak is
+      # not reset to 0 and last_success does not disappear. A changed
+      # destination starts over, with no last_success until it succeeds.
+      - alert: IgnitionExportStale
+        expr: |
+          (time() - ignition_observability_export_last_success_seconds{signal="metrics"} > 300)
+            unless on(job, instance, destination, signal)
+          ignition_observability_export_consecutive_failures > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "No successful {{ $labels.destination }} {{ $labels.signal }} export from {{ $labels.instance }} for 5 minutes"
+          description: "The last successful {{ $labels.signal }} export to {{ $labels.destination }} was {{ $value | humanizeDuration }} ago."
+
+      - alert: IgnitionHeapPressure
+        expr: ignition_gateway_memory_heap_used_bytes / ignition_gateway_memory_heap_max_bytes > 0.85
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Ignition heap above 85% on {{ $labels.instance }}"
+          description: "Sustained heap pressure precedes gateway instability. Value: {{ $value | humanizePercentage }}."
+
+      # Alert on the events counter, not the drift gauge. The gauge is the drift
+      # seen at the detector's latest check (about once a second), so it drops
+      # back to ~0 a second after a pause and a scrape almost never catches it.
+      # The counter keeps every detection until the gateway restarts.
+      # Three or more events in 15 minutes: a lone stall (a VM snapshot, one
+      # long GC) stays quiet. ">= 3", not "> 2": increase() extrapolates to the
+      # window edges, so two events can read as 2.03.
+      - alert: IgnitionClockDrift
+        expr: increase(ignition_gateway_clock_drift_events_total[15m]) >= 3
+        labels: {severity: warning}
+        annotations:
+          summary: "Repeated clock drift on {{ $labels.instance }}"
+          description: "{{ $value | printf \"%.0f\" }} clock drift events in the last 15 minutes: the gateway JVM keeps stalling (GC pressure, CPU starvation or VM suspends)."
+
+      # The state is the device's Status word from the System tag provider,
+      # lower-cased, and the words are driver-specific. An unreachable
+      # Modbus TCP device (PLC unplugged, wrong address) sits in
+      # "disconnected", not "faulted" (#125), so both alert. "connecting" is
+      # left out: drivers pass through it between retries. "disabled" is a
+      # deliberate operator choice. The states are summed away, so a device
+      # that moves between faulted and disconnected does not restart the 2m
+      # "for". The metric counts devices per state with no device label, so
+      # this is "some device has been down for 2 minutes": two devices whose
+      # outages overlap can fire it although neither was down that long.
+      # The "for" absorbs a short reconnect on a scrape (the series gets a
+      # stale marker); over OTLP push a vanished series stays visible for
+      # the 5-minute lookback. docs/METRICS.md lists the state words
+      # confirmed so far.
+      - alert: IgnitionDeviceFaulted
+        expr: sum without (state) (ignition_devices_connections{state=~"faulted|disconnected"}) > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value }} faulted or disconnected device(s) on {{ $labels.instance }}"
+          description: "A device connection (PLC/driver) has been faulted or disconnected for 2 minutes. The gateway's Devices page names it; with log export on, an ignition.connection.state_change event names it too."
+
+      - alert: IgnitionOpcConnectionFaulted
+        expr: ignition_opc_connections{state="faulted"} > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value }} faulted OPC connection(s) on {{ $labels.instance }}"
+
+      # One alert per alarm-owning gateway: a redundant backup exports no
+      # ignition_alarms_events (its status table is the master's copy), and
+      # a hub leaves out the alarms of its remote tag providers (each site
+      # exports its own). After a failover the alert resolves on the old
+      # node and fires on the new active one only after its own 15m. Over
+      # OTLP push, the old node's last values stay visible for the 5-minute
+      # lookback, so a sum over both nodes can count the alarms twice for
+      # up to 5 minutes after a role change. docs/METRICS.md, "Which alarms
+      # are counted".
+      - alert: IgnitionCriticalAlarmsUnacked
+        expr: ignition_alarms_events{state="active_unacked", priority="critical"} > 0
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value }} critical alarm(s) unacknowledged for 15m on {{ $labels.instance }}"
+          description: "Active critical alarms that nobody has acknowledged — operator attention check."
+
+      # Alarm flood, as ISA-18.2 / EEMUA 191 define it: MORE than 10 alarm
+      # activations in 10 minutes (11 or more). Diagnostic-priority alarms
+      # are excluded; shelved alarms are never counted by the module.
+      # Gateway-wide: the standard counts per operator position, so a gateway
+      # serving several operator areas flags floods earlier than the standard.
+      #
+      # Not increase(): it extrapolates to the window edges, so exactly 10
+      # activations can read as 10.3 and fire, by an amount that depends on
+      # the scrape interval. Instead, the current value minus the lowest
+      # value in the window: a whole number of activations, accurate to
+      # within one scrape at the window's leading edge. A counter only rises
+      # between resets, so the lowest value is the first one in the window,
+      # or after a reset (gateway restart, module settings save) the
+      # post-reset value, and the rule counts from the reset. It never reads
+      # more than happened: a failed scrape (staleness marker) or a gap in
+      # the data only removes samples from the window.
+      - alert: IgnitionAlarmFlood
+        expr: |
+          sum without (priority) (
+              ignition_alarms_activations_total{priority!="diagnostic"}
+            - min_over_time(ignition_alarms_activations_total{priority!="diagnostic"}[10m])
+          ) > 10
+        labels: {severity: warning}
+        annotations:
+          summary: "Alarm flood on {{ $labels.instance }}"
+          description: "{{ $value | printf \"%.0f\" }} alarm activations in the last 10 minutes (ISA-18.2 flood: more than 10 in 10 minutes; counted gateway-wide, diagnostic priority excluded). Look for chattering alarms in the alarm journal."
+
+      # Certificate expiry of the gateway's OWN certificates: its HTTPS
+      # listener (scope="web_server") and its gateway-network listener
+      # (scope="gateway_network"). Two tiers on purpose: one that gives you
+      # time to plan a renewal, one that says it is now urgent. depth="0"
+      # only — the leaf is what breaks connections; an expiring intermediate
+      # is its issuer's problem and would fire alongside anyway.
+      #
+      # The scope filter is explicit so that a certificate scope added later
+      # never pages here by accident. Trusted PEER certificates have their
+      # own family and rules below.
+      - alert: IgnitionCertificateExpiringSoon
+        expr: ignition_certificates_expiry_seconds{scope=~"web_server|gateway_network",depth="0"} < 30 * 86400
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: '{{ if eq $labels.scope "gateway_network" }}Gateway-network{{ else }}HTTPS{{ end }} certificate on {{ $labels.instance }} expires in under 30 days'
+          description: "{{ $labels.common_name }} (issued by {{ $labels.issuer }}) expires in {{ $value | humanizeDuration }}. Renew before it lapses."
+
+      - alert: IgnitionCertificateExpiryImminent
+        expr: ignition_certificates_expiry_seconds{scope=~"web_server|gateway_network",depth="0"} < 7 * 86400
+        for: 1h
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ if eq $labels.scope "gateway_network" }}Gateway-network{{ else }}HTTPS{{ end }} certificate on {{ $labels.instance }} expires in under 7 days'
+          description: '{{ $labels.common_name }} expires in {{ $value | humanizeDuration }}. {{ if eq $labels.scope "gateway_network" }}Once it lapses, peer gateways that verify it will refuse the gateway-network connection.{{ else }}Once it lapses, browsers and any client verifying the certificate will refuse the gateway.{{ end }}'
+
+      # Already lapsed. Separate from the countdown because the value goes
+      # negative, so the thresholds above keep matching and say the wrong thing.
+      - alert: IgnitionCertificateExpired
+        # Negated so $value is a POSITIVE elapsed time: the raw metric is
+        # negative once expired, which would render as "expired -2h 5m 0s ago".
+        # Quoted: an unquoted leading "- " makes YAML read this as a
+        # sequence entry rather than a scalar.
+        expr: '- ignition_certificates_expiry_seconds{scope=~"web_server|gateway_network",depth="0"} > 0'
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ if eq $labels.scope "gateway_network" }}Gateway-network{{ else }}HTTPS{{ end }} certificate on {{ $labels.instance }} has EXPIRED'
+          description: "{{ $labels.common_name }} expired {{ $value | humanizeDuration }} ago."
+
+      # The countdown rules above all go SILENT, not loud, if the series
+      # disappears: the collector clears it when TLS on the port stops yielding
+      # a certificate. This rule turns that silence into a warning. Turning
+      # HTTPS (or the gateway network) off on purpose also trips it once; it
+      # self-resolves an hour later.
+      #
+      # Matched on the series' identity (gateway and scope), not its full
+      # label set: common_name and issuer come from the certificate, so a
+      # renewal that changes either (Let's Encrypt picking another
+      # intermediate, a self-signed certificate replaced by a CA-signed one)
+      # starts a new label set while the old one is still on the "offset 1h"
+      # side, and must not read as a vanished series (issue #201). depth is
+      # pinned to "0" on both sides, so it adds nothing to the match.
+      - alert: IgnitionCertificateSeriesVanished
+        expr: |
+          ignition_certificates_expiry_seconds{scope=~"web_server|gateway_network",depth="0"} offset 1h
+            unless on(job, instance, scope)
+          ignition_certificates_expiry_seconds{scope=~"web_server|gateway_network",depth="0"}
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "Certificate metric on {{ $labels.instance }} stopped reporting"
+          description: '{{ if eq $labels.scope "gateway_network" }}The gateway-network expiry series for {{ $labels.common_name }} was present an hour ago and is gone. Either the gateway network was disabled on purpose, or its TLS listener stopped presenting a certificate — the module logs the reason at INFO.{{ else }}The expiry series for {{ $labels.common_name }} was present an hour ago and is gone. Either HTTPS was disabled on purpose, or the gateway''s TLS listener stopped presenting a certificate — the module logs the reason at INFO.{{ end }}'
+
+      # Trusted gateway-network PEER certificates: one aggregate per trust
+      # list (scope="gateway_network_server" for peers that connect in,
+      # "gateway_network_client" for peers this gateway connects out to),
+      # the soonest expiry of any trusted certificate. Rejected certificates
+      # are never included. Warning only: renewing is the peer's job, and an
+      # expired entry left in the trust list after its peer renewed fires
+      # this too, until it is removed from the list.
+      - alert: IgnitionTrustedCertificateExpiringSoon
+        expr: ignition_certificates_trusted_min_expiry_seconds < 30 * 86400
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "A trusted gateway-network certificate on {{ $labels.instance }} expires in under 30 days"
+          description: "The soonest-expiring certificate in the {{ $labels.scope }} trust list expires in {{ $value | humanizeDuration }}. The peer gateway that presents it must renew it, and the renewed certificate must then be trusted here."
+
+      - alert: IgnitionTrustedCertificateExpired
+        # Negated and quoted for the same reasons as IgnitionCertificateExpired.
+        expr: '- ignition_certificates_trusted_min_expiry_seconds > 0'
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "A trusted gateway-network certificate on {{ $labels.instance }} has EXPIRED"
+          description: "A certificate in the {{ $labels.scope }} trust list expired {{ $value | humanizeDuration }} ago. The connection to the peer that presents it fails wherever the certificate is checked; if that peer has renewed already, remove the expired entry from the trust list."
+
+      # Scheduled gateway backups. newest_age is the age of the newest file in
+      # the backup folder that matches the backup filename template; a file
+      # existing does not prove the backup succeeded. 2 days fits a daily
+      # schedule that has missed a run. The module does not read the
+      # schedule itself: tune the threshold to yours.
+      - alert: IgnitionBackupStale
+        expr: |
+          ignition_backup_newest_age_seconds > 2 * 86400
+            and on(job, instance)
+          ignition_backup_schedule_enabled == 1
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "No new scheduled backup on {{ $labels.instance }} for more than 2 days"
+          description: "The newest scheduled backup file is {{ $value | humanizeDuration }} old. Check the gateway log for failed backups, and that the backup folder still has space."
+
+      # The age rule above goes SILENT when there is no age: no matching file
+      # at all, a folder the gateway cannot list (a share that is down, a
+      # permission problem; the module logs a WARN), or no folder set. With
+      # backups scheduled, that silence lasting as long as the age threshold
+      # is an alert too.
+      #
+      # The 2 days are held in the expression, not in "for": the series is
+      # briefly absent on every pipeline rebuild (a settings save) or
+      # restart, which would restart a 2-day "for" each time, so a gateway
+      # reconfigured more often than that would never page. "offset 2d"
+      # keeps it quiet for the first 2 days after backups are enabled.
+      - alert: IgnitionBackupMissing
+        expr: |
+          ignition_backup_schedule_enabled == 1
+            and on(job, instance) ignition_backup_schedule_enabled offset 2d == 1
+            unless on(job, instance) max_over_time(ignition_backup_newest_age_seconds[2d])
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Scheduled backups are enabled on {{ $labels.instance }}, but no backup file can be found"
+          description: "For 2 days the backup folder has held no file matching the backup filename template, could not be listed, or was not set. The gateway log says which (logger MustrySolutions.Observability.Backups)."
+
+      # Platform inventory (issue #80). The Ignition trial is a two-hour
+      # timer that can be reset, so there is no "trial ends in N days"
+      # rule: running on a trial at all is the signal. A gateway whose
+      # platform trial and this module's trial lapse together stops
+      # exporting instead; IgnitionGatewayScrapeDown covers that.
+      - alert: IgnitionLicenseTrial
+        expr: ignition_platform_license_mode{mode="trial"} == 1
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Ignition on {{ $labels.instance }} runs on a trial licence"
+          description: "The platform licence is not activated. Licensed features stop whenever the trial timer runs out; activate a licence under Platform > System > Licensing."
+
+      - alert: IgnitionLicenseTrialExpired
+        expr: ignition_platform_license_trial_expired == 1
+        labels: {severity: critical}
+        annotations:
+          summary: "The Ignition trial has expired on {{ $labels.instance }}"
+          description: "Licensed features are stopped until the trial is reset or a licence is activated (Platform > System > Licensing)."
+
+      # Ignition's fourth licence mode: a licence it cannot accept (a bad
+      # signature, a lapsed term, a licence from another machine).
+      - alert: IgnitionLicenseInvalid
+        expr: ignition_platform_license_mode{mode="invalid"} == 1
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "The Ignition licence on {{ $labels.instance }} is invalid"
+          description: "The gateway does not accept its platform licence. Licensed features run as unlicensed until it is fixed under Platform > System > Licensing."
+
+      # The trailing "> 0" keeps an already-lapsed date out of a countdown
+      # rule. What a lapsed licence switches to (trial or invalid, both
+      # covered above) still needs a live check.
+      - alert: IgnitionLicenseExpiringSoon
+        expr: ignition_platform_license_expiration_time_seconds - time() < 14 * 86400 > 0
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "The Ignition licence on {{ $labels.instance }} expires in under 14 days"
+          description: "The platform licence expires in {{ $value | humanizeDuration }}. Renew it before licensed features stop."
+
+      - alert: IgnitionModuleFaulted
+        expr: ignition_module_state{state="faulted"} == 1
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Module {{ $labels.module_id }} is faulted on {{ $labels.instance }}"
+          description: "Fault cause: {{ $labels.fault_cause }}. The gateway's Modules page gives the reason. A faulted module runs none of its features."
+
+      - alert: IgnitionStoreForwardDropping
+        expr: increase(ignition_store_forward_dropped_total[10m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "S&F engine {{ $labels.engine }} is DROPPING records on {{ $labels.instance }}"
+          description: "{{ $value }} record(s) dropped in 10 minutes — history/data is being lost before reaching its destination."
+
+      - alert: IgnitionStoreForwardQuarantine
+        expr: ignition_store_forward_quarantined > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Store & Forward quarantine is not empty on {{ $labels.instance }}"
+          description: "{{ $value }} record(s) quarantined — data is NOT reaching the database and needs manual review."
+
+      - alert: IgnitionRedundancyBacklog
+        expr: ignition_redundancy_queue_pending > 100
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Redundancy sync backlog ({{ $labels.queue }}) on {{ $labels.instance }}"
+          description: "Runtime state updates are queueing toward the backup — failover freshness is degrading."
+
+      # Redundancy state (issue #29). Each node reports only its own view, and
+      # a node that is down reports nothing, so these rules read what the
+      # SURVIVING node sees. Collect both nodes of the pair. The joins below
+      # need a distinct `instance` per node: true for scrapes (host:port),
+      # and over OTLP too, where `instance` is service.instance.id: the
+      # backup shares the master's system name on 8.3, so the module exports
+      # `<name>/backup` there (issue #148).
+      - alert: IgnitionRedundancyPeerDisconnected
+        expr: ignition_redundancy_peer_connected == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Redundant peer unreachable from {{ $labels.instance }}"
+          description: "This node has had no connection to its redundant peer for 2 minutes. Until it is back there is no failover."
+
+      # Master lost: the backup is running the system. Fires after an
+      # automatic failover, and stays while the backup is active.
+      - alert: IgnitionRedundancyBackupActive
+        expr: |
+          ignition_redundancy_role{role="backup"} == 1
+            and on(job, instance) ignition_redundancy_activity_level{level="active"} == 1
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Backup gateway {{ $labels.instance }} is active: the master was lost"
+          description: "The redundant backup has taken over. Find out why the master stopped, and plan the failback."
+
+      # Nothing runs the system: a backup that lost its master and did not
+      # take over (for example it failed to activate, or it is still in a
+      # startup join wait longer than `for:`). Only the backup can see this;
+      # the master is down. The master's recovery mode does not cause it:
+      # that setting governs failback, not failover.
+      - alert: IgnitionRedundancyNoActiveNode
+        expr: |
+          ignition_redundancy_role{role="backup"} == 1
+            and on(job, instance) ignition_redundancy_peer_connected == 0
+            unless on(job, instance) ignition_redundancy_activity_level{level="active"} == 1
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "No active redundancy node: backup {{ $labels.instance }} lost its master and is not active"
+          description: "The backup has had no connection to the master for 2 minutes and is not running the system. If the master is down, nothing is; if only the link is down, the master still runs. Check the master first."
+
+      # A connection seen since the module's pipeline started reads 0 when
+      # Ignition drops it from its list, so this still fires. A peer that is
+      # already down when this gateway starts has no series until it first
+      # connects, and a connection you delete keeps reading 0 until the
+      # pipeline restarts (a settings Save or a gateway restart).
+      - alert: IgnitionGatewayNetworkConnectionDown
+        expr: ignition_gateway_network_connection_up == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Gateway network connection to {{ $labels.connection }} is down on {{ $labels.instance }}"
+          description: "The {{ $labels.direction }} gateway network connection to {{ $labels.connection }} has not been running for 2 minutes. Remote tags, remote alarms and anything else routed over it are not flowing."
+
+      - alert: IgnitionHistorianStorageFailures
+        expr: increase(ignition_historian_points_failed_total[10m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Historian {{ $labels.historian }} is failing to store points on {{ $labels.instance }}"
+          description: "{{ $value }} data point(s) failed to store in the last 10 minutes — history is being lost."
+
+      - alert: IgnitionMqttEngineClientOffline
+        expr: ignition_mqtt_engine_clients{state="offline"} > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value }} MQTT Engine server connection(s) offline on {{ $labels.instance }}"
+          description: "MQTT Engine has lost its broker connection — Sparkplug data is not flowing."
+
+      - alert: IgnitionMqttTransmissionNodeOffline
+        expr: ignition_mqtt_transmission_edge_nodes{state="offline"} > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value }} MQTT Transmission edge node(s) offline on {{ $labels.instance }}"
+
+      - alert: IgnitionDatabaseConnectionsFaulted
+        expr: ignition_database_connections_faulted > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value }} faulted database connection(s) on {{ $labels.instance }}"
+
+      # Gateway problems (issue #90): the gateway's critical health checks.
+      # A faulted database or OPC connection may also show here (if those
+      # checks are critical), so this can fire next to
+      # IgnitionDatabaseConnectionsFaulted or IgnitionOpcConnectionFaulted
+      # for the same fault. Keep the connection rules either way. Those name the kind
+      # of connection; this one also covers critical problems no other metric
+      # has. The longer `for` lets the connection rules speak first.
+      - alert: IgnitionGatewayCriticalProblem
+        expr: ignition_gateway_problems{critical="true"} > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $value }} critical gateway problem(s) on {{ $labels.instance }}"
+          description: "A critical gateway health check has been failing for 5 minutes. The gateway's status page names it; with log export on, an ignition.gateway.problem.state_change event names it too."

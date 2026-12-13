@@ -171,6 +171,12 @@
     "certFingerprint": "6c165c073042e8dd0fdf8f59929d20cd0f38adf1",
     "licenseAgreementHash": 2173108907
   },
+  "com.mustrysolutions.observability": {
+    "filename": "/third-party-modules/Mustry-Observability-0.10.0.modl",
+    "onStartup": "enabled",
+    "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
+    "licenseAgreementHash": 3247279061
+  },
   "com.mustrysolutions.perspective.components": {
     "filename": "/third-party-modules/Mustry_UI-0.10.0.modl",
     "onStartup": "enabled",

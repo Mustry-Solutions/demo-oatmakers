@@ -8,6 +8,7 @@ on your machine and on production:
 |---|---|---|
 | `POSTGRES_USERNAME` | `ignition` | not mounted (Ignition only accepts a referenced secret for the password; the username is the plain setting `ignition`) |
 | `POSTGRES_PASSWORD` | `oatmakers-local-pw` | the production database password, mounted by the server stack |
+| `GRAFANA_ADMIN_PASSWORD` | `oatmakers-local-grafana` | a long random password, mounted into Grafana only; nobody signs in with it (`services/observability/grafana/grafana.ini`) |
 
 `docker-compose.yaml` mounts this folder at `/run/secrets/` in the local
 gateway, the test gateway and the local database. The gateway's file secret
