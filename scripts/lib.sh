@@ -75,6 +75,22 @@ stack_name() {
   setting COMPOSE_PROJECT_NAME oatmakers
 }
 
+# True in a linked git worktree, false in the main checkout.
+in_linked_worktree() {
+  [ "$(git -C "$PROJECT_ROOT" rev-parse --path-format=absolute --git-dir)" != \
+    "$(git -C "$PROJECT_ROOT" rev-parse --path-format=absolute --git-common-dir)" ]
+}
+
+# A worktree on the default stack name would take over (or stop) the main
+# checkout's stack and rebind it to the worktree. Call before touching Docker.
+require_own_stack_in_worktree() {
+  if in_linked_worktree && [ "$(stack_name)" = "oatmakers" ]; then
+    echo -e "${RED}This git worktree has no stack of its own and would take over the main checkout's.${NC}" >&2
+    echo "Run scripts/worktree-stack.sh prepare first." >&2
+    exit 1
+  fi
+}
+
 gateway_container() {
   case "${1:-local}" in
     local) printf '%s-gateway' "$(stack_name)" ;;
