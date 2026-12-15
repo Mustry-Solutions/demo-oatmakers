@@ -188,10 +188,29 @@ timeline['events']={'component':{'onEventClick':{'type':'script','scope':'G','co
 page('Pages/Production','Production planning','Browse shifts, pan through the schedule and open a batch for details.',[
  timeline,label('PlanningHelp','Use Hour, Day, Shift or Week to change the scale. Click a batch to inspect its production and quality record.','Demo/Muted')],custom={'events':[]},config={'custom.events':struct_binding({'start':'{/root/Timeline.props.output.visibleStartMs}','end':'{/root/Timeline.props.output.visibleEndMs}','refresh':'now(5000)'},'\treturn application.demo.timeline(value["start"], value["end"])')})
 
+# Losses as a ranked bar list: which reason cost the most output, at a glance.
+loss_fill=node('ia.display.label','Fill',{'text':'','style':{'classes':'Hmi/AnalogFill'}})
+loss_fill['position']={'x':0,'y':0,'width':0,'height':1};loss_fill['propConfig']={'position.width':prop('view.params.fraction')}
+loss_bar=node('ia.container.coord','Bar',{'mode':'percent','style':{'classes':'Hmi/AnalogTrack Hmi/LossBar'}},[loss_fill],basis='0px',grow=1)
+loss_kg=bound_label('Lost','view.params.lostKg','Hmi/AnalogValue',basis='90px');loss_kg['propConfig']={'props.text':expr('numberFormat({view.params.lostKg}, "#,##0") + " kg"')}
+loss_detail=bound_label('Detail','view.params.minutes','Demo/Muted',basis='150px');loss_detail['propConfig']={'props.text':expr('numberFormat({view.params.minutes} / 60, "#,##0.0") + " line-h  ·  " + numberFormat({view.params.share}, "0") + " %"')}
+loss_reason=bound_label('Reason','view.params.reason','Hmi/LossReason',basis='220px')
+for n in (loss_reason,loss_detail):n['position']['shrink']=1
+view('Templates/Cards/LossBar',flex('root',[loss_reason,loss_bar,loss_kg,loss_detail],'row','Hmi/LossRow'),
+     params={'reason':'','lostKg':0,'minutes':0,'fraction':0,'share':0},height=30,width=900)
+loss_list=node('ia.display.flex-repeater','Losses',{'path':'Templates/Cards/LossBar','direction':'column','wrap':'nowrap','useDefaultViewWidth':False,'useDefaultViewHeight':True,
+    'elementPosition':{'basis':'auto','grow':0,'shrink':0},'instances':[]},basis='auto',classes='Demo/Repeater')
+loss_list['propConfig']={'props.instances':bind_script('view.custom.summary.losses','''\trows = list(value or [])
+\ttotal = sum(float(r["lost_kg"] or 0) for r in rows)
+\ttop = max([float(r["lost_kg"] or 0) for r in rows] + [1.0])
+\treturn [{"reason": r["reason"], "lostKg": r["lost_kg"], "minutes": r["minutes"],
+\t\t"fraction": float(r["lost_kg"] or 0) / top, "share": float(r["lost_kg"] or 0) / total * 100 if total else 0} for r in rows]''')}
+no_losses=label('NoLosses','No production recorded in this range.','Demo/Muted');no_losses['propConfig']={'position.display':expr('len({view.custom.summary.losses}) = 0')}
+losses=panel('LossPanel','Where the output went','Output lost against the nominal rate in this range, largest first. Speed and quality losses are the running time below nominal.',[loss_list,no_losses],grow=0)
 history=embed('History','Templates/Charts/HistoryChart',{'lineNumber':0,'metric':'rate','showSelectors':True,'range':copy.deepcopy(EMPTY_RANGE)},basis='460px')
 page('Pages/Performance','Performance & history','Pick exact dates or a live preset. Every chart uses that recorded range.',[
  history,repeater('Metrics','Templates/Cards/Metric','view.custom.summary.metrics','auto'),
- grid('Losses','view.custom.summary.losses',[('reason','Loss reason',250),('minutes','Line minutes',140),('lost_kg','Lost output kg',160)],key='reason',height='250px')],custom={'summary':{'metrics':[],'losses':[]}},config={'custom.summary':struct_binding({'start':'try({/root/History.props.params.range.start}, 0)','end':'try({/root/History.props.params.range.end}, 0)','line':'{/root/History.props.params.lineNumber}','refresh':'now(10000)'},'\treturn application.demo.rangeSnapshot(value["start"], value["end"], value["line"])')},live_header=False)
+ losses],custom={'summary':{'metrics':[],'losses':[]}},config={'custom.summary':struct_binding({'start':'try({/root/History.props.params.range.start}, 0)','end':'try({/root/History.props.params.range.end}, 0)','line':'{/root/History.props.params.lineNumber}','refresh':'now(10000)'},'\treturn application.demo.rangeSnapshot(value["start"], value["end"], value["line"])')},live_header=False)
 
 # Line stops: three charts over one picker range, from the line tags' history.
 # The XY chart has no annotations, so the at-speed band and the red stops are
@@ -459,7 +478,7 @@ css='''
 /* Moving analog indicator: grey scale, darker normal band, ink marker; red only when abnormal. */
 .psc-Hmi\\/Analog { align-items:center; gap:10px; cursor:pointer; padding:2px 6px; margin:0 -6px; border-radius:4px; height:28px; box-sizing:border-box; }
 .psc-Hmi\\/Analog:hover { background:#e9ecee; }
-.psc-Hmi\\/AnalogBar { height:14px; min-width:60px; overflow:visible; }
+.psc-Hmi\\/AnalogBar { height:14px; min-width:60px; overflow:visible; align-self:center !important; }
 .psc-Hmi\\/AnalogTrack { background:#e1e5e8; border-radius:2px; }
 .psc-Hmi\\/AnalogBand { background:#bcc4ca; border-radius:2px; }
 .psc-Hmi\\/AnalogMarker { background:var(--demo-ink); border-radius:1px; transition:left .6s ease; }
@@ -467,6 +486,10 @@ css='''
 .psc-Hmi\\/AnalogMarker.psc-Hmi\\/AnalogAlarm { background:var(--demo-alarm); }
 .psc-Hmi\\/AnalogValue.psc-Hmi\\/AnalogAlarm { color:var(--demo-alarm); }
 .psc-Hmi\\/TargetBar { height:6px; overflow:hidden; }
+.psc-Hmi\\/LossRow { align-items:center; gap:14px; height:30px; }
+.psc-Hmi\\/LossReason { font-size:14px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psc-Hmi\\/LossRow > .psc-Demo\\/Muted { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psc-Hmi\\/LossBar { height:12px; overflow:hidden; min-width:80px; align-self:center !important; }
 .psc-Hmi\\/AnalogFill { background:#5d6871; border-radius:2px; transition:width .6s ease; }
 .psc-Demo\\/Badge { padding:5px 8px; border-radius:3px; background:#dfe3e6; font-size:11px; font-weight:700; }
 .psc-Demo\\/Spread { justify-content:space-between; align-items:center; gap:8px; }

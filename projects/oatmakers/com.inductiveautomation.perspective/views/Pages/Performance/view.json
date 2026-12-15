@@ -200,67 +200,121 @@
         }
       },
       {
-        "type": "mustrysolutions.perspective.input.datagrid",
+        "type": "ia.container.flex",
         "meta": {
-          "name": "Losses"
+          "name": "LossPanel"
         },
         "props": {
-          "config": {
-            "columns": [
-              {
-                "field": "reason",
-                "header": "Loss reason",
-                "width": 250
-              },
-              {
-                "field": "minutes",
-                "header": "Line minutes",
-                "width": 140,
-                "type": "number",
-                "align": "right",
-                "decimals": 0
-              },
-              {
-                "field": "lost_kg",
-                "header": "Lost output kg",
-                "width": 160,
-                "type": "number",
-                "align": "right",
-                "decimals": 1
-              }
-            ],
-            "idField": "reason",
-            "rowHeight": 44,
-            "locale": "en-GB",
-            "rowSelect": "none",
-            "showToolbar": true,
-            "showExport": true,
-            "editable": false,
-            "emptyMessage": "No records for the selected range."
-          },
-          "data": {
-            "rows": []
-          },
-          "state": {
-            "selection": []
-          },
+          "direction": "column",
           "style": {
-            "classes": "Demo/DataGrid"
+            "classes": "Demo/Panel"
           }
         },
-        "position": {
-          "shrink": 0,
-          "basis": "250px"
-        },
-        "propConfig": {
-          "props.data.rows": {
-            "binding": {
-              "type": "property",
-              "config": {
-                "path": "view.custom.summary.losses"
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LossPanelTitle"
+            },
+            "props": {
+              "text": "Where the output went",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LossPanelSubtitle"
+            },
+            "props": {
+              "text": "Output lost against the nominal rate in this range, largest first. Speed and quality losses are the running time below nominal.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.flex-repeater",
+            "meta": {
+              "name": "Losses"
+            },
+            "props": {
+              "path": "Templates/Cards/LossBar",
+              "direction": "column",
+              "wrap": "nowrap",
+              "useDefaultViewWidth": false,
+              "useDefaultViewHeight": true,
+              "elementPosition": {
+                "basis": "auto",
+                "grow": 0,
+                "shrink": 0
+              },
+              "instances": [],
+              "style": {
+                "classes": "Demo/Repeater"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.instances": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.summary.losses"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\trows = list(value or [])\n\ttotal = sum(float(r[\"lost_kg\"] or 0) for r in rows)\n\ttop = max([float(r[\"lost_kg\"] or 0) for r in rows] + [1.0])\n\treturn [{\"reason\": r[\"reason\"], \"lostKg\": r[\"lost_kg\"], \"minutes\": r[\"minutes\"],\n\t\t\"fraction\": float(r[\"lost_kg\"] or 0) / top, \"share\": float(r[\"lost_kg\"] or 0) / total * 100 if total else 0} for r in rows]"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "NoLosses"
+            },
+            "props": {
+              "text": "No production recorded in this range.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "len({view.custom.summary.losses}) = 0"
+                  }
+                }
               }
             }
           }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
         }
       }
     ],
