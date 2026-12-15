@@ -37,7 +37,8 @@
         },
         "position": {
           "shrink": 0,
-          "basis": "74px"
+          "basis": "74px",
+          "display": true
         },
         "propConfig": {
           "position.display": {
@@ -67,7 +68,8 @@
         },
         "position": {
           "shrink": 0,
-          "basis": "130px"
+          "basis": "130px",
+          "display": false
         },
         "propConfig": {
           "position.display": {
