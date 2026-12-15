@@ -318,7 +318,10 @@ for route,definition in config['pages'].items():
     definition.pop('docks', None)
 config['sharedDocks']=copy.deepcopy(nav_docks)
 for dock in config['sharedDocks'].get('left',[]):
-    if dock.get('id')=='sidenav':dock['viewPath']='Docks/Sidenav'
+    if dock.get('id')=='sidenav':
+        # Always shown, the 225 px sidebar left a phone 165 px of page. Below the
+        # breakpoint it now folds behind its handle and covers the page when opened.
+        dock.update(viewPath='Docks/Sidenav',show='auto',content='auto',autoBreakpoint=1000)
 # A slim header dock on every page: where you are, and the session-wide label switch.
 titles={route:definition.get('title','') for route,definition in config['pages'].items()}
 where=label('Where','','Hmi/HeaderWhere');where['position']['grow']=1;where['propConfig']={'props.text':bind_script('page.props.path','\ttitles = system.util.jsonDecode('+json.dumps(json.dumps(titles))+')\n\treturn "OATMAKERS / " + titles.get(value, "").upper()')}
@@ -482,7 +485,8 @@ css='''
 .psc-Theme\\/HelloKitty .psc-Demo\\/Menu .ia_menuTreeComponent__header { color:#8d2149; border-bottom-color:#edc9d6; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Menu .ia_menuTreeComponent__backAction { color:#75606d; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Menu .ia_menuTreeComponent__backAction:hover { color:#8d2149; }
-.psc-Theme\\/HelloKitty .psc-Demo\\/Menu .psc-Demo\\/MenuActive { background:#f9d7e5; }
+.psc-Theme\\/HelloKitty .psc-Demo\\/Menu .psc-Demo\\/MenuActive { background:#f9d7e5; box-shadow:inset 3px 0 0 #ac2454; }
+.psc-Theme\\/HelloKitty .psc-Demo\\/NavActive { background:#f9d7e5 !important; box-shadow:inset 3px 0 0 #ac2454; color:#70203f; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Menu .psc-Demo\\/MenuActive .ia_menuTreeComponent__item__text,.psc-Theme\\/HelloKitty .psc-Demo\\/Menu .psc-Demo\\/MenuTrail .ia_menuTreeComponent__item__text { color:#70203f; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/PageHeader > * { min-width:0; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Filters { flex-wrap:wrap !important; }

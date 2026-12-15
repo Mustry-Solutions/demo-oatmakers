@@ -138,7 +138,8 @@
 .psc-Theme\/HelloKitty .psc-Demo\/Menu .ia_menuTreeComponent__header { color:#8d2149; border-bottom-color:#edc9d6; }
 .psc-Theme\/HelloKitty .psc-Demo\/Menu .ia_menuTreeComponent__backAction { color:#75606d; }
 .psc-Theme\/HelloKitty .psc-Demo\/Menu .ia_menuTreeComponent__backAction:hover { color:#8d2149; }
-.psc-Theme\/HelloKitty .psc-Demo\/Menu .psc-Demo\/MenuActive { background:#f9d7e5; }
+.psc-Theme\/HelloKitty .psc-Demo\/Menu .psc-Demo\/MenuActive { background:#f9d7e5; box-shadow:inset 3px 0 0 #ac2454; }
+.psc-Theme\/HelloKitty .psc-Demo\/NavActive { background:#f9d7e5 !important; box-shadow:inset 3px 0 0 #ac2454; color:#70203f; }
 .psc-Theme\/HelloKitty .psc-Demo\/Menu .psc-Demo\/MenuActive .ia_menuTreeComponent__item__text,.psc-Theme\/HelloKitty .psc-Demo\/Menu .psc-Demo\/MenuTrail .ia_menuTreeComponent__item__text { color:#70203f; }
 .psc-Theme\/HelloKitty .psc-Demo\/PageHeader > * { min-width:0; }
 .psc-Theme\/HelloKitty .psc-Demo\/Filters { flex-wrap:wrap !important; }

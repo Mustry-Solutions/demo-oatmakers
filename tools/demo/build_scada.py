@@ -234,17 +234,19 @@ def components():
          config={'custom.level':dict(tag_member('Level'),persistent=True),'custom.product':dict(tag_member('Product'),persistent=True),'custom.alarm':dict(tag_member('Alarm'),persistent=True)},height=330,width=110)
     # Tile: frame and state pill drawing, live texts as labels; tagPath is the area's ProcessArea instance.
     shape=at(drawing('Shape',svg_elements('<rect x="1" y="1" width="228" height="168" rx="4" fill="#f4f4f3" stroke="#9a9e9c" stroke-width="1.5"/><rect x="14" y="38" width="80" height="18" rx="3" fill="#dfe3e6"/>'),230,170),0,0,230,170)
-    shape['propConfig']={'props.elements[1].width':expr('len({view.custom.tile.state}) * 6.6 + 12'),'props.elements[1].fill.paint':bind('view.custom.tile.pillFill')}
-    children=[shape,text_label('Title','',14,14,210,18,14,700,'#3f4447','start'),text_label('State','',20,38,190,18,10,700,'#4d555c','start')]
+    shape['propConfig']={'props.elements[1].width':expr('len({view.custom.tile.state}) * 7.3 + 12'),'props.elements[1].fill.paint':bind('view.custom.tile.pillFill')}
+    children=[shape,text_label('Title','',14,14,210,18,14,700,'#3f4447','start'),text_label('State','',20,38,190,18,11,700,'#4d555c','start')]
     children[1]['propConfig']={'props.text':bind('view.custom.tile.title')}
     children[2]['propConfig']={'props.text':bind('view.custom.tile.state'),'props.style.color':bind('view.custom.tile.pillText')}
     for i in range(3):
-        caption=text_label('Caption%d'%(i+1),'',14,70+i*24,120,16,11.5,colour='#6d7270',align='start')
+        # The overview fits the whole plant at about 63 %, so tile text is drawn larger than on
+        # the area screens to stay readable on screen.
+        caption=text_label('Caption%d'%(i+1),'',14,68+i*25,120,19,13,colour='#5a5e5c',align='start')
         caption['propConfig']={'props.text':expr('try({view.custom.tile.rows[%d].caption}, "")'%i)}
-        value=text_label('Value%d'%(i+1),'',96,70+i*24,120,16,13,700,'#333399','end')
+        value=text_label('Value%d'%(i+1),'',96,68+i*25,120,19,15,700,'#333399','end')
         value['propConfig']={'props.text':expr('try({view.custom.tile.rows[%d].value}, "")'%i)}
         children+=[caption,value]
-    children.append(text_label('Open','OPEN SCREEN \u203a',96,147,120,14,10.5,700,'#3f5a73','end'))
+    children.append(text_label('Open','OPEN SCREEN \u203a',96,146,120,16,11.5,700,'#3f5a73','end'))
     view(TILE,clickable(children,'\tsystem.perspective.navigate(self.view.params.route)',mode='fixed'),params={'tagPath':'[default]OatMill/Intake/Area','route':'/scada/intake'},
          custom={'tile':{'title':'','state':'','pillFill':'#dfe3e6','pillText':'#4d555c','rows':[]}},
          config={'custom.tile':{'binding':{'type':'expr-struct','config':{'waitOnAll':True,'struct':{'tick':'now(2000)','path':'{view.params.tagPath}'}},'transforms':[{'type':'script','code':'\treturn application.demo.scadaTile(value["path"])'}]},'persistent':True}},height=170,width=230)
@@ -789,7 +791,9 @@ def utilities():
 
 def overview():
     s=Scene('overview')
-    cols=[90+i*270 for i in range(6)]
+    # Starts 20 px in, and the viewport fits OVERVIEW_W instead of the full canvas width:
+    # the six stages are wider than a laptop viewport, so every px of margin costs zoom.
+    cols=[20+i*270 for i in range(6)]
     place={'intake':(cols[0],360),'cleaning':(cols[1],360),'dehulling':(cols[2],360),'kiln':(cols[3],360),
            'flaking':(cols[4],130),'cutting':(cols[4],360),'milling':(cols[4],590),'packing':(cols[5],360),'utilities':(cols[2],640)}
     def arrow(d,x,y,colour=INK):
@@ -810,7 +814,8 @@ def overview():
     s.build()
 
 
-def page(name,title,subtitle,drawing,area=None):
+OVERVIEW_W=20+5*270+230+20
+def page(name,title,subtitle,drawing,area=None,width=W):
     nav=[]
     if area:
         keys=[a[0] for a in AREAS];i=keys.index(area)
@@ -821,7 +826,7 @@ def page(name,title,subtitle,drawing,area=None):
     for b in nav:b['props'].setdefault('style',{})['classes']='Demo/QuietButton Hmi/NavButton'
     header=flex('Header',[flex('Identity',[label('Eyebrow','OATMAKERS / SCADA'+(' / '+group.upper() if group else ''),'Demo/Eyebrow'),label('Title',title,'Demo/PageTitle')],grow=1),flex('Navigation',nav,'row','Hmi/Navigation'),theme_badge(label('Mode','SIMULATED FACTORY','Demo/DemoBadge'))],'row','Demo/PageHeader')
     pan=node('mustrysolutions.perspective.display.panzoomview','ProcessViewport',{
-        'config':{'viewPath':drawing,'viewParams':[],'contentWidth':W,'contentHeight':H,'minZoom':0.2,'maxZoom':4,
+        'config':{'viewPath':drawing,'viewParams':[],'contentWidth':width,'contentHeight':H,'minZoom':0.2,'maxZoom':4,
                   'zoomStep':1.25,'wheelZoom':True,'doubleClickZoom':True,'showControls':True,'showMinimap':True,'showPoiList':False,
                   'flyToMs':250,'home':{'x':-1,'y':-1,'zoom':0}},
         'state':{'zoom':0,'center':{'x':0,'y':0},'target':''},'data':{'pois':[]},'style':{'classes':'Hmi/PanZoom','minHeight':'0px'}},basis='0px',grow=1)
@@ -837,7 +842,7 @@ def build_scada():
     for fn in (overview,intake,cleaning,dehulling,kiln,flaking,cutting,milling,packing,utilities):fn()
     equipment_templates()
     build_tags(AREA_TAGS)
-    page('Pages/Scada/Overview','Plant overview','From truck intake to pallet: live status of every process area.',DRAWINGS+'Overview')
+    page('Pages/Scada/Overview','Plant overview','From truck intake to pallet: live status of every process area.',DRAWINGS+'Overview',width=OVERVIEW_W)
     for key,route,title,group,subtitle in AREAS:
         page(SCREENS+key.title(),title,subtitle,DRAWINGS+key.title(),key)
     return [(route,title,SCREENS+key.title()) for key,route,title,*_ in AREAS]
