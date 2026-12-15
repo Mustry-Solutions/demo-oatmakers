@@ -33,7 +33,7 @@
             {
               "type": "path",
               "name": "path0",
-              "d": "M320 445 H360",
+              "d": "M250 445 H290",
               "fill": {
                 "paint": "none"
               },
@@ -46,7 +46,7 @@
             {
               "type": "path",
               "name": "path1",
-              "d": "M360 445 l-10 -6 v12 Z",
+              "d": "M290 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -54,7 +54,7 @@
             {
               "type": "path",
               "name": "path2",
-              "d": "M590 445 H630",
+              "d": "M520 445 H560",
               "fill": {
                 "paint": "none"
               },
@@ -67,7 +67,7 @@
             {
               "type": "path",
               "name": "path3",
-              "d": "M630 445 l-10 -6 v12 Z",
+              "d": "M560 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -75,7 +75,7 @@
             {
               "type": "path",
               "name": "path4",
-              "d": "M860 445 H900",
+              "d": "M790 445 H830",
               "fill": {
                 "paint": "none"
               },
@@ -88,7 +88,7 @@
             {
               "type": "path",
               "name": "path5",
-              "d": "M900 445 l-10 -6 v12 Z",
+              "d": "M830 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -96,7 +96,7 @@
             {
               "type": "path",
               "name": "path6",
-              "d": "M1130 445 H1150 V215 H1170",
+              "d": "M1060 445 H1080 V215 H1100",
               "fill": {
                 "paint": "none"
               },
@@ -109,7 +109,7 @@
             {
               "type": "path",
               "name": "path7",
-              "d": "M1170 215 l-10 -6 v12 Z",
+              "d": "M1100 215 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -117,7 +117,7 @@
             {
               "type": "path",
               "name": "path8",
-              "d": "M1130 445 H1150 V445 H1170",
+              "d": "M1060 445 H1080 V445 H1100",
               "fill": {
                 "paint": "none"
               },
@@ -130,7 +130,7 @@
             {
               "type": "path",
               "name": "path9",
-              "d": "M1170 445 l-10 -6 v12 Z",
+              "d": "M1100 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -138,7 +138,7 @@
             {
               "type": "path",
               "name": "path10",
-              "d": "M1130 445 H1150 V675 H1170",
+              "d": "M1060 445 H1080 V675 H1100",
               "fill": {
                 "paint": "none"
               },
@@ -151,7 +151,7 @@
             {
               "type": "path",
               "name": "path11",
-              "d": "M1170 675 l-10 -6 v12 Z",
+              "d": "M1100 675 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -159,7 +159,7 @@
             {
               "type": "path",
               "name": "path12",
-              "d": "M1400 215 H1420 V445 H1440",
+              "d": "M1330 215 H1350 V445 H1370",
               "fill": {
                 "paint": "none"
               },
@@ -172,7 +172,7 @@
             {
               "type": "path",
               "name": "path13",
-              "d": "M1440 445 l-10 -6 v12 Z",
+              "d": "M1370 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -180,7 +180,7 @@
             {
               "type": "path",
               "name": "path14",
-              "d": "M1400 445 H1420 V445 H1440",
+              "d": "M1330 445 H1350 V445 H1370",
               "fill": {
                 "paint": "none"
               },
@@ -193,7 +193,7 @@
             {
               "type": "path",
               "name": "path15",
-              "d": "M1440 445 l-10 -6 v12 Z",
+              "d": "M1370 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -201,7 +201,7 @@
             {
               "type": "path",
               "name": "path16",
-              "d": "M1400 675 H1420 V445 H1440",
+              "d": "M1330 675 H1350 V445 H1370",
               "fill": {
                 "paint": "none"
               },
@@ -214,7 +214,7 @@
             {
               "type": "path",
               "name": "path17",
-              "d": "M1440 445 l-10 -6 v12 Z",
+              "d": "M1370 445 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -222,7 +222,7 @@
             {
               "type": "path",
               "name": "path18",
-              "d": "M860 725 H1015 V530",
+              "d": "M790 725 H945 V530",
               "fill": {
                 "paint": "none"
               },
@@ -235,7 +235,7 @@
             {
               "type": "path",
               "name": "path19",
-              "d": "M1015 530 l-6 10 h12 Z",
+              "d": "M945 530 l-6 10 h12 Z",
               "fill": {
                 "paint": "#c9a54e"
               }
@@ -243,7 +243,7 @@
             {
               "type": "path",
               "name": "path20",
-              "d": "M90 170 h40",
+              "d": "M20 170 h40",
               "fill": {
                 "paint": "none"
               },
@@ -256,7 +256,7 @@
             {
               "type": "path",
               "name": "path21",
-              "d": "M90 200 h40",
+              "d": "M20 200 h40",
               "fill": {
                 "paint": "none"
               },
@@ -294,7 +294,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 90,
+          "x": 20,
           "y": 360,
           "width": 230,
           "height": 170
@@ -315,7 +315,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 360,
+          "x": 290,
           "y": 360,
           "width": 230,
           "height": 170
@@ -336,7 +336,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 630,
+          "x": 560,
           "y": 360,
           "width": 230,
           "height": 170
@@ -357,7 +357,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 900,
+          "x": 830,
           "y": 360,
           "width": 230,
           "height": 170
@@ -378,7 +378,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 1170,
+          "x": 1100,
           "y": 130,
           "width": 230,
           "height": 170
@@ -399,7 +399,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 1170,
+          "x": 1100,
           "y": 360,
           "width": 230,
           "height": 170
@@ -420,7 +420,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 1170,
+          "x": 1100,
           "y": 590,
           "width": 230,
           "height": 170
@@ -441,7 +441,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 1440,
+          "x": 1370,
           "y": 360,
           "width": 230,
           "height": 170
@@ -462,7 +462,7 @@
           "useDefaultViewHeight": false
         },
         "position": {
-          "x": 630,
+          "x": 560,
           "y": 640,
           "width": 230,
           "height": 170
@@ -485,7 +485,7 @@
           }
         },
         "position": {
-          "x": 90,
+          "x": 20,
           "y": 320,
           "width": 300,
           "height": 13
@@ -518,7 +518,7 @@
           }
         },
         "position": {
-          "x": 630,
+          "x": 560,
           "y": 320,
           "width": 300,
           "height": 13
@@ -551,7 +551,7 @@
           }
         },
         "position": {
-          "x": 1170,
+          "x": 1100,
           "y": 90,
           "width": 300,
           "height": 13
@@ -584,7 +584,7 @@
           }
         },
         "position": {
-          "x": 1440,
+          "x": 1370,
           "y": 320,
           "width": 300,
           "height": 13
@@ -617,7 +617,7 @@
           }
         },
         "position": {
-          "x": 630,
+          "x": 560,
           "y": 610,
           "width": 300,
           "height": 13
@@ -650,7 +650,7 @@
           }
         },
         "position": {
-          "x": 90,
+          "x": 20,
           "y": 116,
           "width": 300,
           "height": 18
@@ -683,7 +683,7 @@
           }
         },
         "position": {
-          "x": 140,
+          "x": 70,
           "y": 162,
           "width": 300,
           "height": 16
@@ -716,7 +716,7 @@
           }
         },
         "position": {
-          "x": 140,
+          "x": 70,
           "y": 192,
           "width": 300,
           "height": 16

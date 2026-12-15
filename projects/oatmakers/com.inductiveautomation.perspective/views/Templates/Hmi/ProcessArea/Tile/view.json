@@ -113,7 +113,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "len({view.custom.tile.state}) * 6.6 + 12"
+                "expression": "len({view.custom.tile.state}) * 7.3 + 12"
               }
             }
           },
@@ -168,7 +168,7 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "10px",
+            "fontSize": "11px",
             "fontWeight": 700,
             "color": "#4d555c",
             "alignItems": "flex-start"
@@ -208,17 +208,17 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "11.5px",
+            "fontSize": "13px",
             "fontWeight": 400,
-            "color": "#6d7270",
+            "color": "#5a5e5c",
             "alignItems": "flex-start"
           }
         },
         "position": {
           "x": 14,
-          "y": 70,
+          "y": 68,
           "width": 120,
-          "height": 16
+          "height": 19
         },
         "propConfig": {
           "props.text": {
@@ -240,7 +240,7 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "13px",
+            "fontSize": "15px",
             "fontWeight": 700,
             "color": "#333399",
             "alignItems": "flex-end"
@@ -248,9 +248,9 @@
         },
         "position": {
           "x": 96,
-          "y": 70,
+          "y": 68,
           "width": 120,
-          "height": 16
+          "height": 19
         },
         "propConfig": {
           "props.text": {
@@ -272,17 +272,17 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "11.5px",
+            "fontSize": "13px",
             "fontWeight": 400,
-            "color": "#6d7270",
+            "color": "#5a5e5c",
             "alignItems": "flex-start"
           }
         },
         "position": {
           "x": 14,
-          "y": 94,
+          "y": 93,
           "width": 120,
-          "height": 16
+          "height": 19
         },
         "propConfig": {
           "props.text": {
@@ -304,7 +304,7 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "13px",
+            "fontSize": "15px",
             "fontWeight": 700,
             "color": "#333399",
             "alignItems": "flex-end"
@@ -312,9 +312,9 @@
         },
         "position": {
           "x": 96,
-          "y": 94,
+          "y": 93,
           "width": 120,
-          "height": 16
+          "height": 19
         },
         "propConfig": {
           "props.text": {
@@ -336,9 +336,9 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "11.5px",
+            "fontSize": "13px",
             "fontWeight": 400,
-            "color": "#6d7270",
+            "color": "#5a5e5c",
             "alignItems": "flex-start"
           }
         },
@@ -346,7 +346,7 @@
           "x": 14,
           "y": 118,
           "width": 120,
-          "height": 16
+          "height": 19
         },
         "propConfig": {
           "props.text": {
@@ -368,7 +368,7 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "13px",
+            "fontSize": "15px",
             "fontWeight": 700,
             "color": "#333399",
             "alignItems": "flex-end"
@@ -378,7 +378,7 @@
           "x": 96,
           "y": 118,
           "width": 120,
-          "height": 16
+          "height": 19
         },
         "propConfig": {
           "props.text": {
@@ -400,7 +400,7 @@
           "text": "OPEN SCREEN \u203a",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "10.5px",
+            "fontSize": "11.5px",
             "fontWeight": 700,
             "color": "#3f5a73",
             "alignItems": "flex-end"
@@ -408,9 +408,9 @@
         },
         "position": {
           "x": 96,
-          "y": 147,
+          "y": 146,
           "width": 120,
-          "height": 14
+          "height": 16
         }
       }
     ],

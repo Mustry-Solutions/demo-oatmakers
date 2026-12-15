@@ -175,13 +175,13 @@
       {
         "anchor": "fixed",
         "autoBreakpoint": 1000,
-        "content": "push",
+        "content": "auto",
         "handle": "show",
         "iconUrl": "",
         "id": "sidenav",
         "modal": false,
         "resizable": false,
-        "show": "visible",
+        "show": "auto",
         "size": 225,
         "viewParams": {},
         "viewPath": "Docks/Sidenav"
