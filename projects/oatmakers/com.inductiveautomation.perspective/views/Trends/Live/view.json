@@ -61,9 +61,25 @@
                   "name": "Title"
                 },
                 "props": {
-                  "text": "Trends: 200 ms live signal",
+                  "text": "200 ms live signal",
                   "style": {
                     "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "A simulated signal sampled every 200 ms, drawn on the chart as the samples arrive.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
                   }
                 },
                 "position": {
@@ -82,7 +98,8 @@
               "direction": "row",
               "style": {
                 "gap": "10px",
-                "alignItems": "center"
+                "alignItems": "center",
+                "alignSelf": "flex-start"
               }
             },
             "position": {

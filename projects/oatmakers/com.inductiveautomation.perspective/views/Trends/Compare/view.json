@@ -61,9 +61,25 @@
                   "name": "Title"
                 },
                 "props": {
-                  "text": "Trends: both historians side by side",
+                  "text": "Both historians side by side",
                   "style": {
                     "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "The same Rolling line 01 tags, stored twice: in TimescaleDB on the left, in Ignition's SQL Historian on the right.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
                   }
                 },
                 "position": {
@@ -82,7 +98,8 @@
               "direction": "row",
               "style": {
                 "gap": "10px",
-                "alignItems": "center"
+                "alignItems": "center",
+                "alignSelf": "flex-start"
               }
             },
             "position": {
@@ -258,19 +275,24 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line1/Temperature"
+                        "path": "[default]Historians/Timescale/Line1/Temperature",
+                        "name": "Temperature"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/Moisture"
+                        "path": "[default]Historians/Timescale/Line1/Moisture",
+                        "name": "Moisture"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/Throughput"
+                        "path": "[default]Historians/Timescale/Line1/Throughput",
+                        "name": "Throughput"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/GoodThroughput"
+                        "path": "[default]Historians/Timescale/Line1/GoodThroughput",
+                        "name": "Good throughput"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/State"
+                        "path": "[default]Historians/Timescale/Line1/State",
+                        "name": "State"
                       }
                     ],
                     "span": "1d",
@@ -340,19 +362,24 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/SQL/Line1/Temperature"
+                        "path": "[default]Historians/SQL/Line1/Temperature",
+                        "name": "Temperature"
                       },
                       {
-                        "path": "[default]Historians/SQL/Line1/Moisture"
+                        "path": "[default]Historians/SQL/Line1/Moisture",
+                        "name": "Moisture"
                       },
                       {
-                        "path": "[default]Historians/SQL/Line1/Throughput"
+                        "path": "[default]Historians/SQL/Line1/Throughput",
+                        "name": "Throughput"
                       },
                       {
-                        "path": "[default]Historians/SQL/Line1/GoodThroughput"
+                        "path": "[default]Historians/SQL/Line1/GoodThroughput",
+                        "name": "Good throughput"
                       },
                       {
-                        "path": "[default]Historians/SQL/Line1/State"
+                        "path": "[default]Historians/SQL/Line1/State",
+                        "name": "State"
                       }
                     ],
                     "span": "1d",

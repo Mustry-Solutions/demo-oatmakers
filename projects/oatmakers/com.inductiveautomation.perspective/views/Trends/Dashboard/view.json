@@ -61,9 +61,25 @@
                   "name": "Title"
                 },
                 "props": {
-                  "text": "Trends: dashboard tiles",
+                  "text": "Dashboard tiles",
                   "style": {
                     "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "Nine trends in clean display, three per line, all following the time range below.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
                   }
                 },
                 "position": {
@@ -82,7 +98,8 @@
               "direction": "row",
               "style": {
                 "gap": "10px",
-                "alignItems": "center"
+                "alignItems": "center",
+                "alignSelf": "flex-start"
               }
             },
             "position": {
@@ -320,10 +337,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line1/Temperature"
+                        "path": "[default]Historians/Timescale/Line1/Temperature",
+                        "name": "Temperature"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/Moisture"
+                        "path": "[default]Historians/Timescale/Line1/Moisture",
+                        "name": "Moisture"
                       }
                     ],
                     "span": "8h",
@@ -401,10 +420,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line1/Throughput"
+                        "path": "[default]Historians/Timescale/Line1/Throughput",
+                        "name": "Throughput"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/GoodThroughput"
+                        "path": "[default]Historians/Timescale/Line1/GoodThroughput",
+                        "name": "Good throughput"
                       }
                     ],
                     "span": "8h",
@@ -482,10 +503,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line1/State"
+                        "path": "[default]Historians/Timescale/Line1/State",
+                        "name": "State"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line1/Power"
+                        "path": "[default]Historians/Timescale/Line1/Power",
+                        "name": "Power"
                       }
                     ],
                     "span": "1d",
@@ -563,10 +586,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line2/Temperature"
+                        "path": "[default]Historians/Timescale/Line2/Temperature",
+                        "name": "Temperature"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line2/Moisture"
+                        "path": "[default]Historians/Timescale/Line2/Moisture",
+                        "name": "Moisture"
                       }
                     ],
                     "span": "8h",
@@ -644,10 +669,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line2/Throughput"
+                        "path": "[default]Historians/Timescale/Line2/Throughput",
+                        "name": "Throughput"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line2/GoodThroughput"
+                        "path": "[default]Historians/Timescale/Line2/GoodThroughput",
+                        "name": "Good throughput"
                       }
                     ],
                     "span": "8h",
@@ -725,10 +752,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line2/State"
+                        "path": "[default]Historians/Timescale/Line2/State",
+                        "name": "State"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line2/Power"
+                        "path": "[default]Historians/Timescale/Line2/Power",
+                        "name": "Power"
                       }
                     ],
                     "span": "1d",
@@ -806,10 +835,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line3/Temperature"
+                        "path": "[default]Historians/Timescale/Line3/Temperature",
+                        "name": "Temperature"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line3/Moisture"
+                        "path": "[default]Historians/Timescale/Line3/Moisture",
+                        "name": "Moisture"
                       }
                     ],
                     "span": "8h",
@@ -887,10 +918,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line3/Throughput"
+                        "path": "[default]Historians/Timescale/Line3/Throughput",
+                        "name": "Throughput"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line3/GoodThroughput"
+                        "path": "[default]Historians/Timescale/Line3/GoodThroughput",
+                        "name": "Good throughput"
                       }
                     ],
                     "span": "8h",
@@ -968,10 +1001,12 @@
                   "initial": {
                     "pens": [
                       {
-                        "path": "[default]Historians/Timescale/Line3/State"
+                        "path": "[default]Historians/Timescale/Line3/State",
+                        "name": "State"
                       },
                       {
-                        "path": "[default]Historians/Timescale/Line3/Power"
+                        "path": "[default]Historians/Timescale/Line3/Power",
+                        "name": "Power"
                       }
                     ],
                     "span": "1d",
