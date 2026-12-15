@@ -513,9 +513,8 @@ class Scene:
         n=embed('Trend'+signal[0].upper()+signal[1:],TREND,{'tagPath':signal,'colour':colour,'sp':sp})
         self.trends.append(n);self.parts.append(at(n,x,y,w,h))
 
-    def build(self,title):
-        self.text(40,890,title,22,600,'start','#5a5e5c',toggle=False)
-        self.text(1700,890,'SIMULATION',10,400,'end','#777',toggle=False)
+    def build(self):
+        # No title or SIMULATION footer in the drawing: the page header right above shows both.
         canvas=[at(drawing('Piping',svg_elements(''.join(self.under)),W,H),0,0,W,H)]+self.equipment+self.parts+self.texts
         scene=node('ia.container.coord','root',{'mode':'fixed','style':{'backgroundColor':'transparent','overflow':'visible'}},canvas);scene.pop('position',None)
         # A trend shows the instrument (or silo) that measures its signal.
@@ -556,7 +555,7 @@ def intake():
     s.instrument('PDI101','PDI','filterDp','mbar',1,320,250)
     s.instrument('II101','II','elevAmps','A',1,570,330)
     s.trend('intake',600,450,240,70,'Intake rate (t/h)','#626b75',32)
-    s.build('Intake & raw oat silos')
+    s.build()
 
 def cleaning():
     s=Scene('cleaning')
@@ -584,7 +583,7 @@ def cleaning():
     s.instrument('QI202','QI','purity','%',2,1470,370,lead=470)
     s.trend('feed',1000,180,260,70,'Cleaning feed (t/h)','#626b75',18)
     s.trend('rejects',1320,180,260,70,'Sorter rejects (%)','#626b75',0)
-    s.build('Cleaning')
+    s.build()
 
 def dehulling():
     s=Scene('dehulling')
@@ -610,7 +609,7 @@ def dehulling():
     s.instrument('FT302','FI','groats','t/h',1,1460,380,lead=450)
     s.trend('efficiency',1060,580,240,70,'Hulling efficiency (%)','#626b75',92)
     s.trend('rotorSpeed',1320,580,240,70,'Huller rotor speed (rpm)','#626b75',1480)
-    s.build('Dehulling')
+    s.build()
 
 def kiln():
     s=Scene('kiln')
@@ -638,7 +637,7 @@ def kiln():
     s.trend('kilnMid',900,180,260,70,'Kiln temperature (°C)','#626b75',98)
     s.trend('moisture',900,330,260,70,'Groat moisture after cooler (%)','#626b75',9.6)
     s.trend('coolerOut',900,480,260,70,'Cooler outlet (°C)','#626b75',25)
-    s.build('Kilning & stabilisation')
+    s.build()
 
 def line_scene(area,number):
     s=Scene(area)
@@ -670,7 +669,7 @@ def flaking():
     s.trend('moisture',1180,190,300,75,'Flake moisture (%)','#626b75',11.4)
     s.trend('temperature',820,380,300,75,'Steamer temperature (°C)','#626b75',82)
     s.trend('pressure',1180,380,300,75,'Steam pressure (bar)','#626b75',2.4)
-    s.build('Line 01 · Steaming & flaking')
+    s.build()
 
 def cutting():
     s=line_scene('cutting',2)
@@ -698,7 +697,7 @@ def cutting():
     s.instrument('FT601','FI','rate','kg/h',0,1450,340,lead=440)
     s.trend('rate',1250,170,260,70,'Throughput (kg/h)','#626b75',1500)
     s.trend('moisture',1290,670,220,60,'Moisture (%)','#626b75',11.4)
-    s.build('Line 02 · Groat cutting')
+    s.build()
 
 def milling():
     s=line_scene('milling',3)
@@ -727,7 +726,7 @@ def milling():
     s.instrument('QI702','QI','branYield','%',1,1300,560,lead=520)
     s.trend('rate',1000,680,240,70,'Throughput (kg/h)','#626b75',1260)
     s.trend('power',1290,680,240,70,'Mill power (kW)','#626b75',0)
-    s.build('Line 03 · Oat flour milling')
+    s.build()
 
 def packing():
     s=Scene('packing')
@@ -753,7 +752,7 @@ def packing():
     s.trend('packsC',1240,180,280,70,'Rolled oats line (packs/min)','#626b75',62)
     s.trend('weightC',1240,320,280,70,'Rolled oats pack weight (g)','#626b75',500)
     s.trend('rejects',1240,460,280,70,'Checkweigher rejects (%)','#626b75',0)
-    s.build('Packing & palletising')
+    s.build()
 
 def utilities():
     s=Scene('utilities')
@@ -786,7 +785,7 @@ def utilities():
     s.instrument('TI903','TI','dewPoint','°C',1,860,720)
     s.trend('headerPressure',980,400,240,70,'Steam header (bar)','#626b75',3.5)
     s.trend('airPressure',1270,400,240,70,'Compressed air (bar)','#626b75',7.2)
-    s.build('Steam & compressed air')
+    s.build()
 
 def overview():
     s=Scene('overview')
@@ -808,7 +807,7 @@ def overview():
     s.steam('M%s 200 h40'%cols[0]);s.text(cols[0]+50,204,'Steam',12,anchor='start')
     for key,(x,y) in place.items():
         s.parts.append(at(embed(key.title()+'Tile',TILE,{'tagPath':'%s/%s/Area'%(TAG_ROOT,key.title()),'route':ROUTE[key]}),x,y,230,170))
-    s.build('Oatmakers plant overview')
+    s.build()
 
 
 def page(name,title,subtitle,drawing,area=None):
@@ -849,6 +848,8 @@ SCADA_CSS='''
 .psc-Hmi\\/Navigation { gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
 .psc-Hmi\\/Navigation { flex:0 1 auto !important; }
 .psc-Hmi\\/NavButton { flex:0 0 auto !important; height:34px; padding:6px 12px; font-size:12px; white-space:nowrap; }
+/* The page title is chrome, not process: same ink as every other page's title. */
+.psc-Hmi\\/Page .psc-Demo\\/PageTitle { color:var(--demo-ink); }
 .psc-Hmi\\/PanZoom.mustry-panzoom { border:0; border-radius:0; --pz-canvas:#e6e6e6; --pz-bg:#e6e6e6; --pz-accent:#565957; }
 .psc-Hmi\\/PanZoom .mustry-pz-content { background:transparent; box-shadow:none; border:0; }
 .psc-Hmi\\/Text { color:#555; font-family:Arial,sans-serif; white-space:nowrap; overflow:visible; pointer-events:none; text-shadow:0 0 2px #e6e6e6,0 0 2px #e6e6e6,0 0 3px #e6e6e6,0 0 4px #e6e6e6; }

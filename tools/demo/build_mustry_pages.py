@@ -130,7 +130,10 @@ def keypad(name,decimal):
     n['propConfig']={'position.display':prop('session.custom.touch')}
     return n
 
-LINE_COLOURS=[('Rolling line 01','#39444f'),('Cutting line 02','#77889a'),('Milling line 03','#aeb8c0')]
+# Trend pens need an identity colour each; colour still never means abnormal here, so the
+# palette stays clear of the alarm red and warning amber. Three greys were hard to tell
+# apart (the lightest is 2:1 on white); this set passes the colour-blind checks on every pair.
+LINE_COLOURS=[('Rolling line 01','#2a64a8'),('Cutting line 02','#1ba58a'),('Milling line 03','#9a6fd6')]
 THEME_LINE_COLOURS={'hello-kitty':['#ac2454','#246b80','#857038']}
 SAVERS=[('pipes','Pipes, one per line'),('aurora','Aurora, one curtain per line'),('halo','Halo, rings around a clock'),('clock','Clock'),('lava','Lava lamp'),('synthwave','Synthwave'),('ducks','Rubber ducks'),('shuffle','A different one every few minutes')]
 DELAYS=[(600,'After 10 minutes'),(300,'After 5 minutes'),(60,'After 1 minute, to show it'),(0,'Never')]
@@ -139,7 +142,7 @@ def settings(select):
     pickers=[]
     for i,(name,default) in enumerate(LINE_COLOURS):
         picker=node(M+'input.colorpicker','Line%d'%(i+1),{'config':{'mode':'popover','enabled':True,'format':'hex','showAlpha':False,'showInput':True,'showSwatches':True,'showRecent':True,'showEyedropper':True,'popoverScrim':False,'locale':'en-GB'},
-            'value':{'color':default},'data':{'swatches':['#39444f','#77889a','#aeb8c0','#3f5a73','#3f7f8c','#2d6a35','#b57a17','#77689a','#8d2149']},'style':{'classes':'Demo/Colour'}},basis='40px')
+            'value':{'color':default},'data':{'swatches':[c for _,c in LINE_COLOURS]+['#39444f','#77889a','#aeb8c0','#3f5a73','#2d6a35','#77689a','#8d2149']},'style':{'classes':'Demo/Colour'}},basis='40px')
         picker['propConfig']={'props.value.color':line_colour(i,{'standard':default}|{t:c[i] for t,c in THEME_LINE_COLOURS.items()})}
         picker['events']={'component':{'onChange':on('onChange','\tself.session.custom.lineColours[%d] = event.hex'%i)}}
         pickers.append(flex('Line%dColour'%(i+1),[label('Line%dName'%(i+1),name,'Demo/Muted'),picker],classes='Demo/ColourField',basis='220px'))
@@ -200,6 +203,12 @@ MUSTRY_CSS='''
 .psc-Demo\\/ColourField { gap:4px; overflow:visible !important; }
 .psc-Demo\\/Verdict { font-size:13px; line-height:1.6; white-space:pre-line; }
 .psc-Demo\\/AlarmTable { background:#fff; border:1px solid var(--demo-line); border-radius:4px; }
+/* Ignition's mid-grey toolbar and pager bars outweighed the alarms between them. */
+.psc-Demo\\/AlarmTable .ia_alarmTableComponent__toolbar,.psc-Demo\\/AlarmTable .ia_pager,.psc-Demo\\/AlarmTable .ia_alarmTableComponent__foot { background:var(--demo-surface) !important; }
+.psc-Demo\\/AlarmTable .ia_alarmTableComponent__toolbar { border-bottom:1px solid var(--demo-line); }
+.psc-Demo\\/AlarmTable .ia_alarmTableComponent__toolbar__filter__preFilterContainer,.psc-Demo\\/AlarmTable .ia_table,.psc-Demo\\/AlarmTable .ia_table__headContainer,.psc-Demo\\/AlarmTable .ia_table__body,.psc-Demo\\/AlarmTable .ia_table__footContainer { background:#fff !important; }
+.psc-Demo\\/AlarmTable .ia_table__headContainer { border-bottom:1px solid var(--demo-line); }
+.psc-Demo\\/AlarmTable .ia_pager { border-top:1px solid var(--demo-line); }
 .psc-Hmi\\/AlarmBell { background:transparent; border:1px solid transparent; border-radius:4px; color:#6d757c; font-size:12px; padding:2px 10px; height:28px; margin-right:14px; }
 .psc-Hmi\\/AlarmBell > div { gap:6px; }
 .psc-Hmi\\/AlarmBellActive { color:#b23b34; border-color:#e3b9b5; background:#fbeceb; font-weight:700; }

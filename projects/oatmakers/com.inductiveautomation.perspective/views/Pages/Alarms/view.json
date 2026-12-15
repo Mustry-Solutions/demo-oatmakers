@@ -163,6 +163,132 @@
             "props": {
               "style": {
                 "classes": "Demo/AlarmTable"
+              },
+              "rowStyles": {
+                "activeUnacked": {
+                  "base": {
+                    "backgroundColor": "#fbeceb",
+                    "color": "#8f2a24",
+                    "fontWeight": 700,
+                    "borderLeft": "4px solid #b23b34",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "low": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "medium": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "high": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "critical": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    }
+                  }
+                },
+                "activeAcked": {
+                  "base": {
+                    "backgroundColor": "#ffffff",
+                    "color": "#8f2a24",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #b23b34",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#8f2a24"
+                    },
+                    "low": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#8f2a24"
+                    },
+                    "medium": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#8f2a24"
+                    },
+                    "high": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#8f2a24"
+                    },
+                    "critical": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#8f2a24"
+                    }
+                  }
+                },
+                "clearUnacked": {
+                  "base": {
+                    "backgroundColor": "#f6f7f8",
+                    "color": "#23282d",
+                    "fontWeight": 700,
+                    "borderLeft": "4px solid #c9a19d",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#23282d"
+                    },
+                    "low": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#23282d"
+                    },
+                    "medium": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#23282d"
+                    },
+                    "high": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#23282d"
+                    },
+                    "critical": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#23282d"
+                    }
+                  }
+                },
+                "clearAcked": {
+                  "base": {
+                    "backgroundColor": "#ffffff",
+                    "color": "#6d757c",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #dfe3e6",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "low": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "medium": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "high": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "critical": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    }
+                  }
+                }
               }
             },
             "position": {
@@ -229,6 +355,194 @@
               "name": "Plant",
               "style": {
                 "classes": "Demo/AlarmTable"
+              },
+              "rowStyles": {
+                "active": {
+                  "base": {
+                    "backgroundColor": "#fbeceb",
+                    "color": "#8f2a24",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #b23b34",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "low": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "medium": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "high": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    },
+                    "critical": {
+                      "backgroundColor": "#fbeceb",
+                      "color": "#8f2a24"
+                    }
+                  }
+                },
+                "acked": {
+                  "base": {
+                    "backgroundColor": "#ffffff",
+                    "color": "#23282d",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #7d8891",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#23282d"
+                    },
+                    "low": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#23282d"
+                    },
+                    "medium": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#23282d"
+                    },
+                    "high": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#23282d"
+                    },
+                    "critical": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#23282d"
+                    }
+                  }
+                },
+                "cleared": {
+                  "base": {
+                    "backgroundColor": "#ffffff",
+                    "color": "#6d757c",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #dfe3e6",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "low": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "medium": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "high": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "critical": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    }
+                  }
+                },
+                "enabled": {
+                  "base": {
+                    "backgroundColor": "#ffffff",
+                    "color": "#6d757c",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #dfe3e6",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "low": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "medium": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "high": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "critical": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    }
+                  }
+                },
+                "disabled": {
+                  "base": {
+                    "backgroundColor": "#ffffff",
+                    "color": "#6d757c",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #dfe3e6",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "low": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "medium": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "high": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    },
+                    "critical": {
+                      "backgroundColor": "#ffffff",
+                      "color": "#6d757c"
+                    }
+                  }
+                },
+                "system": {
+                  "base": {
+                    "backgroundColor": "#f6f7f8",
+                    "color": "#6d757c",
+                    "fontWeight": 400,
+                    "borderLeft": "4px solid #dfe3e6",
+                    "borderBottom": "1px solid #e4e8ea"
+                  },
+                  "priorities": {
+                    "diagnostic": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#6d757c"
+                    },
+                    "low": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#6d757c"
+                    },
+                    "medium": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#6d757c"
+                    },
+                    "high": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#6d757c"
+                    },
+                    "critical": {
+                      "backgroundColor": "#f6f7f8",
+                      "color": "#6d757c"
+                    }
+                  }
+                }
               }
             },
             "position": {

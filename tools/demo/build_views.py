@@ -6,7 +6,7 @@ import build_module_pages as modules
 M='mustrysolutions.perspective.'
 EMPTY_RANGE={'start':0,'end':0,'valid':False,'realtime':False}
 EMPTY_HISTORY={'points':[],'count':0,'message':'Loading recorded history...'}
-COLORS=['#39444f','#77889a','#aeb8c0']
+COLORS=[c for _,c in mustry.LINE_COLOURS]
 THEME_COLORS={'hello-kitty':['#ac2454','#246b80','#857038']}
 LINES=[(0,'All lines'),(1,'Rolling line 01'),(2,'Cutting line 02'),(3,'Milling line 03')]
 METRICS={'rate':('Throughput','Throughput','kg/h'),'temperature':('Temperature','Temperature','°C'),'moisture':('Moisture','Moisture','%'),'pressure':('Pressure','Pressure','bar'),'power':('Power','Power','kW')}
@@ -111,7 +111,7 @@ page('Pages/Overview','What is happening now','Live production rates, shift outp
 
 # The resource timeline owns its window; only visible batches are fetched.
 resources=[{'id':str(i),'label':name,'group':'Oat processing','color':COLORS[i-1]} for i,name in LINES if i]
-timeline=node(M+'display.resourcetimeline','Timeline',{'config':{'resources':resources,'rowHeight':76,'timezone':'Europe/Brussels','locale':'en-GB','showToolbar':True,'showMiniNav':True,'showLegend':True,'refreshSeconds':5,'editable':False,'selectable':False,'builtInEditor':False,'showExport':True,'categories':[{'id':k,'label':t,'color':c} for k,t,c in [('planned','Scheduled','#9aa3ab'),('running','In production','#4d5862'),('quality','Quality review','#b57a17'),('complete','Completed','#c3cad0'),('stop','Unplanned stop','#b23b34'),('changeover','Changeover / CIP','#7d8891')]],'shifts':[{'label':'Early','start':'06:00'},{'label':'Late','start':'14:00'},{'label':'Night','start':'22:00'}]},'data':{'events':[]},'state':{'zoom':'shift','followNow':True},'style':{'classes':'Demo/PlanningTimeline'}},basis='480px')
+timeline=node(M+'display.resourcetimeline','Timeline',{'config':{'resources':resources,'rowHeight':110,'timezone':'Europe/Brussels','locale':'en-GB','showToolbar':True,'showMiniNav':True,'showLegend':True,'refreshSeconds':5,'editable':False,'selectable':False,'builtInEditor':False,'showExport':True,'categories':[{'id':k,'label':t,'color':c} for k,t,c in [('planned','Scheduled','#9aa3ab'),('running','In production','#4d5862'),('quality','Quality review','#b57a17'),('complete','Completed','#c3cad0'),('stop','Unplanned stop','#b23b34'),('changeover','Changeover / CIP','#7d8891')]],'shifts':[{'label':'Early','start':'06:00'},{'label':'Late','start':'14:00'},{'label':'Night','start':'22:00'}]},'data':{'events':[]},'state':{'zoom':'shift','followNow':True},'style':{'classes':'Demo/PlanningTimeline'}},basis='480px')
 timeline['propConfig']={'props.data.events':prop('view.custom.events')}|{f'props.config.resources[{i}].color':line_colour(i,{'standard':c}) for i,c in enumerate(COLORS)}
 timeline['events']={'component':{'onEventClick':{'type':'script','scope':'G','config':{'script':'\tapplication.demo.showBatch(event.id)'}}}}
 page('Pages/Production','Production planning','Browse shifts, pan through the schedule and open a batch for details.',[
@@ -238,8 +238,20 @@ for name,title,key,unit,hint in [('Age','LIVE DATA AGE','liveAgeSeconds','sec','
 page('Pages/Health','Demo health','Data freshness and automatic retention.',[flex('Metrics',health_cards,'row','Demo/Wrap'),label('Policy','One-second telemetry is retained for 6 hours. Minute history, recorded batch output and inspections are retained for at most 90 days or three calendar months.','Demo/Body')],custom={'health':{'liveAgeSeconds':'n/a','coverageDays':'n/a','lineCount':'n/a'}},config={'custom.health':struct_binding({'refresh':'now(5000)'},'\treturn application.demo.health()')})
 
 # Alarms: what is active now, and what happened, from the journal `Plant`.
-alarm_status=node('ia.display.alarmstatustable','Status',{'style':{'classes':'Demo/AlarmTable'}},basis='460px')
-alarm_journal=node('ia.display.alarmjournaltable','Journal',{'name':'Plant','style':{'classes':'Demo/AlarmTable'}},basis='420px')
+# Ignition's default rows are saturated red and blue blocks with white text. Here the state
+# reads from a red edge and weight instead: unacknowledged is bold, active keeps the edge,
+# cleared and acknowledged fades to the page's own greys.
+def alarm_row(bg,colour,edge,weight=400):
+    return {'base':{'backgroundColor':bg,'color':colour,'fontWeight':weight,'borderLeft':'4px solid '+edge,'borderBottom':'1px solid #e4e8ea'},
+            # Empty priority entries still override the base, so each repeats it.
+            'priorities':{p:{'backgroundColor':bg,'color':colour} for p in ('diagnostic','low','medium','high','critical')}}
+ACTIVE_ROW,OPEN_ROW,QUIET_ROW=('#fbeceb','#8f2a24','#b23b34'),('#ffffff','#8f2a24','#b23b34'),('#ffffff','#6d757c','#dfe3e6')
+alarm_status=node('ia.display.alarmstatustable','Status',{'style':{'classes':'Demo/AlarmTable'},'rowStyles':{
+    'activeUnacked':alarm_row(*ACTIVE_ROW,700),'activeAcked':alarm_row(*OPEN_ROW),
+    'clearUnacked':alarm_row('#f6f7f8','#23282d','#c9a19d',700),'clearAcked':alarm_row(*QUIET_ROW)}},basis='460px')
+alarm_journal=node('ia.display.alarmjournaltable','Journal',{'name':'Plant','style':{'classes':'Demo/AlarmTable'},'rowStyles':{
+    'active':alarm_row(*ACTIVE_ROW),'acked':alarm_row('#ffffff','#23282d','#7d8891'),'cleared':alarm_row(*QUIET_ROW),
+    'enabled':alarm_row(*QUIET_ROW),'disabled':alarm_row(*QUIET_ROW),'system':alarm_row('#f6f7f8','#6d757c','#dfe3e6')}},basis='420px')
 page('Pages/Alarms','Alarms','Active alarms of the plant, and the journal of what came and went.',[
  panel('ActivePanel','Active alarms','Every instrument and silo alarms outside its limits, every drive on a fault. Move a limit on a faceplate and the alarm follows.',[alarm_status],grow=0),
  panel('JournalPanel','Journal','Stored in the demo database for 90 days.',[alarm_journal],grow=0)],live_header=False)
