@@ -259,6 +259,9 @@ kitty=base64.b64encode((ROOT/'tools/demo/scada-assets/hello-kitty.png').read_byt
 brand=node('ia.display.image','Brand',{'source':'data:image/svg+xml;base64,'+logo,'altText':'Oatmakers','fit':{'mode':'contain'},'style':{'classes':'Demo/BrandLogo'}},basis='74px')
 kitty_brand=node('ia.display.image','KittyBrand',{'source':'data:image/png;base64,'+kitty,'altText':'Hello Kitty with her red bow','fit':{'mode':'contain'},'style':{'classes':'Demo/BrandLogo'}},basis='130px')
 brand['propConfig']={'position.display':themed({'standard':True,'hello-kitty':False})};kitty_brand['propConfig']={'position.display':themed({'standard':False,'hello-kitty':True})}
+# Start each logo in its standard state: a bound prop without a static value
+# renders as shown until the binding runs, which flashed the Kitty logo on load.
+brand['position']['display']=True;kitty_brand['position']['display']=False
 detail=label('BrandDetail','CONNECTED OPERATIONS','Demo/NavEyebrow');detail['propConfig']={'props.text':themed({'standard':'CONNECTED OPERATIONS','hello-kitty':'Hello Kitty operations'})}
 nav=[brand,kitty_brand,detail,label('DemoLabel','LIVE SIMULATION','Demo/NavBadge')]
 # The SCADA entry drills down into process groups and their area screens.
