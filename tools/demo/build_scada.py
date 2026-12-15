@@ -791,31 +791,36 @@ def utilities():
 
 def overview():
     s=Scene('overview')
-    # Starts 20 px in, and the viewport fits OVERVIEW_W instead of the full canvas width:
-    # the six stages are wider than a laptop viewport, so every px of margin costs zoom.
-    cols=[20+i*270 for i in range(6)]
-    place={'intake':(cols[0],360),'cleaning':(cols[1],360),'dehulling':(cols[2],360),'kiln':(cols[3],360),
-           'flaking':(cols[4],130),'cutting':(cols[4],360),'milling':(cols[4],590),'packing':(cols[5],360),'utilities':(cols[2],640)}
-    def arrow(d,x,y,colour=INK):
-        s.pipe(d,colour,2.2);s.under.append('<path d="M%s %s l-10 -6 v12 Z" fill="%s"/>'%(x,y,colour))
-    for a,b in [(0,1),(1,2),(2,3)]:arrow('M%s 445 H%s'%(cols[a]+230,cols[b]),cols[b],445)
-    k=cols[3]+230
-    for y in (215,445,675):arrow('M%s 445 H%s V%s H%s'%(k,k+20,y,cols[4]),cols[4],y)
-    l=cols[4]+230
-    for y in (215,445,675):arrow('M%s %s H%s V445 H%s'%(l,y,l+20,cols[5]),cols[5],445)
-    s.steam('M%s 725 H%s V530'%(cols[2]+230,cols[3]+115));s.under.append('<path d="M%s 530 l-6 10 h12 Z" fill="%s"/>'%(cols[3]+115,STEAM))
-    s.text(cols[0],330,'RECEIVING',10,700,'start','#6d7270');s.text(cols[2],330,'GROAT PROCESSING',10,700,'start','#6d7270')
-    s.text(cols[4],100,'PRODUCTION LINES',10,700,'start','#6d7270');s.text(cols[5],330,'FINISHED GOODS',10,700,'start','#6d7270');s.text(cols[2],620,'UTILITIES',10,700,'start','#6d7270')
-    s.text(cols[0],130,'Click a process area to open its SCADA screen.',14,400,'start','#5a5e5c')
-    s.pipe('M%s 170 h40'%cols[0],INK,2.2);s.text(cols[0]+50,174,'Product flow',12,anchor='start')
-    s.steam('M%s 200 h40'%cols[0]);s.text(cols[0]+50,204,'Steam',12,anchor='start')
-    for key,(x,y) in place.items():
-        s.parts.append(at(embed(key.title()+'Tile',TILE,{'tagPath':'%s/%s/Area'%(TAG_ROOT,key.title()),'route':ROUTE[key]}),x,y,230,170))
+    # Two rows instead of one: six stages side by side made the drawing so wide that it fit
+    # a laptop viewport at about 68 %. Top row: receiving to kiln, with utilities feeding
+    # steam; bottom row: the three lines and packing.
+    x=[20+i*270 for i in range(5)];top,bottom=40,300
+    place={'intake':(x[0],top),'cleaning':(x[1],top),'dehulling':(x[2],top),'kiln':(x[3],top),'utilities':(x[4],top),
+           'flaking':(x[1],bottom),'cutting':(x[2],bottom),'milling':(x[3],bottom),'packing':(x[4],bottom)}
+    def head(x0,y0,direction,colour=INK):
+        tip={'right':'l-10 -6 v12','left':'l10 -6 v12','down':'l-6 -10 h12','up':'l-6 10 h12'}[direction]
+        s.under.append('<path d="M%s %s %s Z" fill="%s"/>'%(x0,y0,tip,colour))
+    mid=top+85
+    for a in range(3):s.pipe('M%s %s H%s'%(x[a]+230,mid,x[a+1]),INK,2.2);head(x[a+1],mid,'right')
+    manifold=top+170+45
+    s.pipe('M%s %s V%s'%(x[3]+115,top+170,manifold),INK,2.2);s.pipe('M%s %s H%s'%(x[1]+115,manifold,x[3]+115),INK,2.2)
+    for c in (1,2,3):s.pipe('M%s %s V%s'%(x[c]+115,manifold,bottom),INK,2.2);head(x[c]+115,bottom,'down')
+    collector=bottom+170+35
+    for c in (1,2,3):s.pipe('M%s %s V%s'%(x[c]+115,bottom+170,collector),INK,2.2)
+    s.pipe('M%s %s H%s V%s'%(x[1]+115,collector,x[4]+115,bottom+170),INK,2.2);head(x[4]+115,bottom+170,'up')
+    s.steam('M%s %s H%s'%(x[4],top+130,x[3]+230));head(x[3]+230,top+130,'left',STEAM)
+    for col,y,title in ((0,top,'RECEIVING'),(2,top,'GROAT PROCESSING'),(4,top,'UTILITIES'),(1,bottom,'PRODUCTION LINES'),(4,bottom,'FINISHED GOODS')):
+        s.text(x[col],y-14,title,10,700,'start','#6d7270')
+    s.text(x[0],bottom+10,'Click a process area',13,400,'start','#5a5e5c');s.text(x[0],bottom+28,'to open its screen.',13,400,'start','#5a5e5c')
+    s.pipe('M%s %s h40'%(x[0],bottom+50),INK,2.2);s.text(x[0]+50,bottom+54,'Product flow',12,anchor='start')
+    s.steam('M%s %s h40'%(x[0],bottom+80));s.text(x[0]+50,bottom+84,'Steam',12,anchor='start')
+    for key,(x0,y0) in place.items():
+        s.parts.append(at(embed(key.title()+'Tile',TILE,{'tagPath':'%s/%s/Area'%(TAG_ROOT,key.title()),'route':ROUTE[key]}),x0,y0,230,170))
     s.build()
 
 
-OVERVIEW_W=20+5*270+230+20
-def page(name,title,subtitle,drawing,area=None,width=W):
+OVERVIEW_W,OVERVIEW_H=20+4*270+230+20,530
+def page(name,title,subtitle,drawing,area=None,width=W,height=H):
     nav=[]
     if area:
         keys=[a[0] for a in AREAS];i=keys.index(area)
@@ -826,7 +831,7 @@ def page(name,title,subtitle,drawing,area=None,width=W):
     for b in nav:b['props'].setdefault('style',{})['classes']='Demo/QuietButton Hmi/NavButton'
     header=flex('Header',[flex('Identity',[label('Eyebrow','OATMAKERS / SCADA'+(' / '+group.upper() if group else ''),'Demo/Eyebrow'),label('Title',title,'Demo/PageTitle')],grow=1),flex('Navigation',nav,'row','Hmi/Navigation'),theme_badge(label('Mode','SIMULATED FACTORY','Demo/DemoBadge'))],'row','Demo/PageHeader')
     pan=node('mustrysolutions.perspective.display.panzoomview','ProcessViewport',{
-        'config':{'viewPath':drawing,'viewParams':[],'contentWidth':width,'contentHeight':H,'minZoom':0.2,'maxZoom':4,
+        'config':{'viewPath':drawing,'viewParams':[],'contentWidth':width,'contentHeight':height,'minZoom':0.2,'maxZoom':4,
                   'zoomStep':1.25,'wheelZoom':True,'doubleClickZoom':True,'showControls':True,'showMinimap':True,'showPoiList':False,
                   'flyToMs':250,'home':{'x':-1,'y':-1,'zoom':0}},
         'state':{'zoom':0,'center':{'x':0,'y':0},'target':''},'data':{'pois':[]},'style':{'classes':'Hmi/PanZoom','minHeight':'0px'}},basis='0px',grow=1)
@@ -842,7 +847,7 @@ def build_scada():
     for fn in (overview,intake,cleaning,dehulling,kiln,flaking,cutting,milling,packing,utilities):fn()
     equipment_templates()
     build_tags(AREA_TAGS)
-    page('Pages/Scada/Overview','Plant overview','From truck intake to pallet: live status of every process area.',DRAWINGS+'Overview',width=OVERVIEW_W)
+    page('Pages/Scada/Overview','Plant overview','From truck intake to pallet: live status of every process area.',DRAWINGS+'Overview',width=OVERVIEW_W,height=OVERVIEW_H)
     for key,route,title,group,subtitle in AREAS:
         page(SCREENS+key.title(),title,subtitle,DRAWINGS+key.title(),key)
     return [(route,title,SCREENS+key.title()) for key,route,title,*_ in AREAS]

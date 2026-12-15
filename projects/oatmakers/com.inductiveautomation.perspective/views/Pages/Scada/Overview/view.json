@@ -136,8 +136,8 @@
           "config": {
             "viewPath": "Pages/Scada/Drawings/Overview",
             "viewParams": [],
-            "contentWidth": 1620,
-            "contentHeight": 910,
+            "contentWidth": 1350,
+            "contentHeight": 530,
             "minZoom": 0.2,
             "maxZoom": 4,
             "zoomStep": 1.25,
