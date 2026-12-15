@@ -115,6 +115,22 @@
                 "position": {
                   "shrink": 0
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "The same reads timed on both historians, on this gateway, when you press Run.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
               }
             ]
           },
@@ -128,7 +144,8 @@
               "direction": "row",
               "style": {
                 "gap": "10px",
-                "alignItems": "center"
+                "alignItems": "center",
+                "alignSelf": "flex-start"
               }
             },
             "position": {

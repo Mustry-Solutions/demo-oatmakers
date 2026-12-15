@@ -32,6 +32,7 @@ ROOT = '[default]Historians'
 PROVIDERS = ('Timescale', 'SQL')
 LINES = (1, 2, 3)
 LINE_NAMES = {1: 'Rolling line 01', 2: 'Cutting line 02', 3: 'Milling line 03'}
+SIGNAL_LABELS = {'GoodThroughput': 'good throughput'}
 DAY = 86400000
 # name, data type, unit, format, friendly name, value from a sample row covering `seconds`
 SIGNALS = (
@@ -394,6 +395,8 @@ def _pen(i, provider, n, signal, **extra):
 		'axis': 'auto', 'line': 'step' if signal == 'State' else 'linear'}
 	if signal == 'State':
 		pen['discrete'] = True
+	# Without a name the legend, axes and x-trace show the raw tag path (Line1/GoodThroughput).
+	pen['name'] = '%s %s' % (LINE_NAMES[n], SIGNAL_LABELS.get(signal, signal.lower()))
 	pen.update(extra)
 	return pen
 
