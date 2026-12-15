@@ -325,6 +325,48 @@
         }
       },
       {
+        "type": "ia.display.flex-repeater",
+        "meta": {
+          "name": "Summary"
+        },
+        "props": {
+          "path": "Templates/Cards/Metric",
+          "direction": "row",
+          "wrap": "wrap",
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": true,
+          "elementPosition": {
+            "basis": "230px",
+            "grow": 1,
+            "shrink": 0
+          },
+          "instances": [],
+          "style": {
+            "classes": "Demo/Repeater"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "propConfig": {
+          "props.instances": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.batches"
+              },
+              "transforms": [
+                {
+                  "type": "script",
+                  "code": "\t# Finished batches only: a running batch is not released yet, and its output so far\n\t# would be set against its whole plan.\n\trows = [r for r in value or [] if r[\"status\"] in (\"Completed\", \"Quality review\")]\n\treleased = len([r for r in rows if r[\"quality\"] == \"Released\"])\n\treview = len([r for r in rows if r[\"quality\"] == \"Review required\"])\n\tgood = sum(float(r[\"good_kg\"] or 0) for r in rows)\n\ttarget = sum(float(r[\"target_kg\"] or 0) for r in rows)\n\treturn [\n\t\t{\"title\": \"FINISHED BATCHES\", \"value\": str(len(rows)), \"unit\": \"\", \"hint\": \"In the selected range\", \"fraction\": -1},\n\t\t{\"title\": \"RELEASED\", \"value\": str(released), \"unit\": \"\", \"fraction\": float(released) / len(rows) if rows else -1,\n\t\t\t\"hint\": \"%d %% of the finished batches\" % round(100.0 * released / len(rows)) if rows else \"No finished batches\"},\n\t\t{\"title\": \"REVIEW REQUIRED\", \"value\": str(review), \"unit\": \"\", \"hint\": \"Waiting for a quality decision\", \"fraction\": -1},\n\t\t{\"title\": \"GOOD OUTPUT\", \"value\": \"{:,.1f}\".format(good / 1000), \"unit\": \"t\", \"fraction\": good / target if target else -1,\n\t\t\t\"hint\": \"against {:,.1f} t planned\".format(target / 1000) if target else \"Nothing planned\"}]"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
         "type": "mustrysolutions.perspective.input.datagrid",
         "meta": {
           "name": "BatchGrid"
