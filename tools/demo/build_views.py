@@ -3,6 +3,7 @@ import base64,copy,json,shutil
 from view_primitives import *
 import build_mustry_pages as mustry
 import build_module_pages as modules
+from build_scada import drawing, svg_elements
 M='mustrysolutions.perspective.'
 EMPTY_RANGE={'start':0,'end':0,'valid':False,'realtime':False}
 EMPTY_HISTORY={'points':[],'count':0,'message':'Loading recorded history...'}
@@ -47,21 +48,52 @@ def picker(name='DateRange'):
     return n
 
 # Common visual components.
-metric=flex('root',[bound_label('Title','view.params.title','Demo/Eyebrow'),flex('Reading',[bound_label('Value','view.params.value','Demo/MetricValue'),bound_label('Unit','view.params.unit','Demo/MetricUnit')],'row','Demo/MetricReading'),bound_label('Hint','view.params.hint','Demo/Muted')],classes='Demo/Metric')
-view('Templates/Cards/Metric',metric,params={'title':'','value':'','unit':'','hint':''},height=135)
+# A tile may show its value against a target (fraction 0..1); -1 hides the bar.
+target_fill=node('ia.display.label','Fill',{'text':'','style':{'classes':'Hmi/AnalogFill'}})
+target_fill['position']={'x':0,'y':0,'width':0,'height':1};target_fill['propConfig']={'position.width':expr('max(0, min(1, {view.params.fraction}))')}
+target_bar=node('ia.container.coord','Target',{'mode':'percent','style':{'classes':'Hmi/AnalogTrack Hmi/TargetBar'}},[target_fill],basis='6px')
+target_bar['propConfig']={'position.display':expr('{view.params.fraction} >= 0')}
+metric=flex('root',[bound_label('Title','view.params.title','Demo/Eyebrow'),flex('Reading',[bound_label('Value','view.params.value','Demo/MetricValue'),bound_label('Unit','view.params.unit','Demo/MetricUnit')],'row','Demo/MetricReading'),target_bar,bound_label('Hint','view.params.hint','Demo/Muted')],classes='Demo/Metric')
+view('Templates/Cards/Metric',metric,params={'title':'','value':'','unit':'','hint':'','fraction':-1},height=150)
+
+# Moving analog indicator (high-performance HMI): where a reading sits in its scale,
+# against its normal band. Only a reading outside the band while the line runs turns red.
+OUTSIDE='({view.params.value} < {view.params.low} || {view.params.value} > {view.params.high}) && {view.params.active}'
+def part(name,classes,x,y,w,h):
+    n=node('ia.display.label',name,{'text':'','style':{'classes':classes}});n['position']={'x':x,'y':y,'width':w,'height':h};return n
+SCALE='({view.params.max} - {view.params.min})'
+band=part('Band','Hmi/AnalogBand',0,0.15,0,0.7)
+band['propConfig']={'position.x':expr('({view.params.low} - {view.params.min}) / '+SCALE),'position.width':expr('({view.params.high} - {view.params.low}) / '+SCALE)}
+marker=part('Marker','Hmi/AnalogMarker',0,0,0.014,1)
+marker['propConfig']={'position.x':expr('max(0, min(1, ({view.params.value} - {view.params.min}) / '+SCALE+')) - 0.007'),
+                      'props.style.classes':expr('if('+OUTSIDE+', "Hmi/AnalogMarker Hmi/AnalogAlarm", "Hmi/AnalogMarker")')}
+bar=node('ia.container.coord','Bar',{'mode':'percent','style':{'classes':'Hmi/AnalogBar'}},[part('Track','Hmi/AnalogTrack',0,0.3,1,0.4),band,marker],basis='0px',grow=1)
+reading_value=bound_label('Value','view.params.value','Hmi/AnalogValue',basis='76px')
+reading_value['propConfig']={'props.text':expr('numberFormat({view.params.value}, {view.params.format}) + " " + {view.params.unit}'),
+                             'props.style.classes':expr('if('+OUTSIDE+', "Hmi/AnalogValue Hmi/AnalogAlarm", "Hmi/AnalogValue")')}
+analog=flex('root',[bound_label('Caption','view.params.caption','Demo/Eyebrow',basis='96px'),bar,reading_value],'row','Hmi/Analog')
+analog['events']={'dom':{'onClick':{'type':'script','scope':'G','config':{'script':'\tapplication.demo.showHistory(self.view.params.lineNumber, self.view.params.metric)'}}}}
+view('Templates/Indicators/MovingAnalog',analog,params={'lineNumber':1,'metric':'temperature','caption':'','value':0,'unit':'','format':'0.0','min':0,'max':100,'low':0,'high':100,'active':True},height=28,width=320)
+# Scale and normal band per reading: the line's alarm and hold limits (see the recipe checks).
+ANALOG={'temperature':(40,100,55,86,'0.0'),'moisture':(9,14,10.5,13,'0.0'),'pressure':(0,4,1.0,3.5,'0.00')}
 
 line_children=[flex('Heading',[bound_label('Name','view.params.name','Demo/SectionTitle'),bound_label('State','view.params.state','Demo/Badge')],'row','Demo/Spread'),bound_label('Product','view.params.product','Demo/Muted'),label('SpeedCaption','LIVE THROUGHPUT','Demo/Eyebrow')]
 rate=bound_label('Rate','view.params.rate','Demo/LineValue');rate['propConfig']['props.text']=bind_script('view.params.rate','\treturn "{0:,.0f} kg/h".format(value or 0)');line_children.append(rate)
+# The last ten minutes of the line's throughput against its target (dashed).
+spark=drawing('Spark',svg_elements('<path d="" fill="#e4e8ea" fill-opacity="0.8"/><path d="" stroke="#9aa3ab" stroke-width="1" stroke-dasharray="4 3" fill="none"/><path d="" stroke="#3f4a54" stroke-width="1.6" fill="none" stroke-linejoin="round"/>'),300,40)
+spark['position']={'shrink':0,'basis':'40px'}
+spark['propConfig']={'props.elements[0].d':prop('view.params.sparkFill'),'props.elements[1].d':prop('view.params.target'),'props.elements[2].d':prop('view.params.spark')}
+line_children.append(spark)
 readings=[]
 for key in ['temperature','moisture','pressure']:
-    b=button(key.title(),'',script='\tapplication.demo.showHistory(self.view.params.lineNumber, '+json.dumps(key)+')',classes='Demo/ReadingButton')
-    b['propConfig']={'props.text':bind_script('view.params.'+key,'\treturn u"{0:.1f} {1}".format(value or 0, '+'u'+json.dumps(METRICS[key][2])+')')}
-    # A bare "83.1 °C" left the visitor guessing which measurement it was.
-    reading=flex(key.title()+'Reading',[label(key.title()+'Caption',METRICS[key][0].upper(),'Demo/Eyebrow'),b],basis='0px',grow=1,classes='Demo/Reading')
-    reading['position']['shrink']=1;readings.append(reading)
-line_children += [flex('Readings',readings,'row','Demo/Readings'),button('Scada','Open SCADA',script='\tsystem.perspective.navigate({1: "/scada/flaking", 2: "/scada/cutting", 3: "/scada/milling"}.get(int(self.view.params.lineNumber), "/scada"))',classes='Demo/QuietButton')]
+    low,high=ANALOG[key][2:4]
+    r=embed(key.title(),'Templates/Indicators/MovingAnalog',{'metric':key,'caption':METRICS[key][0].upper(),'unit':METRICS[key][2],'format':ANALOG[key][4],
+        'min':ANALOG[key][0],'max':ANALOG[key][1],'low':low,'high':high},basis='28px')
+    r['propConfig']={'props.params.value':prop('view.params.'+key),'props.params.lineNumber':prop('view.params.lineNumber'),'props.params.active':expr('{view.params.rate} > 0')}
+    readings.append(r)
+line_children += [flex('Readings',readings,classes='Demo/Readings'),button('Scada','Open SCADA',script='\tsystem.perspective.navigate({1: "/scada/flaking", 2: "/scada/cutting", 3: "/scada/milling"}.get(int(self.view.params.lineNumber), "/scada"))',classes='Demo/QuietButton')]
 line_root=flex('root',line_children,classes='Demo/Panel');line_root['children'][0]['children'][1]['propConfig']['props.style.color']=prop('view.params.colour')
-view('Templates/Cards/LineCard',line_root,params={'lineNumber':1,'name':'','state':'','product':'','rate':0,'temperature':0,'moisture':0,'pressure':0,'colour':'#2d8962'},height=290)
+view('Templates/Cards/LineCard',line_root,params={'lineNumber':1,'name':'','state':'','product':'','rate':0,'temperature':0,'moisture':0,'pressure':0,'colour':'#2d8962','spark':'','sparkFill':'','target':''},height=378)
 
 # Shared history view: the Mustry picker output is the source of the query.
 control=flex('Controls',[picker(),select('Line',LINES,'view.params.lineNumber'),select('Measurement',[(k,v[1]) for k,v in METRICS.items()],'view.params.metric')],'row','Demo/Filters')
@@ -101,13 +133,52 @@ def page(name,title,subtitle,body,custom=None,config=None,live_header=True):
     return view(name,theme_root(flex('root',children+body,classes='Demo/Page')),custom=({'live':EMPTY_LIVE} if live_header else {})|(custom or {}),config=cfg)
 
 def line_cards():
-    return repeater('Lines','Templates/Cards/LineCard','view.custom.live.lines','auto')
+    # One history query per page feeds all three sparklines; each card gets its SVG path.
+    n=repeater('Lines','Templates/Cards/LineCard','view.custom.live.lines','auto')
+    n['propConfig']={'props.instances':struct_binding({'live':'{view.custom.live}','spark':'{view.custom.spark}'},SPARK_SCRIPT)};return n
 def live_metrics():
-    n=repeater('LiveMetrics','Templates/Cards/Metric','view.custom.live.metrics','auto');return n
+    n=repeater('LiveMetrics','Templates/Cards/Metric','view.custom.live.metrics','auto')
+    n['propConfig']={'props.instances':bind_script('view.custom.live',TARGET_SCRIPT)};return n
+SPARK_SCRIPT='''\tlive = value["live"] or {}
+\tspark = value["spark"] or {}
+\tpoints = spark.get("points") or []
+\tend = spark.get("endEpochMs") or (points[-1]["ts"] if points else 0)
+\tcards = []
+\tfor line in live.get("lines") or []:
+\t\tcard = dict((key, line[key]) for key in line.keys())
+\t\tn = int(card["lineNumber"])
+\t\ttarget = application.demo.scadaSetpoint(n, "rate")
+\t\tseries = [(p["ts"], float(p["line%d" % n])) for p in points if p.get("line%d" % n) is not None]
+\t\ttop = max([target * 1.25] + [v for t, v in series])
+\t\ty = lambda v: round(38 - v / top * 35, 2)
+\t\t# Placed by time over the ten minutes, so a gap or a fresh start stays visible.
+\t\tx = lambda t: round(max(0.0, 300 - (end - t) / 2000.0), 1)
+\t\tpath = ""
+\t\tif len(series) > 1:
+\t\t\tpath = "M" + " L".join("%s %s" % (x(t), y(v)) for t, v in series)
+\t\tcard["spark"] = path
+\t\tcard["sparkFill"] = path + " L%s 40 L%s 40 Z" % (x(series[-1][0]), x(series[0][0])) if path else ""
+\t\tcard["target"] = "M0 %s L300 %s" % (y(target), y(target))
+\t\tcards.append(card)
+\treturn cards'''
+TARGET_SCRIPT='''\ttiles = [dict((key, m[key]) for key in m.keys()) for m in (value or {}).get("metrics") or []]
+\tlines = (value or {}).get("lines") or []
+\tfor tile in tiles:
+\t\tif tile["title"] != "CURRENT THROUGHPUT" or not lines:
+\t\t\tcontinue
+\t\t# The plant target is the sum of the lines' nominal rates.
+\t\ttarget = sum(application.demo.scadaSetpoint(int(line["lineNumber"]), "rate") for line in lines)
+\t\trate = sum(float(line["rate"] or 0) for line in lines)
+\t\ttile["fraction"] = rate / target
+\t\ttile["hint"] = "%d %% of the %s kg/h plant target" % (round(rate / target * 100), "{:,.0f}".format(target))
+\treturn tiles'''
 
 live_plot=chart('LiveTrend',[('rate','Throughput (t/h)','#2d8962')],source='view.custom.live.trend',height='235px');live_plot['props']['legend']['enabled']=False;theme_series(live_plot,['#2d8962'])
+# Rounded to the refresh, so every open session shares one cached query.
+SPARK={'tick':'now(10000)'},'\tend = system.date.toMillis(system.date.now())\n\tend -= end % 10000\n\treturn application.demo.history(end - 600000, end, 0, "rate")'
 page('Pages/Overview','What is happening now','Live production rates, shift output and process alerts.',[
- live_metrics(),line_cards(),panel('LiveTrendPanel','Factory throughput (t/h)','All three lines together, the latest ten minutes of one-second telemetry.',[live_plot,button('History','Choose a history range',page='/performance',classes='Demo/QuietButton')],grow=0)])
+ live_metrics(),line_cards(),panel('LiveTrendPanel','Factory throughput (t/h)','All three lines together, the latest ten minutes of one-second telemetry.',[live_plot,button('History','Choose a history range',page='/performance',classes='Demo/QuietButton')],grow=0)],
+ custom={'spark':{'points':[]}},config={'custom.spark':struct_binding(*SPARK)})
 
 # The resource timeline owns its window; only visible batches are fetched.
 resources=[{'id':str(i),'label':name,'group':'Oat processing','color':COLORS[i-1]} for i,name in LINES if i]
@@ -383,10 +454,20 @@ css='''
 .psc-Demo\\/Status { padding:10px; border-radius:4px; font-size:12px; color:var(--demo-ink); white-space:normal; }
 .psc-Demo\\/Button { background:var(--demo-accent); color:#fff; border:1px solid var(--demo-accent); border-radius:4px; padding:8px 16px; font-weight:600; }
 .psc-Demo\\/Button:disabled { background:#d7dbde; border-color:#d7dbde; color:#8b9198; }
-.psc-Demo\\/QuietButton,.psc-Demo\\/ReadingButton { background:#fff; color:var(--demo-ink); border:1px solid var(--demo-line); border-radius:4px; padding:8px 12px; font-size:12px; }
-.psc-Demo\\/ReadingButton { font-variant-numeric:tabular-nums; white-space:nowrap; min-width:0; }
-.psc-Demo\\/Readings { gap:10px; overflow:visible; }
-.psc-Demo\\/Reading { gap:5px; min-width:0; overflow:visible; }
+.psc-Demo\\/QuietButton { background:#fff; color:var(--demo-ink); border:1px solid var(--demo-line); border-radius:4px; padding:8px 12px; font-size:12px; }
+.psc-Demo\\/Readings { gap:2px; overflow:visible; }
+/* Moving analog indicator: grey scale, darker normal band, ink marker; red only when abnormal. */
+.psc-Hmi\\/Analog { align-items:center; gap:10px; cursor:pointer; padding:2px 6px; margin:0 -6px; border-radius:4px; height:28px; box-sizing:border-box; }
+.psc-Hmi\\/Analog:hover { background:#e9ecee; }
+.psc-Hmi\\/AnalogBar { height:14px; min-width:60px; overflow:visible; }
+.psc-Hmi\\/AnalogTrack { background:#e1e5e8; border-radius:2px; }
+.psc-Hmi\\/AnalogBand { background:#bcc4ca; border-radius:2px; }
+.psc-Hmi\\/AnalogMarker { background:var(--demo-ink); border-radius:1px; transition:left .6s ease; }
+.psc-Hmi\\/AnalogValue { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; justify-content:flex-end; text-align:right; white-space:nowrap; color:var(--demo-ink); }
+.psc-Hmi\\/AnalogMarker.psc-Hmi\\/AnalogAlarm { background:var(--demo-alarm); }
+.psc-Hmi\\/AnalogValue.psc-Hmi\\/AnalogAlarm { color:var(--demo-alarm); }
+.psc-Hmi\\/TargetBar { height:6px; overflow:hidden; }
+.psc-Hmi\\/AnalogFill { background:#5d6871; border-radius:2px; transition:width .6s ease; }
 .psc-Demo\\/Badge { padding:5px 8px; border-radius:3px; background:#dfe3e6; font-size:11px; font-weight:700; }
 .psc-Demo\\/Spread { justify-content:space-between; align-items:center; gap:8px; }
 .psc-Demo\\/LineValue { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--demo-ink); }
@@ -463,10 +544,10 @@ body:has(.psc-Theme\\/HelloKitty) .ia_dockedView__handle.toggle-left { backgroun
 .psc-Theme\\/HelloKitty .psc-Demo\\/DemoBadge,.psc-Theme\\/HelloKitty .psc-Demo\\/Badge { background:#fbe2ec; color:#772343; border-radius:4px; white-space:normal; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Button { background:#ac2454; border-color:#ac2454; border-radius:6px; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Button:hover:enabled { background:#8d2149; }
-.psc-Theme\\/HelloKitty .psc-Demo\\/QuietButton,.psc-Theme\\/HelloKitty .psc-Demo\\/ReadingButton { border-color:#e4b7c8; color:#713048; background:#fff; border-radius:6px; }
-.psc-Theme\\/HelloKitty .psc-Demo\\/QuietButton:hover,.psc-Theme\\/HelloKitty .psc-Demo\\/ReadingButton:hover { background:#fce5ee; }
+.psc-Theme\\/HelloKitty .psc-Demo\\/QuietButton { border-color:#e4b7c8; color:#713048; background:#fff; border-radius:6px; }
+.psc-Theme\\/HelloKitty .psc-Demo\\/QuietButton:hover { background:#fce5ee; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Button:focus-visible,.psc-Theme\\/HelloKitty .psc-Demo\\/NavButton:focus-visible,
-.psc-Theme\\/HelloKitty .psc-Demo\\/QuietButton:focus-visible,.psc-Theme\\/HelloKitty .psc-Demo\\/ReadingButton:focus-visible { outline:3px solid #246b80; outline-offset:2px; }
+.psc-Theme\\/HelloKitty .psc-Demo\\/QuietButton:focus-visible { outline:3px solid #246b80; outline-offset:2px; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Select { border-color:#ddb0c2; border-radius:6px; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/DataGrid { --dg-header-bg:#fbe8ef; border-radius:6px; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/PlanningTimeline { --tml-group-bg:#fbe8ef; border-radius:6px; }
@@ -478,6 +559,10 @@ body:has(.psc-Theme\\/HelloKitty) .ia_dockedView__handle.toggle-left { backgroun
 .psc-Theme\\/HelloKitty .psc-Demo\\/NavButton:hover { background:#fce5ee !important; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/NavFooter { color:#75606d; white-space:normal; }
 .psc-Theme\\/HelloKitty.psc-Demo\\/PopupRoot { background:#fff5f8; }
+.psc-Theme\\/HelloKitty .psc-Hmi\\/AnalogTrack { background:#f6dbe5; }
+.psc-Theme\\/HelloKitty .psc-Hmi\\/AnalogBand { background:#e8a9c0; }
+.psc-Theme\\/HelloKitty .psc-Hmi\\/AnalogFill,.psc-Theme\\/HelloKitty .psc-Hmi\\/AnalogMarker { background:#70203f; }
+.psc-Theme\\/HelloKitty .psc-Hmi\\/Analog:hover { background:#fce5ee; }
 /* The header dock carries the theme class on its root too; it stayed standard grey. */
 .psc-Theme\\/HelloKitty.psc-Hmi\\/HeaderDock { background:#fff; border-bottom-color:#edc9d6; }
 .psc-Theme\\/HelloKitty .psc-Hmi\\/HeaderWhere { color:#8d3655; letter-spacing:0.6px; }

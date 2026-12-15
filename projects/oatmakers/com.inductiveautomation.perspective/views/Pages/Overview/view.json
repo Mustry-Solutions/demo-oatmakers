@@ -8,6 +8,9 @@
       "updatedEpochMs": 0,
       "updatedAt": "",
       "shiftStart": ""
+    },
+    "spark": {
+      "points": []
     }
   },
   "params": {},
@@ -25,6 +28,23 @@
           {
             "type": "script",
             "code": "\treturn application.demo.live()"
+          }
+        ]
+      }
+    },
+    "custom.spark": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(10000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\tend = system.date.toMillis(system.date.now())\n\tend -= end % 10000\n\treturn application.demo.history(end - 600000, end, 0, \"rate\")"
           }
         ]
       }
@@ -203,8 +223,14 @@
             "binding": {
               "type": "property",
               "config": {
-                "path": "view.custom.live.metrics"
-              }
+                "path": "view.custom.live"
+              },
+              "transforms": [
+                {
+                  "type": "script",
+                  "code": "\ttiles = [dict((key, m[key]) for key in m.keys()) for m in (value or {}).get(\"metrics\") or []]\n\tlines = (value or {}).get(\"lines\") or []\n\tfor tile in tiles:\n\t\tif tile[\"title\"] != \"CURRENT THROUGHPUT\" or not lines:\n\t\t\tcontinue\n\t\t# The plant target is the sum of the lines' nominal rates.\n\t\ttarget = sum(application.demo.scadaSetpoint(int(line[\"lineNumber\"]), \"rate\") for line in lines)\n\t\trate = sum(float(line[\"rate\"] or 0) for line in lines)\n\t\ttile[\"fraction\"] = rate / target\n\t\ttile[\"hint\"] = \"%d %% of the %s kg/h plant target\" % (round(rate / target * 100), \"{:,.0f}\".format(target))\n\treturn tiles"
+                }
+              ]
             }
           }
         }
@@ -237,10 +263,20 @@
         "propConfig": {
           "props.instances": {
             "binding": {
-              "type": "property",
+              "type": "expr-struct",
               "config": {
-                "path": "view.custom.live.lines"
-              }
+                "waitOnAll": true,
+                "struct": {
+                  "live": "{view.custom.live}",
+                  "spark": "{view.custom.spark}"
+                }
+              },
+              "transforms": [
+                {
+                  "type": "script",
+                  "code": "\tlive = value[\"live\"] or {}\n\tspark = value[\"spark\"] or {}\n\tpoints = spark.get(\"points\") or []\n\tend = spark.get(\"endEpochMs\") or (points[-1][\"ts\"] if points else 0)\n\tcards = []\n\tfor line in live.get(\"lines\") or []:\n\t\tcard = dict((key, line[key]) for key in line.keys())\n\t\tn = int(card[\"lineNumber\"])\n\t\ttarget = application.demo.scadaSetpoint(n, \"rate\")\n\t\tseries = [(p[\"ts\"], float(p[\"line%d\" % n])) for p in points if p.get(\"line%d\" % n) is not None]\n\t\ttop = max([target * 1.25] + [v for t, v in series])\n\t\ty = lambda v: round(38 - v / top * 35, 2)\n\t\t# Placed by time over the ten minutes, so a gap or a fresh start stays visible.\n\t\tx = lambda t: round(max(0.0, 300 - (end - t) / 2000.0), 1)\n\t\tpath = \"\"\n\t\tif len(series) > 1:\n\t\t\tpath = \"M\" + \" L\".join(\"%s %s\" % (x(t), y(v)) for t, v in series)\n\t\tcard[\"spark\"] = path\n\t\tcard[\"sparkFill\"] = path + \" L%s 40 L%s 40 Z\" % (x(series[-1][0]), x(series[0][0])) if path else \"\"\n\t\tcard[\"target\"] = \"M0 %s L300 %s\" % (y(target), y(target))\n\t\tcards.append(card)\n\treturn cards"
+                }
+              ]
             }
           }
         }

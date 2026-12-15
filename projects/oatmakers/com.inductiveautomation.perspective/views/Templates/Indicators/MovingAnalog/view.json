@@ -1,0 +1,265 @@
+{
+  "custom": {},
+  "params": {
+    "lineNumber": 1,
+    "metric": "temperature",
+    "caption": "",
+    "value": 0,
+    "unit": "",
+    "format": "0.0",
+    "min": 0,
+    "max": 100,
+    "low": 0,
+    "high": 100,
+    "active": true
+  },
+  "propConfig": {
+    "params.lineNumber": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.metric": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.caption": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.value": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.unit": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.format": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.min": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.max": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.low": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.high": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.active": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 320,
+      "height": 28
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "row",
+      "style": {
+        "classes": "Hmi/Analog"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Caption"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "Demo/Eyebrow"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "96px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.params.caption"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.coord",
+        "meta": {
+          "name": "Bar"
+        },
+        "props": {
+          "mode": "percent",
+          "style": {
+            "classes": "Hmi/AnalogBar"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Track"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Hmi/AnalogTrack"
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 0.3,
+              "width": 1,
+              "height": 0.4
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Band"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Hmi/AnalogBand"
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 0.15,
+              "width": 0,
+              "height": 0.7
+            },
+            "propConfig": {
+              "position.x": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "({view.params.low} - {view.params.min}) / ({view.params.max} - {view.params.min})"
+                  }
+                }
+              },
+              "position.width": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "({view.params.high} - {view.params.low}) / ({view.params.max} - {view.params.min})"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Marker"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Hmi/AnalogMarker"
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 0,
+              "width": 0.014,
+              "height": 1
+            },
+            "propConfig": {
+              "position.x": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "max(0, min(1, ({view.params.value} - {view.params.min}) / ({view.params.max} - {view.params.min}))) - 0.007"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(({view.params.value} < {view.params.low} || {view.params.value} > {view.params.high}) && {view.params.active}, \"Hmi/AnalogMarker Hmi/AnalogAlarm\", \"Hmi/AnalogMarker\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "basis": "0px",
+          "grow": 1
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Value"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "Hmi/AnalogValue"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "76px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "numberFormat({view.params.value}, {view.params.format}) + \" \" + {view.params.unit}"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(({view.params.value} < {view.params.low} || {view.params.value} > {view.params.high}) && {view.params.active}, \"Hmi/AnalogValue Hmi/AnalogAlarm\", \"Hmi/AnalogValue\")"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "events": {
+      "dom": {
+        "onClick": {
+          "type": "script",
+          "scope": "G",
+          "config": {
+            "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, self.view.params.metric)"
+          }
+        }
+      }
+    }
+  }
+}
