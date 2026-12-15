@@ -1775,7 +1775,21 @@
               ],
               "legend": {
                 "enabled": false,
-                "position": "bottom"
+                "position": "bottom",
+                "labels": {
+                  "text": "{name}",
+                  "font": {
+                    "weight": 400,
+                    "size": 12,
+                    "color": "#4d555c"
+                  }
+                },
+                "markers": {
+                  "enabled": true,
+                  "width": 14,
+                  "height": 10,
+                  "mirrorLookOfSeries": true
+                }
               },
               "title": {
                 "text": ""
@@ -2854,7 +2868,21 @@
               ],
               "legend": {
                 "enabled": false,
-                "position": "bottom"
+                "position": "bottom",
+                "labels": {
+                  "text": "{name}",
+                  "font": {
+                    "weight": 400,
+                    "size": 12,
+                    "color": "#4d555c"
+                  }
+                },
+                "markers": {
+                  "enabled": true,
+                  "width": 14,
+                  "height": 10,
+                  "mirrorLookOfSeries": true
+                }
               },
               "title": {
                 "text": ""
@@ -3933,7 +3961,21 @@
               ],
               "legend": {
                 "enabled": true,
-                "position": "bottom"
+                "position": "bottom",
+                "labels": {
+                  "text": "{name}",
+                  "font": {
+                    "weight": 400,
+                    "size": 12,
+                    "color": "#4d555c"
+                  }
+                },
+                "markers": {
+                  "enabled": true,
+                  "width": 14,
+                  "height": 10,
+                  "mirrorLookOfSeries": true
+                }
               },
               "title": {
                 "text": ""

@@ -86,7 +86,9 @@ BASE_CHART=json.loads((ROOT/'tools/demo/xy-template.json').read_text())
 def chart(name,series,source='view.custom.data.trend',height='300px'):
     props=copy.deepcopy(BASE_CHART)
     props['dataSources']={'history':[]}
-    props['legend']={'enabled':True,'position':'bottom'}
+    # The default legend is bold 16 px with 20 px markers: louder than the chart's title.
+    props['legend']={'enabled':True,'position':'bottom','labels':{'text':'{name}','font':{'weight':400,'size':12,'color':'#4d555c'}},
+                     'markers':{'enabled':True,'width':14,'height':10,'mirrorLookOfSeries':True}}
     props['title']={'text':''}
     props['cursor']={'enabled':True,'behavior':'zoomX'}
     x=props['xAxes'][0];x['name']='time';x['render']='date';x['label']['enabled']=False;x['date']['format']='dd MMM HH:mm';x['date']['inputFormat']='x'
