@@ -260,8 +260,23 @@ qgrid=grid('BatchGrid','view.custom.batches',[('reference','Batch',190),('produc
 inspect=button('InspectBatch','Inspect selected batch',script='\tapplication.demo.showBatch(self.view.custom.selected)',classes='Demo/Button');inspect['propConfig']={'props.enabled':expr('len({view.custom.selected}) > 0')}
 inspect['position']={'basis':'auto','grow':0,'shrink':0}
 inspect['props']['style'].update({'height':'40px','minWidth':'180px','whiteSpace':'nowrap'})
+quality_summary=repeater('Summary','Templates/Cards/Metric','view.custom.batches','auto')
+quality_summary['propConfig']={'props.instances':bind_script('view.custom.batches','''\t# Finished batches only: a running batch is not released yet, and its output so far
+\t# would be set against its whole plan.
+\trows = [r for r in value or [] if r["status"] in ("Completed", "Quality review")]
+\treleased = len([r for r in rows if r["quality"] == "Released"])
+\treview = len([r for r in rows if r["quality"] == "Review required"])
+\tgood = sum(float(r["good_kg"] or 0) for r in rows)
+\ttarget = sum(float(r["target_kg"] or 0) for r in rows)
+\treturn [
+\t\t{"title": "FINISHED BATCHES", "value": str(len(rows)), "unit": "", "hint": "In the selected range", "fraction": -1},
+\t\t{"title": "RELEASED", "value": str(released), "unit": "", "fraction": float(released) / len(rows) if rows else -1,
+\t\t\t"hint": "%d %% of the finished batches" % round(100.0 * released / len(rows)) if rows else "No finished batches"},
+\t\t{"title": "REVIEW REQUIRED", "value": str(review), "unit": "", "hint": "Waiting for a quality decision", "fraction": -1},
+\t\t{"title": "GOOD OUTPUT", "value": "{:,.1f}".format(good / 1000), "unit": "t", "fraction": good / target if target else -1,
+\t\t\t"hint": "against {:,.1f} t planned".format(target / 1000) if target else "Nothing planned"}]''')}
 page('Pages/Quality','Quality & traceability','Find a production batch and inspect its measurements.',[
- flex('QualityFilters',[quality_picker,inspect],'row','Demo/Filters'),qgrid],custom={'batches':[],'selected':''},config={'custom.batches':struct_binding({'start':'{/root/QualityFilters/QualityRange.props.output.startEpochMs}','end':'{/root/QualityFilters/QualityRange.props.output.endEpochMs}','refresh':'now(10000)'},'\treturn application.demo.batches(value["start"], value["end"])'),'custom.selected':bind_script('/root/BatchGrid.props.state.selection','\treturn str(value[0]) if value else ""')},live_header=False)
+ flex('QualityFilters',[quality_picker,inspect],'row','Demo/Filters'),quality_summary,qgrid],custom={'batches':[],'selected':''},config={'custom.batches':struct_binding({'start':'{/root/QualityFilters/QualityRange.props.output.startEpochMs}','end':'{/root/QualityFilters/QualityRange.props.output.endEpochMs}','refresh':'now(10000)'},'\treturn application.demo.batches(value["start"], value["end"])'),'custom.selected':bind_script('/root/BatchGrid.props.state.selection','\treturn str(value[0]) if value else ""')},live_header=False)
 
 # Detail popups have their own range-controlled history and compact measurements.
 qc=button('Inspect','Record demo inspection',script='\ttry:\n\t\tself.view.custom.result = application.demo.recordInspection(self.view.params.reference)\n\t\tself.view.refreshBinding("custom.batch")\n\texcept (Exception, application.demo.JavaException):\n\t\tself.view.custom.result = "Inspection could not be recorded for this batch."')
@@ -322,10 +337,19 @@ scada_routes=build_scada()
 popup_history=embed('History','Templates/Charts/HistoryChart',{'showSelectors':False},basis='0px',grow=1);popup_history['position']['shrink']=1;popup_history['propConfig']={'props.params.lineNumber':prop('view.params.lineNumber'),'props.params.metric':prop('view.params.metric')}
 view('Popups/TagHistory',theme_root(flex('root',[bound_label('Title','view.params.title','Demo/SectionTitle'),bound_label('Tag','view.params.tagPath','Demo/Muted'),popup_history],classes='Demo/PopupRoot')),params={'lineNumber':1,'metric':'temperature','title':'Temperature','tagPath':''},height=560)
 
+# Each retention window as a bar against its limit, and the oldest sample kept: the
+# page should show that retention works, not only state the policy.
+H='view.custom.health.'
+LIVE_HOURS='({%sliveSampleCount} / (3600.0 * {%slineCount} / {%sliveIntervalSeconds}))'%(H,H,H)
 health_cards=[]
-for name,title,key,unit,hint in [('Age','LIVE DATA AGE','liveAgeSeconds','sec','One-second recorded telemetry'),('History','HISTORY','coverageDays','days','Minute history, capped at three months'),('Lines','LINES','lineCount','','Three simulated production lines')]:
-    card=embed(name,'Templates/Cards/Metric',{'title':title,'unit':unit,'hint':hint},basis='240px',grow=1);card['propConfig']={'props.params.value':prop('view.custom.health.'+key)};health_cards.append(card)
-page('Pages/Health','Demo health','Data freshness and automatic retention.',[flex('Metrics',health_cards,'row','Demo/Wrap'),label('Policy','One-second telemetry is retained for 6 hours. Minute history, recorded batch output and inspections are retained for at most 90 days or three calendar months.','Demo/Body')],custom={'health':{'liveAgeSeconds':'n/a','coverageDays':'n/a','lineCount':'n/a'}},config={'custom.health':struct_binding({'refresh':'now(5000)'},'\treturn application.demo.health()')})
+for name,title,unit,value,fraction,hint in [
+        ('Age','LIVE DATA AGE','sec','{%sliveAgeSeconds}'%H,'-1','if({%sok}, "Newest one-second sample", "Waiting for the demo database")'%H),
+        ('Live','ONE-SECOND DATA KEPT','h','numberFormat(%s, "0.0")'%LIVE_HOURS,'%s / {%sliveRetentionHours}'%(LIVE_HOURS,H),'"of the " + {%sliveRetentionHours} + " h window"'%H),
+        ('History','MINUTE HISTORY KEPT','days','numberFormat({%scoverageDays}, "0")'%H,'{%scoverageDays} / {%sretentionDays}'%(H,H),'"of the " + {%sretentionDays} + " day window"'%H),
+        ('Oldest','OLDEST MINUTE SAMPLE','','substring({%sfirstSample}, 0, 10)'%H,'-1','if({%sok}, "Older history is pruned", "Waiting for the demo database")'%H)]:
+    card=embed(name,'Templates/Cards/Metric',{'title':title,'unit':unit},basis='220px',grow=1)
+    card['propConfig']={'props.params.value':expr('try(%s, "n/a")'%value),'props.params.fraction':expr('try(%s, -1)'%fraction),'props.params.hint':expr('try(%s, "Waiting for the demo database")'%hint)};health_cards.append(card)
+page('Pages/Health','Demo health','Data freshness and automatic retention.',[flex('Metrics',health_cards,'row','Demo/Wrap'),label('Policy','One-second telemetry is retained for 6 hours. Minute history, recorded batch output and inspections are retained for at most 90 days or three calendar months.','Demo/Body')],custom={'health':{'ok':False}},config={'custom.health':struct_binding({'refresh':'now(5000)'},'\treturn application.demo.health()')})
 
 # Alarms: what is active now, and what happened, from the journal `Plant`.
 # Ignition's default rows are saturated red and blue blocks with white text. Here the state

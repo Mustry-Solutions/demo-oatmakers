@@ -10,9 +10,7 @@
       "shiftStart": ""
     },
     "health": {
-      "liveAgeSeconds": "n/a",
-      "coverageDays": "n/a",
-      "lineCount": "n/a"
+      "ok": false
     }
   },
   "params": {},
@@ -217,23 +215,84 @@
               "path": "Templates/Cards/Metric",
               "params": {
                 "title": "LIVE DATA AGE",
-                "unit": "sec",
-                "hint": "One-second recorded telemetry"
+                "unit": "sec"
               },
               "useDefaultViewWidth": false,
               "useDefaultViewHeight": false
             },
             "position": {
               "shrink": 0,
-              "basis": "240px",
+              "basis": "220px",
               "grow": 1
             },
             "propConfig": {
               "props.params.value": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "view.custom.health.liveAgeSeconds"
+                    "expression": "try({view.custom.health.liveAgeSeconds}, \"n/a\")"
+                  }
+                }
+              },
+              "props.params.fraction": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(-1, -1)"
+                  }
+                }
+              },
+              "props.params.hint": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(if({view.custom.health.ok}, \"Newest one-second sample\", \"Waiting for the demo database\"), \"Waiting for the demo database\")"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "Live"
+            },
+            "props": {
+              "path": "Templates/Cards/Metric",
+              "params": {
+                "title": "ONE-SECOND DATA KEPT",
+                "unit": "h"
+              },
+              "useDefaultViewWidth": false,
+              "useDefaultViewHeight": false
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "220px",
+              "grow": 1
+            },
+            "propConfig": {
+              "props.params.value": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(numberFormat(({view.custom.health.liveSampleCount} / (3600.0 * {view.custom.health.lineCount} / {view.custom.health.liveIntervalSeconds})), \"0.0\"), \"n/a\")"
+                  }
+                }
+              },
+              "props.params.fraction": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(({view.custom.health.liveSampleCount} / (3600.0 * {view.custom.health.lineCount} / {view.custom.health.liveIntervalSeconds})) / {view.custom.health.liveRetentionHours}, -1)"
+                  }
+                }
+              },
+              "props.params.hint": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(\"of the \" + {view.custom.health.liveRetentionHours} + \" h window\", \"Waiting for the demo database\")"
                   }
                 }
               }
@@ -247,24 +306,39 @@
             "props": {
               "path": "Templates/Cards/Metric",
               "params": {
-                "title": "HISTORY",
-                "unit": "days",
-                "hint": "Minute history, capped at three months"
+                "title": "MINUTE HISTORY KEPT",
+                "unit": "days"
               },
               "useDefaultViewWidth": false,
               "useDefaultViewHeight": false
             },
             "position": {
               "shrink": 0,
-              "basis": "240px",
+              "basis": "220px",
               "grow": 1
             },
             "propConfig": {
               "props.params.value": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "view.custom.health.coverageDays"
+                    "expression": "try(numberFormat({view.custom.health.coverageDays}, \"0\"), \"n/a\")"
+                  }
+                }
+              },
+              "props.params.fraction": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try({view.custom.health.coverageDays} / {view.custom.health.retentionDays}, -1)"
+                  }
+                }
+              },
+              "props.params.hint": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(\"of the \" + {view.custom.health.retentionDays} + \" day window\", \"Waiting for the demo database\")"
                   }
                 }
               }
@@ -273,29 +347,44 @@
           {
             "type": "ia.display.view",
             "meta": {
-              "name": "Lines"
+              "name": "Oldest"
             },
             "props": {
               "path": "Templates/Cards/Metric",
               "params": {
-                "title": "LINES",
-                "unit": "",
-                "hint": "Three simulated production lines"
+                "title": "OLDEST MINUTE SAMPLE",
+                "unit": ""
               },
               "useDefaultViewWidth": false,
               "useDefaultViewHeight": false
             },
             "position": {
               "shrink": 0,
-              "basis": "240px",
+              "basis": "220px",
               "grow": 1
             },
             "propConfig": {
               "props.params.value": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "view.custom.health.lineCount"
+                    "expression": "try(substring({view.custom.health.firstSample}, 0, 10), \"n/a\")"
+                  }
+                }
+              },
+              "props.params.fraction": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(-1, -1)"
+                  }
+                }
+              },
+              "props.params.hint": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "try(if({view.custom.health.ok}, \"Older history is pruned\", \"Waiting for the demo database\"), \"Waiting for the demo database\")"
                   }
                 }
               }
