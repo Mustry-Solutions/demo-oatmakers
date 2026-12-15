@@ -102,6 +102,24 @@ body:has(.psc-Theme\/HelloKitty) .ia_dockedView__handle.toggle-left { background
 @container demo (max-width:900px) { .psc-Demo\/Workspace { flex-wrap:wrap !important; } .psc-Demo\/Workspace > * { flex-basis:100% !important; } .psc-Demo\/PageHeader { flex-wrap:wrap !important; } }
 @media(max-width:650px) { .psc-Demo\/Page { padding:14px; } .psc-Demo\/PageTitle { font-size:24px; } .psc-Demo\/Filters { flex-wrap:wrap !important; } }
 
+/* PowerChart Ultra (the Trends pages) ships warm beige surfaces and its own bright blue.
+   Its --pcu-* variables take the demo's greys, accent and status colours instead; a plain
+   .pcu outranks the module's :where(.pcu) defaults, popovers included. */
+.pcu {
+  --pcu-surface:#fff; --pcu-surface-2:#f6f7f8; --pcu-raised:#fff; --pcu-line:#d3d8dc; --pcu-grid:#e4e8ea;
+  --pcu-ink:#23282d; --pcu-ink-2:#5d666e; --pcu-ink-3:#737c84;
+  --pcu-accent:#3f5a73; --pcu-accent-hover:#344b60; --pcu-accent-soft:#e1eaf3; --pcu-accent-line:#9fb1c2; --pcu-accent-ink:#2c4153; --pcu-accent-faint:#f0f4f7;
+  --pcu-inverse-accent:#b9cadb;
+  --pcu-critical:#b23b34; --pcu-critical-hover:#962f29; --pcu-critical-soft:#fbeceb; --pcu-critical-line:#e3b9b5; --pcu-critical-ink:#8f2a24;
+  --pcu-warning:#b57a17; --pcu-warning-soft:#fdf3e0; --pcu-warning-line:#e6c58a; --pcu-warning-ink:#6b4a00;
+  /* Severity stays ordered (warning, serious, critical), and the limit lines stay apart from the warning fill. */
+  --pcu-serious:#c25a24; --pcu-limit-hi:#6b4a00; --pcu-limit-hihi:#8f2a24;
+}
+body:has(.psc-Theme\/HelloKitty) .pcu {
+  --pcu-surface-2:#fff5f8; --pcu-line:#edc9d6; --pcu-grid:#f6dfe8;
+  --pcu-accent:#ac2454; --pcu-accent-hover:#8d2149; --pcu-accent-soft:#fce5ee; --pcu-accent-line:#e4a3bb; --pcu-accent-ink:#70203f; --pcu-accent-faint:#fff0f5;
+}
+
 /* Hello Kitty theme: the root of every page, popup and the navigation carries
    Theme/HelloKitty when the session chooses it on the settings page. */
 .psc-Theme\/HelloKitty {
