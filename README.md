@@ -17,7 +17,7 @@ third-party-modules/         .modl files the pipeline installs (Mustry UI, Times
 jar-files/jar/               library JARs, loaded from the gateway's JAR directory
 db-migration/migrate/        golang-migrate up/down pairs, run before anything ships
 local-development/secrets/   local stand-ins for the referenced database secrets
-scripts/                     setup, teardown, validate, migrate, scan, reset-trial, API keys
+scripts/                     setup, teardown, validate, migrate, scan, reset-trial, API keys, worktree stacks
 tools/demo/  tests/          demo view generator, readiness checks and tests
 docker-compose.yaml          local gateway + database (+ the Part 0 test stack)
 ops/compose.runner.yml       the production runner definition
@@ -41,7 +41,10 @@ ops/compose.runner.yml       the production runner definition
 Startup applies the database migrations and runs the continuity timer, with
 90 days of simulated history and six hours of live telemetry. Gateway and
 database state live in Docker volumes. Ports already in use? Set
-`GATEWAY_PORT`, `TEST_GATEWAY_PORT` or `POSTGRES_PORT` in `.env`.
+`GATEWAY_PORT`, `TEST_GATEWAY_PORT` or `POSTGRES_PORT` in `.env`. Working
+in a git worktree? `scripts/worktree-stack.sh prepare` gives it its own stack
+name and ports, so it runs next to the main checkout's stack; `remove` deletes
+that stack again.
 
 The local gateway bind-mounts the repo: a save in the Designer lands in your
 working tree, so `git status` is your export step. After editing files by

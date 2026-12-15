@@ -1,13 +1,19 @@
 {
   "$schema": "https://t3.codes/schema/t3.json",
   "iconPath": ".t3/icon.svg",
-  "defaultThreadEnvMode": "local",
+  "defaultThreadEnvMode": "worktree",
   "scripts": [
+    {
+      "name": "Prepare worktree stack",
+      "command": "scripts/worktree-stack.sh prepare",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
     {
       "name": "Start stack",
       "command": "scripts/setup.sh",
-      "icon": "play",
-      "previewUrl": "http://localhost:8088/data/perspective/client/oatmakers/"
+      "icon": "play"
     },
     {
       "name": "Scan",
@@ -32,7 +38,8 @@
     {
       "name": "Gateway logs",
       "command": "docker compose logs -f --tail 200 gateway",
-      "icon": "debug"
+      "icon": "debug",
+      "stopOnSettle": true
     },
     {
       "name": "Reset trial",
@@ -43,6 +50,12 @@
       "name": "Stop stack",
       "command": "scripts/teardown.sh",
       "icon": "configure"
+    },
+    {
+      "name": "Remove worktree stack",
+      "command": "scripts/worktree-stack.sh remove",
+      "icon": "configure",
+      "runOnSettle": true
     }
   ]
 }
