@@ -1,0 +1,61 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": ".t3/icon.svg",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Prepare worktree stack",
+      "command": "scripts/worktree-stack.sh prepare",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Start stack",
+      "command": "scripts/setup.sh",
+      "icon": "play"
+    },
+    {
+      "name": "Scan",
+      "command": "scripts/scan.sh",
+      "icon": "configure"
+    },
+    {
+      "name": "Build views",
+      "command": "python3 tools/demo/build_views.py",
+      "icon": "build"
+    },
+    {
+      "name": "Validate",
+      "command": "scripts/validate.sh",
+      "icon": "test"
+    },
+    {
+      "name": "Migrate",
+      "command": "scripts/migrate.sh up",
+      "icon": "configure"
+    },
+    {
+      "name": "Gateway logs",
+      "command": "docker compose logs -f --tail 200 gateway",
+      "icon": "debug",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Reset trial",
+      "command": "scripts/reset-trial.sh",
+      "icon": "configure"
+    },
+    {
+      "name": "Stop stack",
+      "command": "scripts/teardown.sh",
+      "icon": "configure"
+    },
+    {
+      "name": "Remove worktree stack",
+      "command": "scripts/worktree-stack.sh remove",
+      "icon": "configure",
+      "runOnSettle": true
+    }
+  ]
+}
