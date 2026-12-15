@@ -975,52 +975,6 @@
             }
           }
         }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
-          "name": "Text5"
-        },
-        "props": {
-          "text": "Line 02 \u00b7 Groat cutting",
-          "style": {
-            "classes": "Hmi/Text",
-            "fontSize": "22px",
-            "fontWeight": 600,
-            "color": "#5a5e5c",
-            "alignItems": "flex-start",
-            "lineHeight": "29px"
-          }
-        },
-        "position": {
-          "x": 40,
-          "y": 868,
-          "width": 300,
-          "height": 29
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
-          "name": "Text6"
-        },
-        "props": {
-          "text": "SIMULATION",
-          "style": {
-            "classes": "Hmi/Text",
-            "fontSize": "10px",
-            "fontWeight": 400,
-            "color": "#777",
-            "alignItems": "flex-end",
-            "lineHeight": "13px"
-          }
-        },
-        "position": {
-          "x": 1400,
-          "y": 880,
-          "width": 300,
-          "height": 13
-        }
       }
     ]
   }

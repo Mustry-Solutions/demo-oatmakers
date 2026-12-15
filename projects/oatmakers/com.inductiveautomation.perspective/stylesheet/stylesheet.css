@@ -150,6 +150,8 @@
 .psc-Hmi\/Navigation { gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
 .psc-Hmi\/Navigation { flex:0 1 auto !important; }
 .psc-Hmi\/NavButton { flex:0 0 auto !important; height:34px; padding:6px 12px; font-size:12px; white-space:nowrap; }
+/* The page title is chrome, not process: same ink as every other page's title. */
+.psc-Hmi\/Page .psc-Demo\/PageTitle { color:var(--demo-ink); }
 .psc-Hmi\/PanZoom.mustry-panzoom { border:0; border-radius:0; --pz-canvas:#e6e6e6; --pz-bg:#e6e6e6; --pz-accent:#565957; }
 .psc-Hmi\/PanZoom .mustry-pz-content { background:transparent; box-shadow:none; border:0; }
 .psc-Hmi\/Text { color:#555; font-family:Arial,sans-serif; white-space:nowrap; overflow:visible; pointer-events:none; text-shadow:0 0 2px #e6e6e6,0 0 2px #e6e6e6,0 0 3px #e6e6e6,0 0 4px #e6e6e6; }
@@ -212,6 +214,12 @@
 .psc-Demo\/ColourField { gap:4px; overflow:visible !important; }
 .psc-Demo\/Verdict { font-size:13px; line-height:1.6; white-space:pre-line; }
 .psc-Demo\/AlarmTable { background:#fff; border:1px solid var(--demo-line); border-radius:4px; }
+/* Ignition's mid-grey toolbar and pager bars outweighed the alarms between them. */
+.psc-Demo\/AlarmTable .ia_alarmTableComponent__toolbar,.psc-Demo\/AlarmTable .ia_pager,.psc-Demo\/AlarmTable .ia_alarmTableComponent__foot { background:var(--demo-surface) !important; }
+.psc-Demo\/AlarmTable .ia_alarmTableComponent__toolbar { border-bottom:1px solid var(--demo-line); }
+.psc-Demo\/AlarmTable .ia_alarmTableComponent__toolbar__filter__preFilterContainer,.psc-Demo\/AlarmTable .ia_table,.psc-Demo\/AlarmTable .ia_table__headContainer,.psc-Demo\/AlarmTable .ia_table__body,.psc-Demo\/AlarmTable .ia_table__footContainer { background:#fff !important; }
+.psc-Demo\/AlarmTable .ia_table__headContainer { border-bottom:1px solid var(--demo-line); }
+.psc-Demo\/AlarmTable .ia_pager { border-top:1px solid var(--demo-line); }
 .psc-Hmi\/AlarmBell { background:transparent; border:1px solid transparent; border-radius:4px; color:#6d757c; font-size:12px; padding:2px 10px; height:28px; margin-right:14px; }
 .psc-Hmi\/AlarmBell > div { gap:6px; }
 .psc-Hmi\/AlarmBellActive { color:#b23b34; border-color:#e3b9b5; background:#fbeceb; font-weight:700; }
