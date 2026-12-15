@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "The plant side of the AMQP scene: through the proxy, so a visitor can take it offline. The Event Stream ErpOrders consumes on it.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

@@ -25,7 +25,10 @@
 #   5. boot-time payload (modules + JARs) restarts the gateway only when it
 #      actually changed. A JAR this workflow shipped earlier and that is gone
 #      from jar-files/jar/ is removed again.
-#   6. the demo's readiness check must pass, or the run fails.
+#   6. the files of the module scenes' own services (services/observability/
+#      for Prometheus and Grafana, ops/vault/ for Vault) ship from the same tag
+#      into the volume those services read, and only a changed service reloads.
+#   7. the demo's readiness check must pass, or the run fails.
 #
 # Rollback is `git revert` of the release PR: the file goes back and this same
 # workflow makes the old pins true again. There is no automatic rollback.
@@ -49,6 +52,10 @@
 #                                 http://oatmakers-production-gateway:8088.
 #   Variable: POSTGRES_CONTAINER  Optional, default oatmakers-production-postgres.
 #   Variable: POSTGRES_DB         Optional, default ignition.
+#   Variable: SCENE_FILES_VOLUME  Optional, default
+#                                 oatmakers-production_scene-files.
+#   Variables: PROMETHEUS_CONTAINER, GRAFANA_CONTAINER, VAULT_CONTAINER
+#                                 Optional, default oatmakers-production-<name>.
 # The database password is not a GitHub secret: the server stack mounts it
 # into the gateway, and tools/demo/database-credentials.sh reads it inside the
 # database container.
@@ -82,6 +89,10 @@ env:
   IGNITION_URL: ${{ vars.IGNITION_URL || 'http://oatmakers-production-gateway:8088' }}
   POSTGRES_CONTAINER: ${{ vars.POSTGRES_CONTAINER || 'oatmakers-production-postgres' }}
   POSTGRES_DB: ${{ vars.POSTGRES_DB || 'ignition' }}
+  SCENE_FILES_VOLUME: ${{ vars.SCENE_FILES_VOLUME || 'oatmakers-production_scene-files' }}
+  PROMETHEUS_CONTAINER: ${{ vars.PROMETHEUS_CONTAINER || 'oatmakers-production-prometheus' }}
+  GRAFANA_CONTAINER: ${{ vars.GRAFANA_CONTAINER || 'oatmakers-production-grafana' }}
+  VAULT_CONTAINER: ${{ vars.VAULT_CONTAINER || 'oatmakers-production-vault' }}
   PUBLIC_URL: https://cloud.mustrysolutions.com
   GATEWAY_DATA_PATH: /usr/local/bin/ignition/data
   # The gateway's JAR directory: a volume on its classpath, next to the
@@ -204,7 +215,7 @@ jobs:
 
           # The gateway-level payload rides the shared project's tag.
           oat_tag="oatmakers@$(grep '^oatmakers=' "$RUNNER_TEMP/pins.env" | cut -d= -f2)"
-          for path in services third-party-modules jar-files db-migration; do
+          for path in services third-party-modules jar-files db-migration ops/vault; do
             if [ -n "$(git ls-tree "refs/tags/$oat_tag" -- "$path")" ]; then
               git archive "refs/tags/$oat_tag" -- "$path" | tar -x -C payload
               echo "  $path/ <- $oat_tag"
@@ -493,6 +504,66 @@ jobs:
             run_scans
           elif [ "$rc" != "0" ]; then
             exit "$rc"
+          fi
+
+      - name: Ship the files of the scene services
+        # Prometheus and Grafana (services/observability/) and Vault
+        # (ops/vault/) read their files from one volume of the production
+        # stack, mounted read-only at /etc/oatmakers, where the local stack
+        # bind-mounts the same folders. This step makes the volume hold exactly
+        # what the oatmakers tag holds, so the release decides those files as
+        # it decides everything else. A service reloads only when its own files
+        # changed: Prometheus rereads its configuration on SIGHUP, Grafana
+        # restarts, and Vault restarts only for a new start script, because a
+        # restart empties it (the gateway writes a new demo key within a
+        # minute). The files are public (they are in this repository), so they
+        # are world-readable: Grafana runs as uid 472.
+        run: |
+          set -euo pipefail
+          if ! docker volume inspect "$SCENE_FILES_VOLUME" > /dev/null 2>&1; then
+            echo "::warning::No volume $SCENE_FILES_VOLUME: the production stack (Mustry-Solutions/mustry-cloud-edge) has no scene services yet. Skipped; run this deploy again (workflow_dispatch) once it has."
+            exit 0
+          fi
+          stage="$RUNNER_TEMP/scene-files"
+          rm -rf "$stage" && mkdir -p "$stage"
+          if [ -d payload/services/observability ]; then cp -R payload/services/observability "$stage/observability"; fi
+          if [ -d payload/ops/vault ]; then cp -R payload/ops/vault "$stage/vault"; fi
+          digest() {
+            if [ -d "$stage/$1" ]; then
+              (cd "$stage" && find "$1" -type f -print0 | sort -z | xargs -0 md5sum) | md5sum | cut -d' ' -f1
+            else
+              echo none
+            fi
+          }
+          printf 'observability %s\nvault %s\n' "$(digest observability)" "$(digest vault)" > "$stage/.shipped"
+
+          # A throwaway container of the gateway's own image (already on the
+          # host, has sh and tar) does the writing, without a network.
+          helper="$(docker inspect -f '{{.Config.Image}}' "$IGNITION_CONTAINER")"
+          in_volume() {
+            docker run --rm -i --network none -u root --entrypoint sh \
+              -v "$SCENE_FILES_VOLUME:/dst" "$helper" -c "$1"
+          }
+          before="$(in_volume 'cat /dst/.shipped 2>/dev/null || true' < /dev/null)"
+          if [ "$before" = "$(cat "$stage/.shipped")" ]; then
+            echo "Scene files unchanged."
+            exit 0
+          fi
+          tar -C "$stage" -cf - . | in_volume \
+            'find /dst -mindepth 1 -delete && tar -xf - -C /dst && chown -R 0:0 /dst && chmod -R a+rX,go-w /dst'
+          echo "Shipped scene files to $SCENE_FILES_VOLUME:"
+          sed 's/^/  /' "$stage/.shipped"
+
+          changed() { [ "$(echo "$before" | grep "^$1 " || true)" != "$(grep "^$1 " "$stage/.shipped")" ]; }
+          running() { [ "$(docker inspect -f '{{.State.Status}}' "$1" 2>/dev/null || echo missing)" = running ]; }
+          # A container that is not running (missing, or restarting because
+          # its files were not there yet) reads them when it next starts.
+          if changed observability; then
+            if running "$PROMETHEUS_CONTAINER"; then docker kill -s HUP "$PROMETHEUS_CONTAINER" > /dev/null && echo "  reloaded $PROMETHEUS_CONTAINER"; fi
+            if running "$GRAFANA_CONTAINER"; then docker restart "$GRAFANA_CONTAINER" > /dev/null && echo "  restarted $GRAFANA_CONTAINER"; fi
+          fi
+          if changed vault && running "$VAULT_CONTAINER"; then
+            docker restart "$VAULT_CONTAINER" > /dev/null && echo "  restarted $VAULT_CONTAINER (it starts empty; the gateway writes a new demo key)"
           fi
 
       - name: Smoke check, the gateway answers on the public URL

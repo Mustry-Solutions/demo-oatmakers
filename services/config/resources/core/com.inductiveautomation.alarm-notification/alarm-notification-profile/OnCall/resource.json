@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "description": "The on-call phone: where a notification goes when the control room does not answer.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "uuid": "de050a13-33ee-551e-b0fb-1946c4af45eb",
+    "enabled": true
+  }
+}

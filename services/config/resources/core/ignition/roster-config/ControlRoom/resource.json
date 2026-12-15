@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "description": "The shift lead on duty: who the Mill pipeline notifies.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "uuid": "84470fb4-f4a6-563e-8006-dbeaf23939e6",
+    "enabled": true
+  }
+}

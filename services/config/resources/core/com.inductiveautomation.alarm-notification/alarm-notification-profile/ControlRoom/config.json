@@ -1,0 +1,20 @@
+{
+  "profile": {
+    "type": "MustryWebhook"
+  },
+  "settings": {
+    "url": "http://localhost:8088/system/webdev/oatmakers/api/notify/control-room",
+    "method": "POST",
+    "contentType": "application/json",
+    "timeoutSeconds": 5,
+    "payloadFormat": "CUSTOM",
+    "bodyTemplate": "{\n  \"summary\": \"${summary}\",\n  \"message\": \"${message}\",\n  \"displayPath\": \"${displayPath}\",\n  \"state\": \"${eventState}\",\n  \"priority\": \"${worstPriority}\",\n  \"eventId\": \"${eventId}\",\n  \"count\": \"${eventCount}\",\n  \"recipient\": \"${recipient}\",\n  \"address\": \"${address}\",\n  \"profile\": \"${profile}\",\n  \"ackToken\": \"${ackToken}\"\n}",
+    "extraHeaders": "",
+    "allowLinkAcknowledgement": true,
+    "publicGatewayUrl": "http://localhost:8088",
+    "ackTokenTtlMinutes": 30,
+    "maxAttempts": 3,
+    "ratePerMinute": 60,
+    "fallbackProfile": "OnCall"
+  }
+}

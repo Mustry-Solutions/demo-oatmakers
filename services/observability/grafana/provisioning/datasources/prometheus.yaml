@@ -1,0 +1,17 @@
+# The only data source. The uid `prometheus` is what the module's dashboards
+# start on. Grafana reaches Prometheus on the stack's network (proxy access):
+# a browser never talks to Prometheus itself.
+apiVersion: 1
+prune: true
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 10s
+      manageAlerts: false

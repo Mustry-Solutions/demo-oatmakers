@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Straight to the broker, not through the link: the NATS page reads the counts of the stream with it.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

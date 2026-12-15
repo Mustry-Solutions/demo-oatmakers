@@ -1,0 +1,19 @@
+{
+  "scope": "A",
+  "description": "Alarm events of the OatMill SCADA tags, in the demo database.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "api-token:CICD-APIKEY:172.29.0.1",
+      "timestamp": "2026-12-11T22:31:28Z"
+    },
+    "uuid": "1bda044a-e4dc-479a-b48d-6c52eaaa55a4",
+    "lastModificationSignature": "670f1308f9c1ddf9a57095e784c35999185667476d48505b09b59b657e8a02bd",
+    "enabled": true
+  }
+}

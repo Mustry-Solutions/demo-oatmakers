@@ -1,6 +1,6 @@
 {
   "adminRole": "Administrator",
-  "alarmJournal": "",
+  "alarmJournal": "Plant",
   "browseRoots": [
     "[default]Historians/Timescale",
     "[default]OatMill"

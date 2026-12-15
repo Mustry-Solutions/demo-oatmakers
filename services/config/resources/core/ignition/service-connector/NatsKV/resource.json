@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Shows the Key-Value bucket oatmill of the broker as the tag provider NatsKV, read-only.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

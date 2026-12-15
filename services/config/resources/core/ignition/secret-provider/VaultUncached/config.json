@@ -1,0 +1,26 @@
+{
+  "profile": {
+    "type": "HASHICORP_VAULT"
+  },
+  "settings": {
+    "vaultAddress": "http://toxiproxy:8200",
+    "authMethod": "TOKEN",
+    "token": {
+      "type": "Referenced",
+      "data": {
+        "providerName": "environment",
+        "secretName": "VAULT_READ_TOKEN"
+      }
+    },
+    "mount": "secret",
+    "pathPrefix": "demo",
+    "databaseMounts": "",
+    "defaultField": "value",
+    "cacheTtlSeconds": 0,
+    "failurePolicy": "STRICT",
+    "lastKnownGoodMaxAgeHours": 0,
+    "rotationCheckSeconds": 0,
+    "auditReads": true,
+    "auditProfile": "Secrets"
+  }
+}

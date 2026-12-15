@@ -1,0 +1,1998 @@
+{
+  "custom": {
+    "state": {
+      "tripped": false,
+      "canTrip": true,
+      "down": false,
+      "tripText": "",
+      "channelText": "",
+      "exporting": true,
+      "series": "",
+      "rows": [],
+      "moduleText": "",
+      "cpu": "",
+      "heap": "",
+      "threads": "",
+      "uptime": "",
+      "sessions": "",
+      "alarms": "",
+      "raised": "",
+      "answered": "",
+      "unanswered": "",
+      "linksCut": "",
+      "producing": "",
+      "throughput": "",
+      "orders": "",
+      "ruleText": "",
+      "grafanaUp": false,
+      "grafanaText": "",
+      "embedUrl": "",
+      "plantUrl": "",
+      "gatewayUrl": ""
+    }
+  },
+  "params": {},
+  "propConfig": {
+    "custom.state": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(2000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\treturn application.telemetry.state()"
+          }
+        ]
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Eyebrow"
+                },
+                "props": {
+                  "text": "OATMAKERS / LIVE OPERATIONS",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Observability",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "The gateway reports its own health and the plant's numbers as standard Prometheus metrics. Break something in the demo and see it arrive here and in Grafana.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Top"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/Wrap"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Try"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TryTitle"
+                },
+                "props": {
+                  "text": "Break it",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TrySubtitle"
+                },
+                "props": {
+                  "text": "Nothing on this page makes load on the server. These are the two failures of the Alarm notifications page: the staged kiln fan trip and the control room that stops answering. Everyone on the demo sees the same trip.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Buttons"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Filters"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Trip"
+                    },
+                    "props": {
+                      "text": "Trip the kiln fan",
+                      "style": {
+                        "classes": "Demo/Button",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.notify.trip()\n\tsystem.mustry.toast(message=message, title='Kiln fan FN401', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "props.enabled": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.canTrip"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Down"
+                    },
+                    "props": {
+                      "text": "Take the control room down",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.notify.breakChannel()\n\tsystem.mustry.toast(message=message, title='Control room', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "position.display": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "!{view.custom.state.down}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Up"
+                    },
+                    "props": {
+                      "text": "Bring the control room back",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "type": "script",
+                          "scope": "G",
+                          "config": {
+                            "script": "\tdone, message = application.notify.restoreChannel()\n\tsystem.mustry.toast(message=message, title='Control room', type=\"success\" if done else \"info\")\n\tself.view.refreshBinding(\"custom.state\")"
+                          }
+                        }
+                      }
+                    },
+                    "propConfig": {
+                      "position.display": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.down"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Notifications"
+                    },
+                    "props": {
+                      "text": "Open Alarm notifications",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "height": "40px",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/notifications"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Facts"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Wrap"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Fan"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanTitle"
+                        },
+                        "props": {
+                          "text": "Kiln fan FN401",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.tripText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Channel"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "ChannelTitle"
+                        },
+                        "props": {
+                          "text": "Control room channel",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "ChannelValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.channelText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Seen"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Wrap"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Raised"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "RaisedTitle"
+                        },
+                        "props": {
+                          "text": "Alarms raised since the gateway started",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "RaisedValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.raised"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Rule"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "Demo/Fact"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "RuleTitle"
+                        },
+                        "props": {
+                          "text": "Alert rule in Prometheus",
+                          "style": {
+                            "classes": "Demo/Muted"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "RuleValue"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/FactValue"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "view.custom.state.ruleText"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0,
+                      "basis": "200px",
+                      "grow": 1
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "How"
+                },
+                "props": {
+                  "text": "Trip the fan: six alarms are counted at once, by the module. Take the control room down first and the attempts that got no answer are counted too, and the alert rule fires within half a minute. It is quiet again two minutes after the last failed attempt.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Setup"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SetupTitle"
+                },
+                "props": {
+                  "text": "What is configured",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SetupSubtitle"
+                },
+                "props": {
+                  "text": "The gateway exports its own health. The plant adds one line per number.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Steps"
+                },
+                "props": {
+                  "text": "1. The Mustry Observability module is installed. It serves the gateway's health as Prometheus metrics on port 9464, with no project code.\n2. A number of the plant is one line where the event already happens. In the script that receives a notification attempt:\n     application.telemetry.count('notification.attempts', {'channel': channel, 'answer': status})\n   That is the module's system.observability.incCounter, behind a guard for a gateway without the module.\n3. Prometheus reads the endpoint every 10 seconds and keeps three days.\n4. Grafana shows the two dashboards that come with the module and one made for this plant. Visitors can look, not change.\n5. One alert rule in Prometheus watches for notification attempts that got no answer.",
+                  "style": {
+                    "classes": "Demo/Steps"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Source"
+                },
+                "props": {
+                  "text": "The numbers on this page are read from the module's endpoint by a gateway script, so they are here when Grafana is not.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "basis": "420px",
+              "grow": 1
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Health"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "HealthTitle"
+            },
+            "props": {
+              "text": "The gateway, with no code",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "HealthSubtitle"
+            },
+            "props": {
+              "text": "What the module exports by itself. Active alarms are counted every 30 seconds, the rest is read when asked.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "HealthFacts"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Wrap"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Module"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ModuleTitle"
+                    },
+                    "props": {
+                      "text": "Mustry Observability module",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ModuleValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.moduleText"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Cpu"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CpuTitle"
+                    },
+                    "props": {
+                      "text": "Gateway CPU",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CpuValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.cpu"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Heap"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HeapTitle"
+                    },
+                    "props": {
+                      "text": "Java heap in use",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HeapValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.heap"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Uptime"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "UptimeTitle"
+                    },
+                    "props": {
+                      "text": "Running for",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "UptimeValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.uptime"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Sessions"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SessionsTitle"
+                    },
+                    "props": {
+                      "text": "Perspective sessions",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SessionsValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.sessions"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Alarms"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AlarmsTitle"
+                    },
+                    "props": {
+                      "text": "Active alarms",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AlarmsValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.alarms"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Plant"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PlantTitle"
+            },
+            "props": {
+              "text": "The plant, one line each",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PlantSubtitle"
+            },
+            "props": {
+              "text": "Counted since the gateway started. A link can be cut on the pages of the other modules.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PlantFacts"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Wrap"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Answered"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AnsweredTitle"
+                    },
+                    "props": {
+                      "text": "Notification attempts answered",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AnsweredValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.answered"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Unanswered"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "UnansweredTitle"
+                    },
+                    "props": {
+                      "text": "Attempts that got no answer",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "UnansweredValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.unanswered"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "LinksTitle"
+                    },
+                    "props": {
+                      "text": "Links cut",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "LinksValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.linksCut"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Producing"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ProducingTitle"
+                    },
+                    "props": {
+                      "text": "Lines producing",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ProducingValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.producing"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Throughput"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ThroughputTitle"
+                    },
+                    "props": {
+                      "text": "Throughput of the three lines",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ThroughputValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.throughput"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Orders"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/Fact"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "OrdersTitle"
+                    },
+                    "props": {
+                      "text": "Orders and batch outputs entered",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "OrdersValue"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/FactValue"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.state.orders"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0,
+                  "basis": "30%",
+                  "grow": 1
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Grafana"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "GrafanaTitle"
+            },
+            "props": {
+              "text": "The same numbers in Grafana",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "GrafanaSubtitle"
+            },
+            "props": {
+              "text": "The plant dashboard, read from Prometheus. It refreshes every 10 seconds and shows the last 15 minutes.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Missing"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Status"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.grafanaText"
+                  }
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "!{view.custom.state.grafanaUp}"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.iframe",
+            "meta": {
+              "name": "Dashboard"
+            },
+            "props": {
+              "src": "",
+              "style": {
+                "classes": "Demo/Frame"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "850px"
+            },
+            "propConfig": {
+              "props.src": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.embedUrl"
+                  }
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.grafanaUp"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Links"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Filters"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "OpenPlant"
+                },
+                "props": {
+                  "text": "Open the plant dashboard",
+                  "style": {
+                    "classes": "Demo/QuietButton",
+                    "height": "40px",
+                    "whiteSpace": "nowrap"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tsystem.perspective.navigate(url=self.view.custom.state.plantUrl, newTab=True)"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "OpenGateway"
+                },
+                "props": {
+                  "text": "Open the gateway dashboard of the module",
+                  "style": {
+                    "classes": "Demo/QuietButton",
+                    "height": "40px",
+                    "whiteSpace": "nowrap"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tsystem.perspective.navigate(url=self.view.custom.state.gatewayUrl, newTab=True)"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.grafanaUp"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Series"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "SeriesTitle"
+            },
+            "props": {
+              "text": "What the endpoint serves",
+              "style": {
+                "classes": "Demo/SectionTitle"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "SeriesSubtitle"
+            },
+            "props": {
+              "text": "The series of the plant and the alarm series of the module, as Prometheus reads them.",
+              "style": {
+                "classes": "Demo/Muted"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "mustrysolutions.perspective.input.datagrid",
+            "meta": {
+              "name": "Rows"
+            },
+            "props": {
+              "config": {
+                "columns": [
+                  {
+                    "field": "metric",
+                    "header": "Metric",
+                    "width": 430
+                  },
+                  {
+                    "field": "labels",
+                    "header": "Labels",
+                    "width": 330
+                  },
+                  {
+                    "field": "value",
+                    "header": "Value",
+                    "width": 110
+                  },
+                  {
+                    "field": "source",
+                    "header": "Where it comes from",
+                    "width": 250,
+                    "cellStyles": [
+                      {
+                        "equals": "The module, no code",
+                        "color": "#5d666e",
+                        "background": "#f1f3f5"
+                      }
+                    ]
+                  }
+                ],
+                "idField": "id",
+                "rowHeight": 44,
+                "locale": "en-GB",
+                "rowSelect": "none",
+                "showToolbar": true,
+                "showExport": false,
+                "editable": false,
+                "emptyMessage": "The module is not exporting right now."
+              },
+              "data": {
+                "rows": []
+              },
+              "state": {
+                "selection": []
+              },
+              "style": {
+                "classes": "Demo/DataGrid"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "380px"
+            },
+            "propConfig": {
+              "props.data.rows": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.state.rows"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}

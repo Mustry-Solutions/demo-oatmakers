@@ -1,0 +1,26 @@
+[
+  {
+    "name": "AmqpDownUntil",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Int8",
+    "value": 0,
+    "documentation": "The link to the order broker is down until this time (epoch ms)."
+  },
+  {
+    "name": "NatsDownUntil",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Int8",
+    "value": 0,
+    "documentation": "The link to the NATS broker is down until this time (epoch ms)."
+  },
+  {
+    "name": "VaultDownUntil",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Int8",
+    "value": 0,
+    "documentation": "The link to the secret store is down until this time (epoch ms)."
+  }
+]

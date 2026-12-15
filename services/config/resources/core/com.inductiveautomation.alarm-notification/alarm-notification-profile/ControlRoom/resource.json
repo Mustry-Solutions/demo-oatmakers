@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "description": "The control room screen. Falls back to OnCall when it does not answer.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "uuid": "b97e831d-398d-50b9-b400-089326f819c8",
+    "enabled": true
+  }
+}

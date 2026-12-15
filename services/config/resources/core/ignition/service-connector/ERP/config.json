@@ -1,0 +1,31 @@
+{
+  "profile": {
+    "type": "amqp"
+  },
+  "settings": {
+    "hosts": "rabbitmq:5672",
+    "virtualHost": "/",
+    "username": "oatmakers",
+    "password": {
+      "type": "Referenced",
+      "data": {
+        "providerName": "environment",
+        "secretName": "RABBITMQ_PASSWORD"
+      }
+    },
+    "clientProvidedName": "Oatmakers ERP stand-in",
+    "tlsEnabled": false,
+    "tlsVerifyHostname": true,
+    "tlsTrustAll": false,
+    "connectionTimeoutMs": 5000,
+    "requestedHeartbeatSec": 10,
+    "automaticRecovery": true,
+    "recoveryIntervalMs": 3000,
+    "consumerThreadPoolSize": 2,
+    "publishChannelPoolSize": 2,
+    "publisherConfirms": true,
+    "confirmTimeoutMs": 5000,
+    "mandatory": true,
+    "persistent": true
+  }
+}

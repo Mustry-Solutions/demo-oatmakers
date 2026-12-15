@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "The plant publishes through this connection. It reaches the broker through toxiproxy, the link a visitor may cut, and keeps what it cannot send on disk.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

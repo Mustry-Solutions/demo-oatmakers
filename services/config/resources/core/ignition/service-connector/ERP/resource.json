@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "The ERP side of the AMQP scene: straight to the broker, publishes orders and reads the queue depth.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

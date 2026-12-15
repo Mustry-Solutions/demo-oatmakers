@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "description": "Secrets scene: the same Vault with the cache switched off, for comparison.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "uuid": "42fd1bad-1d22-4b3c-bf76-db3eefb6b9c8",
+    "enabled": true
+  }
+}

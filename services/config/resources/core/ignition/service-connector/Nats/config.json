@@ -1,0 +1,16 @@
+{
+  "profile": {
+    "type": "nats"
+  },
+  "settings": {
+    "hosts": "nats://toxiproxy:4222",
+    "connectionName": "Oatmakers gateway",
+    "authMethod": "NONE",
+    "reconnectWaitMs": 1000,
+    "requestTimeoutMs": 2000,
+    "storeAndForwardEnabled": true,
+    "storeAndForwardMaxSizeMb": 16,
+    "storeAndForwardMaxAgeMinutes": 0,
+    "storeAndForwardDiskWrite": "EVERY_SECOND"
+  }
+}

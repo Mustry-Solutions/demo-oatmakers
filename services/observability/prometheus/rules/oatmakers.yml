@@ -1,0 +1,26 @@
+# The one alert rule of the Oatmakers demo. There is no Alertmanager: the rule
+# only changes state, which the Observability page and the Oatmakers plant
+# dashboard show.
+groups:
+  - name: oatmakers
+    rules:
+      # A notification channel did not answer in the last two minutes. The
+      # counter is written by application.notify, one line where the attempt
+      # arrives; `answer` is the HTTP status the channel gave.
+      #
+      # Two clauses, because increase() sees nothing when a counter series is
+      # born with its first failures already counted: the second clause is a
+      # series that exists now and did not two minutes ago.
+      - alert: OatmakersNotificationAttemptsFailing
+        expr: |
+          sum(increase(ignition_custom_oatmakers_notification_attempts_total{answer!="200"}[2m])) > 0
+          or
+          sum(
+            ignition_custom_oatmakers_notification_attempts_total{answer!="200"}
+            unless
+            ignition_custom_oatmakers_notification_attempts_total{answer!="200"} offset 2m
+          ) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "A notification channel did not answer. The module retries and falls back to the next channel."

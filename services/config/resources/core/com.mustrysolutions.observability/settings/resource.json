@@ -1,0 +1,11 @@
+{
+  "scope": "A",
+  "description": "Metrics only, for Prometheus on the stack's own network: no OTLP push, no logs, no traces, no health tags.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {}
+}

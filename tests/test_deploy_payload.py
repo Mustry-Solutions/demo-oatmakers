@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as temporary:
     write('jar-files/jar/lib.jar', 'jar')
     write('db-migration/migrate/000001_demo.up.sql', 'up')
     write('db-migration/migrate/000001_demo.down.sql', 'down')
+    write('ops/vault/start.sh', 'vault start')
+    write('ops/compose.runner.yml', 'runner stack, not payload')
     git('add', '.')
     git('commit', '-qm', 'oatmakers v5.0.0')
     git('tag', 'oatmakers@v5.0.0')
@@ -96,6 +98,8 @@ with tempfile.TemporaryDirectory() as temporary:
     assert (payload / 'third-party-modules/UI.modl').exists()
     assert (payload / 'jar-files/jar/lib.jar').exists()
     assert (payload / 'db-migration/migrate/000001_demo.up.sql').exists()
+    assert (payload / 'ops/vault/start.sh').read_text() == 'vault start', 'the Vault start script did not ship'
+    assert not (payload / 'ops/compose.runner.yml').exists(), 'more of ops/ than ops/vault/ shipped'
     print('PASS pinned projects ship from their tags; gateway payload rides the oatmakers tag')
 
     # Removing a pin removes the project from the payload (and the wipe-then-copy

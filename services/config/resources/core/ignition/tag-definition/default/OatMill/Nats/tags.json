@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Published",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Int8",
+    "value": 0,
+    "documentation": "The number of the last line reading published to the NATS stream OATMILL."
+  }
+]

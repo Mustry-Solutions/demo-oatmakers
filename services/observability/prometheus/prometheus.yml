@@ -1,0 +1,26 @@
+# Prometheus for the Oatmakers demo. It scrapes one target: the Prometheus
+# endpoint the Mustry Observability module serves on the gateway (port 9464,
+# reachable on the stack's network only). Nothing reaches Prometheus from
+# outside: it has no host port and no route on the edge proxy. Grafana is its
+# only reader.
+#
+# Retention and the query limits are flags on the container (docker-compose.yaml).
+global:
+  scrape_interval: 10s
+  scrape_timeout: 5s
+  evaluation_interval: 15s
+
+rule_files:
+  # The module's own rule pack, as released (services/observability/pack/).
+  - /etc/oatmakers/observability/pack/alert-rules.yml
+  - /etc/oatmakers/observability/prometheus/rules/*.yml
+
+scrape_configs:
+  # The module's rule pack and dashboards expect this job name.
+  - job_name: ignition
+    static_configs:
+      # `ignition` is the gateway's name on the stack's network, on production
+      # and (as an alias) locally.
+      - targets: ["ignition:9464"]
+        labels:
+          instance: oatmakers

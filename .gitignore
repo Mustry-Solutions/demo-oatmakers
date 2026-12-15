@@ -87,6 +87,8 @@ services/config/com.inductiveautomation.opcua/
 services/config/resources/core/ignition/user-source/default/
 services/config/resources/core/ignition/user-source/opcua-module/
 services/config/resources/core/ignition/user-source/temp/
+# user-source/oncall/ IS tracked: one user without a password or a role, who
+# exists to be notified by the alarm pipeline (docs/customer-demo.md).
 services/config/resources/core/ignition/identity-provider/default/
 services/config/resources/core/ignition/identity-provider/temp/
 

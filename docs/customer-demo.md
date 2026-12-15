@@ -14,6 +14,12 @@ All measurements and orders are simulated. Writes are confined to the `oat_demo`
 | `/production` | Mustry Resource Timeline with shift, day, hour and week navigation; click a batch for details |
 | `/maintenance` | Mustry Calendar: cleaning, planned maintenance and inspections, repeating and single, with the built-in editor and an .ics export |
 | `/performance` | Mustry Date Time Range Picker controlling historical charts and aggregate metrics |
+| `/alarms` | Active alarms of the plant (Alarm Status Table) and the journal of what came and went (Alarm Journal Table); the header shows the number of active alarms on every page |
+| `/notifications` | Alarm Notifications module: trip the kiln fan, take the first channel down, and see the message retried, rerouted to the on-call phone and acknowledged in the name of the person notified |
+| `/integrations/observability` | Mustry Observability module: the gateway's health and the plant's own numbers as Prometheus metrics, the Grafana dashboards next to them, and the failures of the Notifications page arriving in both |
+| `/integrations/nats` | NATS module: the plant publishes its line readings to a NATS broker; cut the link to the broker and see the readings wait on the gateway and arrive in order, with none missing |
+| `/integrations/secrets` | Secrets module: cut the link to Vault and see a key still resolve from the module's cache while the same Vault without a cache fails, then rotate the key and see the new version picked up |
+| `/integrations/amqp` | AMQP module: the ERP sends production orders through RabbitMQ; take the plant offline, keep sending, and see each order wait on the broker and arrive once when the plant is back |
 | `/quality` | Mustry Data Grid for batches in the selected dates, with measurement and inspection details; the batch popup draws the batch's genealogy with the Mustry Branching Diagram |
 | `/recipes` | Mustry Code Editor: a recipe as JSON, checked on the gateway against the line limits before it is saved |
 | `/operator` | Completed-batch output entry alongside an independently scrolling Mustry Data Grid; in touch panel mode the numbers are entered with the Mustry On-Screen Keyboard |
@@ -76,7 +82,7 @@ The module has no chart renderer: the shared history view pairs its range picker
 
 The four managers show and edit demo records, not the gateway's users, schedules and rosters: their reference scripts write to the gateway's user source, which a public gateway must never offer. The handlers in `application.records` take the events as untrusted: names are checked, only known roles are kept, a password in an event is never read, and each manager's `props.config` is protected.
 
-The Idle Guard hears the gateway's alarm counts. No tag has an alarm yet; when alarms are added, set `config.alarm.sources` on the guard so that anonymous sessions only receive the labels of the plant's own alarms.
+The Idle Guard hears the gateway's alarms: one at High priority or above wakes the screen, a Medium one pins a banner over the idle mode. Its `config.alarm.sources` is `*OatMill*`, so anonymous sessions only receive the labels of the plant's own alarms.
 
 ## Visitor records
 
@@ -191,6 +197,341 @@ read them from the instance path:
 | `OatMill/Valve` | `Open`, `Position` | `Mode`, `ManualOpen`, `PositionSP` | `Description` |
 | `OatMill/Silo` | `Level`, `Content`, `Alarm` | `LowLimit`, `HighLimit` | `Description`, `Product`, `Capacity` |
 | `OatMill/ProcessArea` | `State`, `Running`, `LastUpdate` | | `Title` |
+
+### Alarms
+
+The limits are Ignition alarms, not only a colour on the drawing. `PV` of an
+`AnalogInput` and `Level` of a `Silo` carry a `High` and a `Low` alarm whose
+setpoints are bound to the instance's `HighLimit` and `LowLimit`, so a limit
+written from a faceplate moves the alarm; `Fault` of a `Motor` carries a
+`Fault` alarm. Instruments alarm at Medium priority, silos at Low, drive
+faults at High, each after five seconds outside its limit. Signals without
+real limits carry placeholders of plus or minus 1e9 and never alarm. The line
+measurements alarm by themselves when the simulation stops a line or holds its
+product: temperature below 55 °C, moisture above 13.0 %.
+
+The alarm journal `Plant` stores the events in the demo database
+(`alarm_events`, `alarm_event_data`) for 90 days. The Alarms page shows the
+active alarms and the journal, the header dock counts the active ones on
+every page, and PowerChart Ultra's `timescale` configuration names the journal
+for its alarm overlay. Acknowledging on the Alarms page is open to every
+visitor, as the faceplate settings are.
+
+### Alarm notifications
+
+The Mustry Alarm Notifications module (`com.mustrysolutions.notify`) sends the
+alarms that name the pipeline `oatmakers/Mill`: the `Fault` alarm of every
+`Motor`, and the six alarms of `[default]OatMill/Notify/KilnTrip`, the staged
+trip of kiln fan FN401. The Notifications page (`/notifications`) shows what
+the module is for, a failure handled well:
+
+1. **Trip the kiln fan** writes an end time to `Notify/TripUntil`; `KilnTrip`
+   is true until then and raises its six alarms at once. The trip lasts 45
+   seconds and the fan rests 30 seconds before the next one.
+2. The pipeline waits 3 seconds and notifies the roster `ControlRoom` through
+   the notification profile `ControlRoom`, so one trip is one message.
+3. **Take the control room down** writes an end time to
+   `Notify/ControlRoomDownUntil`: for three minutes that channel answers 503.
+   The module tries three times, then falls back to the profile `OnCall`.
+4. **Acknowledge as the shift lead** presents the one-time token of a delivered
+   message to the module, which acknowledges the alarms in Ignition's alarm
+   manager in the name of the notified user.
+
+Both profiles are webhooks received by the gateway itself: the WebDev resource
+`api/notify` of the project, which accepts loopback requests only and stores
+every attempt with its answer in `oat_demo.notification` (migration 000009, the
+newest 400). The acknowledgement token stays in that table; the page
+acknowledges through `application.notify`, so a browser never sees a token.
+The trip and the outage are shared by every visitor, as the plant is.
+
+Three things here cannot be generated:
+
+- The pipeline is a binary resource
+  (`com.inductiveautomation.alarm-notification/alarm-pipelines/Mill/data.bin`)
+  that only the Designer writes. It holds one Notification block: profile
+  `ControlRoom`, roster `ControlRoom`, consolidation on with a delay of 3 and
+  a frequency of 5 seconds. To change it, open the project in the Designer,
+  edit the pipeline, save, and commit `data.bin` and its `resource.json`; a
+  Designer save also rewrites the generated `page-config`, so run
+  `tools/demo/build_views.py` afterwards.
+- The module only delivers to a user who has a contact of the channel's type.
+  That user is `shift.lead` in the user source `oncall`, which exists for this
+  alone: it has no password and no role, and the identity provider signs
+  people in from `default` only. It ships with the configuration; the
+  gateway's own users in `default` still never do.
+- The module is commercial. Without a licence it delivers during Ignition's
+  two-hour trial and then stops, and the page shows alarms that reach nobody.
+
+### Observability
+
+The Mustry Observability module (`com.mustrysolutions.observability`) serves
+the gateway's health as Prometheus metrics on port 9464 of the gateway: CPU,
+memory, threads, uptime, Perspective sessions, alarms and more, with no
+project code. Its settings are the gateway resource
+`com.mustrysolutions.observability/settings`: metrics only, nothing is pushed
+anywhere. The Observability page (`/integrations/observability`) shows them
+next to the plant's own numbers:
+
+1. A number of the plant is one line where the event already happens,
+   `application.telemetry.count(...)` or `gauge(...)`: notification attempts
+   by channel and answer (`application.notify`), links cut
+   (`application.links`), throughput and producing state per line, orders and
+   batch outputs (`application.demo`). `application.telemetry` calls the
+   module's `system.observability.incCounter` and `setGauge` behind a guard,
+   and only for the names and label keys in its `METRICS`, so a visitor cannot
+   make a series grow.
+2. Prometheus (`services/observability/prometheus/`) scrapes `ignition:9464`
+   every 10 seconds, keeps three days or 200 MB, and evaluates the module's
+   rule pack and one rule of the plant, `OatmakersNotificationAttemptsFailing`.
+3. Grafana (`services/observability/grafana/`) shows the module's gateway and
+   fleet dashboards and an Oatmakers plant dashboard, all provisioned
+   read-only. Visitors are anonymous Viewers; nobody can sign in.
+4. The page reads its numbers from the module's endpoint itself, through a
+   gateway script that asks at most once in four seconds for all visitors, so
+   they are there when Grafana is not. It shows the plant dashboard in a
+   frame while Grafana answers, and a short note when it does not.
+
+The page adds no way to break anything and no load. Its buttons are the kiln
+fan trip and the control room outage of the Notifications page: the six
+alarms, the failed attempts and the alert rule show up on the page and on the
+dashboard within half a minute, and the rule is quiet again two minutes after
+the last failed attempt. A link cut on another module's page is counted too.
+
+Locally Grafana is on its own port (`GRAFANA_PORT`, default 3000, at
+`/grafana/`) and the gateway learns it from `OATMAKERS_GRAFANA_PORT`. On
+production the edge proxy serves it on the demo's own address under
+`/grafana/`; `services/observability/README.md` has the route and the
+hardening.
+
+Two things to know:
+
+- Counters start again at zero when the gateway restarts. The dashboards say
+  "since the gateway started" for that reason.
+- The module is commercial. Without a licence it exports during Ignition's
+  two-hour trial and then stops; the page then says the module is not
+  exporting and Grafana's panels go flat.
+
+### NATS
+
+The Mustry NATS module (`com.mustrysolutions.nats`, 1.0.0-rc.1, a prerelease)
+connects the gateway to the `nats` service, one nats-server with JetStream.
+The NATS page (`/integrations/nats`) shows its store and forward: the broker
+cannot be reached and no reading is lost.
+
+1. The gateway timer `PlantMessages` calls `application.messaging.tick()` every
+   second. Every two seconds it publishes the reading of one production line
+   (state, throughput, temperature, read from `[default]OatmakersDemo`) to the
+   stream `OATMILL` with `system.nats.jetStreamPublish(..., storeAndForward=True)`
+   on connection `Nats`. A reading carries a number, kept in
+   `[default]OatMill/Nats/Published`, and the message id `reading-<number>`.
+2. Connection `Nats` (`ignition/service-connector/Nats`) reaches the broker
+   through `toxiproxy:4222`, the link `nats` of `application.links`, and has
+   Store and Forward on, with a queue of at most 16 MB.
+3. **Cut the link to the broker** takes that link down for 117 seconds. The
+   module answers each publish with `queued` and writes the reading to its
+   queue on the gateway's disk
+   (`data/var/com.mustrysolutions.nats/store-and-forward/Nats/`). When the link
+   is back it sends the queue, oldest first. **Bring the link back** ends the
+   outage early.
+4. Connection `NatsMonitor` goes straight to `nats:4222`. The page reads the
+   stream with it, also while the link is cut: the newest readings, and for
+   each the time between publishing and storing.
+
+Missing is counted, not claimed. From the number of the oldest reading the
+stream holds up to the last number published, every number has to be in the
+stream or in the queue: `missing = published - oldest + 1 - readings in the
+stream - readings waiting`. The three terms come from three places: the
+gateway's counter, the broker, and the module's queue. The queue is read before
+and after the stream, and a count taken while the queue is being sent is not
+used, because a reading can then be in both. `tests/demo/test_nats.py` drops a
+reading from the queue and sees it counted.
+
+Order is read back, not claimed either. The gateway notes the first and the
+last number it queued during an outage. Once the queue is empty again it reads
+the stream backwards from its newest message (at most 400 messages, about 60
+for one outage) and says how many of those numbers it found, whether they are
+in the stream in the order they were published, and the longest wait.
+
+The page also shows the module's Key-Value tags. The service connector `NatsKV`
+(type `nats-kv-tags`) makes the bucket `oatmill` the tag provider `[NatsKV]`,
+read-only. The gateway writes the state and the throughput of each line to the
+bucket through `NatsMonitor`; the tags read it through the link, so they keep
+their last value with quality `Bad_NotConnected` while it is cut. Writes to the
+bucket are not queued: a value that could not be written is written on the
+line's next turn.
+
+What to know:
+
+- The module has no function that makes a stream. `application.messaging` asks
+  the JetStream API (`$JS.API.STREAM.CREATE.OATMILL`) through
+  `system.nats.request` when the stream is missing, and makes the bucket with
+  `system.nats.kvCreateBucket`. Both change nothing when they exist. The stream
+  keeps 1,000 readings, at most a day old and 2 MB; the server stores at most
+  64 MB.
+- After an outage the module tries the broker again 1, 2, 4, 8 and 16 seconds
+  after the attempt before, then every 30 seconds. The 117 seconds end just
+  before the attempt of the second minute, so the queue is sent a few seconds
+  after the link is back. After **Bring the link back** it can take up to 30
+  seconds, and the page says so.
+- The broker has no login. It has no host port and only the gateway reaches it.
+- The tag provider `NatsKV` and its tag groups are written by the module when
+  the connector starts. They are committed, because a deploy replaces the
+  gateway's configuration with the repository's.
+- The queue is on the gateway's disk, not in a gateway backup. The module's own
+  page, Platform > System > NATS Store & Forward, lists it.
+- The module is commercial. Without a licence it runs during Ignition's
+  two-hour trial. After that, by its manual, a publish is refused and nothing
+  is queued; the page then says that the module did not answer.
+
+### Secrets
+
+The Mustry Secrets module (`com.mustrysolutions.secrets`) adds secret provider
+types to Ignition, among them HashiCorp Vault. A database connection, a device
+or a script names such a provider and a secret, as it does for the built-in
+providers. The Secrets page (`/integrations/secrets`) shows what the module
+adds to that: a secret store that goes away, and a gateway that keeps working.
+
+The service `vault` holds one made-up secret, `secret/demo/erp-api-key`: the
+API key of a fictional ERP. It holds nothing of the demo itself; the database
+password stays in the file provider `environment`. Two providers of the
+module's Vault type read that key through the link `vault`
+(`toxiproxy:8200`):
+
+| Provider | Cache | When Vault does not answer | Rotation check |
+|---|---|---|---|
+| `VaultCached` | 30 seconds in memory, and an encrypted last-known-good copy on the gateway's disk | serves the last-known-good copy | asks Vault for the version number every 10 seconds |
+| `VaultUncached` | none | fails (`STRICT`) | none |
+
+`VaultUncached` is the same module with its cache switched off. It stands for
+an integration that has none, and the page says so.
+
+Something has to need the key for an outage to matter. The gateway timer
+`SecretsProbe` (`application.vault.probe`) asks both providers for the key and
+signs in to a stand-in ERP with it: `oat_demo.erp_sign_in` (migration 000012),
+which only knows the SHA-256 of the keys it accepts. It runs every 5 seconds
+while a Secrets page is open and once a minute otherwise.
+
+1. **Cut the link to Vault** calls `application.links.cut('vault')`: two
+   minutes without Vault. `VaultCached` keeps resolving the key, first from
+   memory and then from its last-known-good copy, and the sign-in keeps
+   working. `VaultUncached` fails at once. The page counts both.
+2. **Restore the link** ends the outage early. The next read of either
+   provider goes to Vault again.
+3. **Rotate the key** writes a new random key to Vault and gives the ERP its
+   hash: at most once in 30 seconds, and not while the link is down, because
+   the gateway has no other way to Vault. `VaultUncached` reads the new
+   version at once; `VaultCached` learns it from its rotation check. The ERP
+   accepts the previous key for one more minute, as a rotation overlaps the
+   two in practice.
+
+Where a value came from, how old that copy is and which rotations were
+noticed is not measured by the page: it is the module's own audit trail. Both
+providers name the audit profile `Secrets`, which writes to
+`oat_demo.secret_audit` (the newest 600 records). The module never records a
+value, and the page never gets one: `application.vault` passes on the first
+eight characters of the key's hash and nothing else.
+
+What a visitor can reach is three fixed buttons; nothing is typed. The
+gateway holds two Vault tokens, both files read by the provider `environment`:
+
+| File in `/run/secrets/` | Who uses it | What Vault lets it do |
+|---|---|---|
+| `VAULT_READ_TOKEN` | the two providers | read `secret/demo/*` and its version numbers |
+| `VAULT_ROTATE_TOKEN` | the rotate button | write `secret/demo/erp-api-key`; it cannot read it |
+
+Vault runs in memory. Its start script (`ops/vault/start.sh`) initialises a
+new Vault at every start, enables one KV v2 engine, writes those two policies,
+creates the two tokens from the files and then revokes the root token: after
+that nothing holds more rights on this Vault than the two tokens. A restart
+forgets the key and its versions. The gateway notices that Vault and the ERP
+no longer agree and writes a new key within a minute; until then both
+providers fail, because the module never serves a copy of a secret that Vault
+says does not exist. The service has no host port and sits on a network of its
+own that only the proxy shares, so the gateway has no way to it but
+`toxiproxy:8200`.
+
+Three things to know:
+
+- The module is commercial. Without a licence it reads from Vault during
+  Ignition's two-hour trial; after that it serves cached values for 72 hours
+  and then nothing, and the page shows two failing providers.
+- The Vault provider has the cache built in. The module also has a provider
+  type *Cached Provider*, which wraps another provider of the gateway; it is
+  meant for providers without a cache of their own (the built-in Remote
+  provider), and the module warns when it wraps its own Vault type, so the
+  scene does not use it.
+- A database connection resolves its password when it starts and then keeps
+  its sessions, so an outage of the secret store shows first on what resolves
+  again: a script, a reconnect, a gateway that restarts. That is why the scene
+  uses a script that signs in every few seconds.
+
+### AMQP order queue
+
+The Mustry AMQP module (`com.mustrysolutions.amqp`) connects the gateway to
+RabbitMQ (service `rabbitmq`). The page `/integrations/amqp` shows what it is
+for: the ERP and the plant talk through a durable queue, and an Ignition Event
+Stream consumes that queue with acknowledgements. While the plant is offline
+the orders wait on the broker; when it is back, each one is processed once.
+
+1. The gateway has two AMQP connections (service connectors). `ERP` goes
+   straight to `rabbitmq:5672` and stands in for the ERP: it publishes the
+   orders and reads the queue depth. `Plant` goes through
+   `toxiproxy:5672`, the link `amqp` a visitor may cut.
+2. **Send an order from the ERP** publishes one generated order (the next
+   number, a product of the plant, whole pallets) to the exchange
+   `oatmakers.erp`, mandatory and with a publisher confirm. The broker routes
+   it to the durable queue `oatmakers.plant.orders`. One order every 2
+   seconds from the page; nothing is sent while 25 orders wait. The ERP also
+   sends one by itself every 20 seconds, up to 8 waiting.
+3. The Event Stream `ErpOrders` of the project has the module's AMQP consumer
+   as its source on the connection `Plant`: prefetch 8, one order at a time,
+   acknowledged after the stream handled it, put back on failure (at most 3
+   times). Its script handler calls `application.erp.receive`, which stores
+   the order.
+4. **Take the plant offline** cuts the link for two minutes. The orders wait
+   on the broker. When the link is back, the module reconnects by itself
+   and the stream takes the waiting orders in order. The module waits 1.5
+   times longer after each failed try, so after a two-minute outage it can
+   take up to a minute to notice that the link is back.
+
+The page compares what the ERP sent (`oat_demo.erp_order_sent`) with what the
+plant took from the queue (`oat_demo.plant_order`), order by order (migration
+000011, the newest 100 of each). The order number is the key: an order the
+broker delivers a second time, after a reconnect, is counted and kept once.
+The page says how many orders wait, how many arrived twice, and whether one
+arrived after a later one or went missing; it works this out from the two
+lists. The outage is shared by every visitor, as the plant is.
+
+The broker has one user, `oatmakers`. Its password is the file
+`RABBITMQ_PASSWORD`, which RabbitMQ reads at its first start and both
+connections reference through the `environment` secret provider. RabbitMQ
+runs in 256 MB, blocks publishers above 180 MB, has no management plugin, no
+host port, and caps every queue at 200 messages.
+
+Nothing here is generated, and two things are easy to get wrong:
+
+- The Event Stream is plain JSON
+  (`com.inductiveautomation.eventstream/event-streams/ErpOrders/config.json`),
+  written by hand; the Designer shows it with the module's source editor.
+  Write each connection setting out in full in `service-connector/*/config.json`: a setting left out of the
+  file is read as off or zero, not as the default the form shows. With
+  Automatic Recovery off, a dropped connection never comes back
+  (ignition-amqp-module issue #10).
+- The module is commercial. Without a licence it runs during Ignition's
+  two-hour trial and then closes its connections. The orders then stay on
+  the broker, and the page shows the broker as not answering.
+
+### Links a visitor may cut
+
+The scenes of the other commercial modules (one page each under Integrations,
+registered in `tools/demo/build_module_pages.py`) reach their broker or secret
+store through the `toxiproxy` service, never directly. `application.links`
+holds the links: for each one a proxy (created by the gateway when it is
+missing) and a tag `[default]OatMill/Links/<Name>DownUntil` with the time its
+outage ends. A page cuts a link by name for two minutes; the `DemoContinuity`
+timer makes every proxy match its tag each second, so an outage ends by itself
+and survives a restart of the proxy. The proxy's admin API has no login, so the
+service has no host port and only that script calls it.
 
 The `DemoContinuity` gateway timer writes the simulation into the process
 members every second. It finds the instances by browsing `[default]OatMill`,

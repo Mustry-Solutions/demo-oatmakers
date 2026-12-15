@@ -1,0 +1,15 @@
+{
+  "scope": "A",
+  "description": "Who the alarm pipelines notify. No passwords: the identity provider signs people in from \"default\" only.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json",
+    "users.json"
+  ],
+  "attributes": {
+    "uuid": "5e68510e-6ec1-56c6-ad02-e0bba242bf6f",
+    "enabled": true
+  }
+}

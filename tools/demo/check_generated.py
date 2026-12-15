@@ -27,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GENERATED = ['projects/oatmakers',
              'services/config/resources/core/ignition/tag-type-definition/default/OatMill',
-             'services/config/resources/core/ignition/tag-definition/default/OatMill']
+             'services/config/resources/core/ignition/tag-definition/default/OatMill',
+             'services/observability/grafana/dashboards']
 
 
 def git(*args):

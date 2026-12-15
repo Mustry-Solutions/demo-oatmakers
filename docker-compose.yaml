@@ -6,6 +6,10 @@ name: oatmakers
 #                                          from ./projects and ./services/config
 #   postgres       localhost:5432          the demo database (TimescaleDB on
 #                                          PostgreSQL 17, like production)
+#   grafana        http://localhost:3000/grafana/   the dashboards of the
+#                                          Observability page (read-only,
+#                                          no login); prometheus behind it
+#                                          has no host port
 #
 # Lab 07 Part 0 adds your test stack behind the `test` profile (see below):
 #
@@ -16,8 +20,9 @@ name: oatmakers
 #   test-runner                            your GitHub Actions runner
 #
 # scripts/setup.sh brings this up. It starts the test stack only when .env sets
-# LAB_USER. Host ports can be moved with GATEWAY_PORT, TEST_GATEWAY_PORT and
-# POSTGRES_PORT in .env when something else already listens on them.
+# LAB_USER. Host ports can be moved with GATEWAY_PORT, TEST_GATEWAY_PORT,
+# POSTGRES_PORT and GRAFANA_PORT in .env when something else already listens
+# on them.
 #
 # Container names start with the compose project name, `oatmakers` unless .env
 # sets COMPOSE_PROJECT_NAME (only needed to run a second copy of this stack on
@@ -116,6 +121,10 @@ services:
       # Production and the test gateway only trust what that manifest says.
       ACCEPT_MODULE_LICENSES: "com.mustry.historian.timescaledb,com.mustrysolutions.perspective.components,com.mussonindustrial.embr.charts"
       ACCEPT_MODULE_CERTS: "com.mustry.historian.timescaledb,com.mustrysolutions.perspective.components,com.mussonindustrial.embr.charts"
+      # Where a browser finds Grafana next to this gateway: same host, this
+      # port (application.telemetry). Production does not set it: there the
+      # edge proxy serves Grafana on the gateway's own address, under /grafana/.
+      OATMAKERS_GRAFANA_PORT: "${GRAFANA_PORT:-3000}"
     command: >
       -n oatmakers-local
       -m 1024
@@ -133,6 +142,12 @@ services:
         limits:
           memory: 2G
     logging: *logging
+    networks:
+      default:
+        # Production's gateway service is called `ignition`: Prometheus
+        # scrapes ignition:9464 in both places.
+        aliases:
+          - ignition
     depends_on:
       postgres:
         condition: service_healthy
@@ -164,6 +179,213 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    logging: *logging
+
+  # ---- Module scenes: links a visitor may cut --------------------------------
+  # The gateway reaches the brokers and the secret store of the module scenes
+  # THROUGH this proxy (toxiproxy:<port>), so a page can cut a link for a few
+  # minutes (application.links creates the proxies and heals them). Its admin
+  # API on 8474 has no login: it gets no host port, here or on production, and
+  # only the gateway's own scripts call it.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-toxiproxy
+    restart: unless-stopped
+    command: ["-host=0.0.0.0"]
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    logging: *logging
+    networks:
+      - default
+      # The only way to the secret store below.
+      - secret-store
+
+  # ---- Secrets scene: the secret store ----------------------------------------
+  # HashiCorp Vault for the Mustry Secrets module (docs/customer-demo.md,
+  # Secrets). It holds one made-up secret, the API key of a fictional ERP, and
+  # nothing of the demo itself: the database password stays where it is.
+  # In memory: ops/vault/start.sh initialises and seeds a new Vault at every
+  # start, then revokes the root token. No host port, and only the proxy shares
+  # its network, so the gateway reaches it as toxiproxy:8200 and in no other
+  # way. The two tokens are local stand-ins here and files made by hand on
+  # production.
+  vault:
+    image: hashicorp/vault:2.2.2
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-vault
+    restart: unless-stopped
+    # The start script sits at the same path on production, where the deploy
+    # ships ops/vault/ into the scene-files volume.
+    entrypoint: ["/bin/sh", "/etc/oatmakers/vault/start.sh"]
+    environment:
+      # Go's own ceiling, below the container's.
+      GOMEMLIMIT: 96MiB
+    volumes:
+      - ./ops/vault:/etc/oatmakers/vault:ro
+      - ./local-development/secrets/VAULT_READ_TOKEN:/run/secrets/VAULT_READ_TOKEN:ro
+      - ./local-development/secrets/VAULT_ROTATE_TOKEN:/run/secrets/VAULT_ROTATE_TOKEN:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/seeded && wget -q -O /dev/null http://127.0.0.1:8200/v1/sys/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    logging: *logging
+    networks:
+      - secret-store
+
+  # ---- Module scenes: observability ------------------------------------------
+  # Prometheus scrapes the endpoint the Mustry Observability module serves on
+  # the gateway (ignition:9464) every 10 seconds and evaluates the alert rules.
+  # It keeps three days or 200 MB, whichever comes first, and refuses a query
+  # that runs longer than 10 seconds or loads more than two million samples.
+  # No host port, here or on production: Grafana and the gateway's own script
+  # (application.telemetry) are its only readers.
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/oatmakers/observability/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=200MB
+      - --query.timeout=10s
+      - --query.max-concurrency=4
+      - --query.max-samples=2000000
+      - --log.level=warn
+    volumes:
+      # services/observability/ at the path where production has it: there
+      # the deploy ships it into the scene-files volume.
+      - ./services/observability:/etc/oatmakers/observability:ro
+      - prometheus-data:/prometheus
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    logging: *logging
+
+  # Grafana shows what Prometheus holds: the two dashboards of the module's
+  # Grafana pack and one for this plant, all provisioned from
+  # services/observability/grafana/. Visitors are anonymous Viewers and nobody
+  # can sign in (grafana.ini says how and why). It keeps no state worth a
+  # volume: a new container builds its database from those files again.
+  # The host port exists only because a browser must reach it locally; on
+  # production the edge proxy routes /grafana/* to it instead.
+  grafana:
+    image: grafana/grafana:13.3.3
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-grafana
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      # The address a browser uses, ending in /grafana/. Production:
+      # https://cloud.mustrysolutions.com/grafana/
+      GRAFANA_ROOT_URL: "http://localhost:${GRAFANA_PORT:-3000}/grafana/"
+      # Who may show Grafana in a frame. Locally the demo is another origin
+      # (another port); on production it is the same one, so 'self' is enough.
+      GRAFANA_FRAME_ANCESTORS: "'self' http://localhost:${GATEWAY_PORT:-8088}"
+      # Go collects garbage before the container reaches its memory limit.
+      GOMEMLIMIT: 256MiB
+      # The files of services/observability/grafana/, at the path where
+      # production has them (the scene-files volume, filled by the deploy).
+      GF_PATHS_CONFIG: /etc/oatmakers/observability/grafana/grafana.ini
+      GF_PATHS_PROVISIONING: /etc/oatmakers/observability/grafana/provisioning
+    volumes:
+      - ./services/observability:/etc/oatmakers/observability:ro
+      # Local stand-in; production mounts its own file at the same path.
+      - ./local-development/secrets/GRAFANA_ADMIN_PASSWORD:/run/secrets/GRAFANA_ADMIN_PASSWORD:ro
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+    logging: *logging
+    depends_on:
+      - prometheus
+
+  # ---- Module scene: NATS (/integrations/nats) -------------------------------
+  # The broker of the NATS scene: one nats-server with JetStream. The gateway
+  # publishes to it through toxiproxy:4222 (connection `Nats`, the link a
+  # visitor may cut) and reads the stream straight from nats:4222 (connection
+  # `NatsMonitor`). It has no login, so it gets no host port, here or on
+  # production. The gateway makes the stream and the Key-Value bucket when
+  # they are missing (application.messaging): the stream keeps 1,000 messages,
+  # the bucket six keys, and the server never stores more than 64 MB on disk
+  # and 8 MB in memory.
+  nats:
+    image: nats:2.12.15-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-nats
+    restart: unless-stopped
+    command: ["--config", "/etc/nats/oatmakers.conf"]
+    configs:
+      - source: nats-server
+        target: /etc/nats/oatmakers.conf
+    volumes:
+      - nats-data:/data
+    environment:
+      # The Go runtime collects before the container limit is reached.
+      GOMEMLIMIT: 48MiB
+    healthcheck:
+      # /healthz answers 503 until JetStream is ready. The monitoring port
+      # listens inside the container only.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    logging: *logging
+
+  # ---- AMQP scene: the broker between the ERP and the plant ------------------
+  # One RabbitMQ for the page /integrations/amqp. The gateway holds two AMQP
+  # connections to it (Mustry AMQP module): `ERP` goes straight to rabbitmq:5672
+  # and only publishes orders and reads the queue depth; `Plant` goes through
+  # toxiproxy:5672, the link a visitor may cut, and consumes the queue with an
+  # Event Stream. No host port and no management plugin: nothing but the
+  # gateway talks to it.
+  # The one user is made at the first start from the file RABBITMQ_PASSWORD
+  # (the image no longer takes a *_FILE variable, hence the entrypoint); the
+  # gateway reads the same file through its `environment` secret provider.
+  rabbitmq:
+    image: rabbitmq:3.13.7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-oatmakers}-rabbitmq
+    # The node is rabbit@<hostname> and its data directory carries that name:
+    # a fixed hostname keeps the durable queue across a recreate.
+    hostname: rabbitmq
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", 'RABBITMQ_DEFAULT_PASS="$$(cat /run/secrets/RABBITMQ_PASSWORD)" exec docker-entrypoint.sh rabbitmq-server']
+    environment:
+      RABBITMQ_DEFAULT_USER: oatmakers
+      # Two schedulers that sleep when idle instead of spinning: less memory,
+      # no CPU while nothing happens.
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    configs:
+      - source: rabbitmq-conf
+        target: /etc/rabbitmq/conf.d/30-oatmakers.conf
+      - source: rabbitmq-plugins
+        target: /etc/rabbitmq/enabled_plugins
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./local-development/secrets:/run/secrets:ro
+    healthcheck:
+      # A port check, not rabbitmq-diagnostics: that starts a second Erlang VM
+      # inside the memory limit every time it runs.
+      test: ["CMD-SHELL", "nc -z localhost 5672"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
     logging: *logging
 
   # ---- Lab 07 Part 0: your personal test gateway ---------------------------
@@ -312,14 +534,54 @@ services:
       - test-runner-state:/runner-state
     logging: *logging
 
+configs:
+  # nats-server of the NATS scene. JetStream keeps its files in the nats-data
+  # volume; the two limits cap what all streams together may store.
+  nats-server:
+    content: |
+      port: 4222
+      http: "127.0.0.1:8222"
+      server_name: oatmakers
+      max_payload: 64KB
+      max_connections: 32
+      jetstream {
+        store_dir: /data
+        max_memory_store: 8MB
+        max_file_store: 64MB
+      }
+
+  # RabbitMQ for the AMQP scene. It blocks publishers above 180 MB of its own
+  # memory (it idles between 50 and 110 MB), inside the 256 MB container limit,
+  # and below 200 MB of free disk (the default is 50 MB). The operator policy
+  # caps every queue at 200 messages: the page stops sending at 25
+  # (application.erp), this is the broker's own guard. Past it the broker would
+  # drop the oldest order, and the page would report it missing.
+  rabbitmq-conf:
+    content: |
+      vm_memory_high_watermark.absolute = 180MB
+      disk_free_limit.absolute = 200MB
+      default_policies.operator.oatmakers-cap.vhost_pattern = .*
+      default_policies.operator.oatmakers-cap.queue_pattern = .*
+      default_policies.operator.oatmakers-cap.max_length = 200
+  # No plugins: the image's default enables the Prometheus endpoint.
+  rabbitmq-plugins:
+    content: "[]."
+
 networks:
   # Your test gateway, its database and your runner. Kept apart from the local
   # pair on `default`, where `postgres` means your local database.
   test:
+  # The secret store and the proxy in front of it, and nothing else. Internal:
+  # the store has no way out either.
+  secret-store:
+    internal: true
 
 volumes:
   gateway-data:
   postgres-data:
+  prometheus-data:
+  nats-data:
+  rabbitmq-data:
   test-gateway-data:
   test-gateway-modules:
   test-gateway-jars:
