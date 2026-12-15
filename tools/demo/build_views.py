@@ -401,7 +401,7 @@ scada_menu=[item('Plant overview','/scada','material/dashboard')]+[item(g,icon=i
 menu_items=[item('Factory overview','/','material/home'),item('SCADA',icon='material/device_hub',children=scada_menu)]+[item(t,r,i) for (r,t,_),i in zip(routes[2:],['material/event','material/timeline','material/report','material/notifications','material/verified_user','material/assignment'])]
 # The pages around the other Mustry UI components sit next to the work they belong to.
 def after(title,entry):menu_items.insert(next(i for i,m in enumerate(menu_items) if m['label']['text']==title)+1,entry)
-after('Production planning',item('Maintenance calendar','/maintenance','material/build'))
+after('Production planning',item('Maintenance','/maintenance','material/build'))
 # Alarms and what the Alarm Notifications module does with them share one entry.
 menu_items[next(i for i,m in enumerate(menu_items) if m['label']['text']=='Alarms')]=item('Alarms',icon='material/notifications',children=[item('Active and journal','/alarms'),item('Notifications','/notifications')])
 after('Quality & traceability',item('Recipes','/recipes','material/tune'))
