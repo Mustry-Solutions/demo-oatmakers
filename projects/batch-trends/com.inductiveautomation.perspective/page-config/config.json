@@ -1,0 +1,9 @@
+{
+  "pages": {
+    "/": {
+      "title": "Batch trends",
+      "viewPath": "Analysis"
+    }
+  },
+  "sharedDocks": {}
+}
