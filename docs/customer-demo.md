@@ -65,7 +65,7 @@ Every component of the module has a place in the demo:
 | Component | Where | What it does there |
 |---|---|---|
 | Date Time Range Picker | Performance, Line stops, Quality | Its output is the queried range |
-| Data Grid | Performance, Quality, Batch output | Batches, losses and recorded output |
+| Data Grid | Quality, Batch output | Batches and recorded output |
 | Resource Timeline | Production planning | The three lines over shifts, with stops and changeovers |
 | Pan & Zoom View | every SCADA area | Holds the fixed-size drawing |
 | Calendar | Maintenance calendar | Repeating and single jobs, edited in place; one change handler saves every edit |

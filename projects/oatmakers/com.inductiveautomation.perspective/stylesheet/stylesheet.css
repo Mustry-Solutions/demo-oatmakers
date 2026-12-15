@@ -41,7 +41,7 @@
 /* Moving analog indicator: grey scale, darker normal band, ink marker; red only when abnormal. */
 .psc-Hmi\/Analog { align-items:center; gap:10px; cursor:pointer; padding:2px 6px; margin:0 -6px; border-radius:4px; height:28px; box-sizing:border-box; }
 .psc-Hmi\/Analog:hover { background:#e9ecee; }
-.psc-Hmi\/AnalogBar { height:14px; min-width:60px; overflow:visible; }
+.psc-Hmi\/AnalogBar { height:14px; min-width:60px; overflow:visible; align-self:center !important; }
 .psc-Hmi\/AnalogTrack { background:#e1e5e8; border-radius:2px; }
 .psc-Hmi\/AnalogBand { background:#bcc4ca; border-radius:2px; }
 .psc-Hmi\/AnalogMarker { background:var(--demo-ink); border-radius:1px; transition:left .6s ease; }
@@ -49,6 +49,10 @@
 .psc-Hmi\/AnalogMarker.psc-Hmi\/AnalogAlarm { background:var(--demo-alarm); }
 .psc-Hmi\/AnalogValue.psc-Hmi\/AnalogAlarm { color:var(--demo-alarm); }
 .psc-Hmi\/TargetBar { height:6px; overflow:hidden; }
+.psc-Hmi\/LossRow { align-items:center; gap:14px; height:30px; }
+.psc-Hmi\/LossReason { font-size:14px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psc-Hmi\/LossRow > .psc-Demo\/Muted { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psc-Hmi\/LossBar { height:12px; overflow:hidden; min-width:80px; align-self:center !important; }
 .psc-Hmi\/AnalogFill { background:#5d6871; border-radius:2px; transition:width .6s ease; }
 .psc-Demo\/Badge { padding:5px 8px; border-radius:3px; background:#dfe3e6; font-size:11px; font-weight:700; }
 .psc-Demo\/Spread { justify-content:space-between; align-items:center; gap:8px; }
