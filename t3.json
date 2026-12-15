@@ -1,0 +1,38 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": ".t3/icon.svg",
+  "defaultThreadEnvMode": "local",
+  "scripts": [
+    {
+      "name": "Start stack",
+      "command": "scripts/setup.sh",
+      "icon": "play",
+      "previewUrl": "http://localhost:8088/data/perspective/client/oatmakers/"
+    },
+    {
+      "name": "Scan",
+      "command": "scripts/scan.sh",
+      "icon": "configure"
+    },
+    {
+      "name": "Build views",
+      "command": "python3 tools/demo/build_views.py",
+      "icon": "build"
+    },
+    {
+      "name": "Validate",
+      "command": "scripts/validate.sh",
+      "icon": "test"
+    },
+    {
+      "name": "Reset trial",
+      "command": "scripts/reset-trial.sh",
+      "icon": "configure"
+    },
+    {
+      "name": "Stop stack",
+      "command": "scripts/teardown.sh",
+      "icon": "configure"
+    }
+  ]
+}
