@@ -217,7 +217,7 @@
             {
               "type": "path",
               "name": "path14",
-              "d": "M1000 382 V440",
+              "d": "M1001 383 V440",
               "fill": {
                 "paint": "none"
               },
@@ -230,7 +230,7 @@
             {
               "type": "path",
               "name": "path15",
-              "d": "M1170 382 V440",
+              "d": "M1171 383 V440",
               "fill": {
                 "paint": "none"
               },
@@ -243,7 +243,7 @@
             {
               "type": "path",
               "name": "path16",
-              "d": "M1340 382 V440",
+              "d": "M1341 383 V440",
               "fill": {
                 "paint": "none"
               },
@@ -256,7 +256,7 @@
             {
               "type": "path",
               "name": "path17",
-              "d": "M1310 582 V520",
+              "d": "M1311 581 V520",
               "fill": {
                 "paint": "none"
               },
