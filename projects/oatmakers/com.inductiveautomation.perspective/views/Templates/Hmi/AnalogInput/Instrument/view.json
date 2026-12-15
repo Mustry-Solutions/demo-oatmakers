@@ -130,9 +130,9 @@
             {
               "type": "circle",
               "name": "circle0",
-              "cx": "10",
+              "cx": "11",
               "cy": "32",
-              "r": "10",
+              "r": "11",
               "fill": {
                 "paint": "#e6e6e6"
               },
@@ -145,10 +145,10 @@
               "type": "rect",
               "name": "rect1",
               "x": "26",
-              "y": "22",
-              "width": "64",
-              "height": "20",
-              "rx": "10",
+              "y": "20",
+              "width": "66",
+              "height": "24",
+              "rx": "12",
               "fill": {
                 "paint": "#f7f7f7"
               }
@@ -170,7 +170,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "max(64, min(102, len({view.custom.text}) * 6 + 14))"
+                "expression": "max(66, min(104, len({view.custom.text}) * 7.4 + 16))"
               }
             }
           },
@@ -193,17 +193,17 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "8px",
-            "fontWeight": 400,
+            "fontSize": "9px",
+            "fontWeight": 700,
             "color": "#565957",
             "alignItems": "center"
           }
         },
         "position": {
           "x": 0,
-          "y": 22,
-          "width": 20,
-          "height": 20
+          "y": 21,
+          "width": 22,
+          "height": 22
         },
         "propConfig": {
           "props.text": {
@@ -225,17 +225,17 @@
           "text": "",
           "style": {
             "classes": "Hmi/Shape",
-            "fontSize": "11.5px",
-            "fontWeight": 400,
-            "color": "#565957",
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "color": "#3f4447",
             "alignItems": "center"
           }
         },
         "position": {
           "x": 26,
-          "y": 22,
-          "width": 64,
-          "height": 20
+          "y": 20,
+          "width": 66,
+          "height": 24
         },
         "propConfig": {
           "props.text": {
@@ -250,7 +250,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "max(64, min(102, len({view.custom.text}) * 6 + 14))"
+                "expression": "max(66, min(104, len({view.custom.text}) * 7.4 + 16))"
               }
             }
           }

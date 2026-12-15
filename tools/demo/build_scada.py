@@ -162,11 +162,13 @@ def components():
     # Instrument (OatMill/AnalogInput): kind bubble, value pill stretching with the value.
     value_text=('numberFormat({view.custom.pv}, "#,##0" + if({view.custom.decimals} > 0, "." + substring("000000", 0, {view.custom.decimals}), ""))'
                 ' + if(len({view.custom.unit}) > 0, " " + {view.custom.unit}, "")')
-    pill='max(64, min(102, len({view.custom.text}) * 6 + 14))'
-    shape=at(drawing('Shape',svg_elements('<circle cx="10" cy="32" r="10" fill="#e6e6e6" stroke="#7d817f" stroke-width="1"/><rect x="26" y="22" width="64" height="20" rx="10" fill="#f7f7f7"/>'),130,51),0,0,130,51)
+    # Drawn as large as the 130 x 51 slot allows: the area screens fill their canvas edge to
+    # edge, so they are always shown scaled down to fit a laptop.
+    pill='max(66, min(104, len({view.custom.text}) * 7.4 + 16))'
+    shape=at(drawing('Shape',svg_elements('<circle cx="11" cy="32" r="11" fill="#e6e6e6" stroke="#7d817f" stroke-width="1"/><rect x="26" y="20" width="66" height="24" rx="12" fill="#f7f7f7"/>'),130,51),0,0,130,51)
     shape['propConfig']={'props.elements[1].width':expr(pill),'props.elements[1].fill.paint':expr('if({view.custom.alarm}, "#f2b8b3", {view.params.colour})')}
-    kind=text_label('Kind','',0,22,20,20,8,colour='#565957');kind['propConfig']={'props.text':bind('view.custom.kind')}
-    value=text_label('Value','',26,22,64,20,11.5,colour='#565957');value['propConfig']={'props.text':bind('view.custom.text'),'position.width':expr(pill)}
+    kind=text_label('Kind','',0,21,22,22,9,700,colour='#565957');kind['propConfig']={'props.text':bind('view.custom.kind')}
+    value=text_label('Value','',26,20,66,24,14,600,colour='#3f4447');value['propConfig']={'props.text':bind('view.custom.text'),'position.width':expr(pill)}
     tag=at(node('ia.display.label','Tag',{'text':'','style':{'classes':'Hmi/InstrumentTag'}}),0,0,130,15)
     tag['propConfig']={'props.text':expr(TAG_NAME),'meta.visible':expr(SHOW_LABELS)}
     members={'pv':'PV','unit':'Unit','decimals':'Decimals','kind':'Kind','alarm':'Alarm'}
@@ -176,11 +178,12 @@ def components():
          custom={'pv':0,'unit':'','decimals':1,'kind':'','alarm':False,'text':''},config=config,height=51,width=130)
     # Area state badge (OatMill/ProcessArea).
     colour='case({view.custom.state}, "Stopped", "#f2b8b3", "Quality hold", "#f6dca6", "Recovering", "#c9d9ea", "#f7f7f7")'
-    shape=at(drawing('Shape',svg_elements('<circle cx="10" cy="32" r="10" fill="#e6e6e6" stroke="#7d817f" stroke-width="1"/><rect x="26" y="22" width="90" height="20" rx="10" fill="#f7f7f7"/>'),130,51),0,0,130,51)
+    shape=at(drawing('Shape',svg_elements('<circle cx="11" cy="32" r="11" fill="#e6e6e6" stroke="#7d817f" stroke-width="1"/><rect x="26" y="20" width="96" height="24" rx="12" fill="#f7f7f7"/>'),130,51),0,0,130,51)
     shape['propConfig']={'props.elements[1].fill.paint':expr(colour)}
-    state=text_label('Value','',26,22,90,20,11.5,colour='#565957');state['propConfig']={'props.text':bind('view.custom.state')}
+    # Same size as the instruments beside it.
+    state=text_label('Value','',26,20,96,24,14,600,colour='#3f4447');state['propConfig']={'props.text':bind('view.custom.state')}
     caption=at(node('ia.display.label','Caption',{'text':'','style':{'classes':'Hmi/InstrumentTag'}}),0,0,130,15);caption['propConfig']={'props.text':bind('view.params.caption'),'meta.visible':expr(SHOW_LABELS)}
-    view(AREA_STATE,node('ia.container.coord','root',{'mode':'fixed'},[shape,text_label('Kind','ST',0,22,20,20,8,colour='#565957'),state,caption]),
+    view(AREA_STATE,node('ia.container.coord','root',{'mode':'fixed'},[shape,text_label('Kind','ST',0,21,22,22,9,700,colour='#565957'),state,caption]),
          params={'tagPath':'[default]OatMill/Flaking/Area','caption':'LINE 01'},custom={'state':''},config={'custom.state':dict(tag_member('State'),persistent=True)},height=51,width=130)
     # Devices: one drawing template per kind; paints follow the Running (motor) or Open (valve) member.
     for kind,(name,w,h,letter) in DEVICES.items():
@@ -487,7 +490,7 @@ class Scene:
         self.register(tag,'AnalogInput',Kind=kind,Description=MEASURES[kind],Signal=signal,Unit=unit,Decimals=dec)
         n=embed(tag,INSTRUMENT,{'tagPath':self.path(tag),'colour':colour or '#f7f7f7'})
         if lead is not None:
-            self.pipe('M%s %s V%s'%(x+10,y+42 if lead>y else y+22,lead),INK,1)
+            self.pipe('M%s %s V%s'%(x+11,y+43 if lead>y else y+21,lead),INK,1)
         self.parts.append(at(n,x,y,130,51))
     def state(self,x,y,caption):
         self.parts.append(at(embed('LineState',AREA_STATE,{'tagPath':self.path('Area'),'caption':caption}),x,y,130,51))
@@ -865,7 +868,7 @@ SCADA_CSS='''
 .psc-Hmi\\/Text { color:#555; font-family:Arial,sans-serif; white-space:nowrap; overflow:visible; pointer-events:none; text-shadow:0 0 2px #e6e6e6,0 0 2px #e6e6e6,0 0 3px #e6e6e6,0 0 4px #e6e6e6; }
 .psc-Hmi\\/Tag { font-size:12px; font-weight:600; color:#555; align-items:center; line-height:16px; white-space:nowrap; pointer-events:none; }
 .psc-Hmi\\/Title { font-size:10.5px; color:#777; align-items:center; line-height:14px; }
-.psc-Hmi\\/InstrumentTag { font-family:Arial,sans-serif; font-size:12px; color:#565957; align-items:flex-start; justify-content:flex-end; white-space:nowrap; pointer-events:none; }
+.psc-Hmi\\/InstrumentTag { font-family:Arial,sans-serif; font-size:13px; font-weight:600; color:#565957; align-items:flex-start; justify-content:flex-end; white-space:nowrap; pointer-events:none; }
 .psc-Hmi\\/Shape { font-family:Arial,sans-serif; white-space:nowrap; justify-content:center; pointer-events:none; line-height:1; }
 .psc-Hmi\\/LabelToggle { gap:4px; align-items:center; margin-right:8px; }
 .psc-Hmi\\/DetailValue { font-size:28px; color:#444; }
