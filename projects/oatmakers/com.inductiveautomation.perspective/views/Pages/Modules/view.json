@@ -1,0 +1,3092 @@
+{
+  "custom": {
+    "modules": {
+      "perspectiveComponents": {
+        "version": "0.10.0",
+        "status": "Installed",
+        "running": true
+      },
+      "powerchartultra": {
+        "version": "1.4.0",
+        "status": "Installed",
+        "running": true
+      },
+      "timescaledb": {
+        "version": "1.0.22",
+        "status": "Installed",
+        "running": true
+      },
+      "notify": {
+        "version": "0.2.0",
+        "status": "Installed",
+        "running": true
+      },
+      "observability": {
+        "version": "0.10.0",
+        "status": "Installed",
+        "running": true
+      },
+      "nats": {
+        "version": "1.0.0-rc.1",
+        "status": "Installed",
+        "running": true
+      },
+      "amqp": {
+        "version": "1.0.2",
+        "status": "Installed",
+        "running": true
+      },
+      "secrets": {
+        "version": "0.4.0",
+        "status": "Installed",
+        "running": true
+      }
+    }
+  },
+  "params": {},
+  "propConfig": {
+    "custom.modules": {
+      "binding": {
+        "type": "expr-struct",
+        "config": {
+          "waitOnAll": true,
+          "struct": {
+            "tick": "now(60000)"
+          }
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\tfrom java.lang import Throwable\n\tmodules = {\"perspectiveComponents\": [\"com.mustrysolutions.perspective.components\", \"0.10.0\"], \"powerchartultra\": [\"com.mustrysolutions.powerchartultra\", \"1.4.0\"], \"timescaledb\": [\"com.mustrysolutions.timescaledb\", \"1.0.22\"], \"notify\": [\"com.mustrysolutions.notify\", \"0.2.0\"], \"observability\": [\"com.mustrysolutions.observability\", \"0.10.0\"], \"nats\": [\"com.mustrysolutions.nats\", \"1.0.0-rc.1\"], \"amqp\": [\"com.mustrysolutions.amqp\", \"1.0.2\"], \"secrets\": [\"com.mustrysolutions.secrets\", \"0.4.0\"]}\n\tfound = {}\n\ttry:\n\t\tdata = system.util.getModules()\n\t\tcolumns = list(data.getColumnNames())\n\t\tfor row in range(data.getRowCount()):\n\t\t\tfound[str(data.getValueAt(row, \"Id\"))] = dict((c, data.getValueAt(row, c)) for c in columns)\n\texcept (Exception, Throwable):\n\t\treturn dict((k, {\"version\": v, \"status\": \"Installed\", \"running\": True}) for k, (i, v) in modules.items())\n\tresult = {}\n\tfor k, (i, shipped) in modules.items():\n\t\tmodule = found.get(i)\n\t\tif module is None:\n\t\t\tresult[k] = {\"version\": shipped, \"status\": \"Not installed\", \"running\": False}\n\t\t\tcontinue\n\t\tstate = str(module.get(\"State\") or \"\")\n\t\trunning = state.upper() in (\"\", \"ACTIVE\", \"RUNNING\")\n\t\tresult[k] = {\"version\": str(module.get(\"Version\") or shipped), \"status\": \"Running\" if running else state.capitalize(), \"running\": running}\n\treturn result"
+          }
+        ]
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Demo/Page"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Header"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "Demo/PageHeader"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Identity"
+            },
+            "props": {
+              "direction": "column"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Modules in this demo",
+                  "style": {
+                    "classes": "Demo/PageTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Subtitle"
+                },
+                "props": {
+                  "text": "Eight Mustry Solutions modules run this factory. Each card says what the module does here and opens the page where it is at work.",
+                  "style": {
+                    "classes": "Demo/Subtitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0,
+              "grow": 1
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Mode"
+            },
+            "props": {
+              "text": "SIMULATED FACTORY",
+              "style": {
+                "classes": "Demo/DemoBadge"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"HELLO KITTY EDITION\", \"SIMULATED FACTORY\")"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "MustryUi"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel Demo/ModuleCard"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Head"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "Demo/Spread"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "Name"
+                },
+                "props": {
+                  "text": "Mustry UI",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Pills"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/ModulePills"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Version"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/ModulePill Demo/ModuleVersion"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "\"v\" + try({view.custom.modules.perspectiveComponents.version}, \"\")"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Status"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "Demo/ModulePill"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "try({view.custom.modules.perspectiveComponents.status}, \"Installed\")"
+                          }
+                        }
+                      },
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if(try({view.custom.modules.perspectiveComponents.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Licence"
+                    },
+                    "props": {
+                      "text": "Free",
+                      "style": {
+                        "classes": "Demo/ModulePill"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "What"
+            },
+            "props": {
+              "text": "Perspective components for the screens Ignition does not ship: planning, calendars, data grids, editors, genealogy and touch input.",
+              "style": {
+                "classes": "Demo/Body"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Here"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/ModuleHere"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "HereTitle"
+                },
+                "props": {
+                  "text": "IN THIS DEMO",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "HereText"
+                },
+                "props": {
+                  "text": "Every component of the module has a place in the factory. Click one to open the page where it works.",
+                  "style": {
+                    "classes": "Demo/Muted"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Components"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": "Demo/ModuleGrid Demo/ModuleChips"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component0"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Resource Timeline",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "The three lines over shifts, with stops and changeovers",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/production"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component1"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Calendar",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "Cleaning, maintenance and inspections, edited in place",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/maintenance"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component2"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Date Time Range Picker",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "Its output is the range every history query reads",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/performance"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component3"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Data Grid",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "Batches in the selected dates, with their measurements",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/quality"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component4"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Branching Diagram",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "A batch's genealogy, from delivery to pallet: open a batch",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/quality"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component5"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Pan & Zoom View",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "Holds each fixed-size SCADA drawing",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/scada"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component6"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Code Editor",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "A recipe as JSON, checked on the gateway",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/recipes"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component7"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Rich Text Editor",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "The shift handover note with its checklist",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/handover"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component8"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Schedule, Roster, User and Holiday Manager",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "The admin family in a tab container",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/team"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component9"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "On-Screen Keyboard",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "Numeric keypad for batch output in touch panel mode",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/operator"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component10"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Color Picker",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "Line colours for the charts and the planning timeline",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/settings"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component11"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Idle Guard",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "A screensaver on every page that wakes on an alarm",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/settings"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Component12"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleChip"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Toasts",
+                      "style": {
+                        "classes": "Demo/ModuleChipName"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Where"
+                    },
+                    "props": {
+                      "text": "The result of every save, such as a recipe",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "nav",
+                      "scope": "C",
+                      "config": {
+                        "page": "/recipes"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "grow": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Modules"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": "Demo/ModuleGrid Demo/ModuleCards"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Powerchartultra"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "PowerChart Ultra",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.powerchartultra.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.powerchartultra.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.powerchartultra.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Free",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "A trend chart for Perspective: pens from any historian, a tag browser in the side panel, conditions on the time axis and Chain View.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "Every SCADA faceplate opens its tag here. The Trends pages put both historians side by side, mark each ramp-up after a line stop, and draw a 200 ms signal as it arrives.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "Both historians",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/trends"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link1"
+                    },
+                    "props": {
+                      "text": "Conditions and Chain View",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/trends/conditions"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link2"
+                    },
+                    "props": {
+                      "text": "Live 200 ms",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/trends/live"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Timescaledb"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "TimescaleDB Historian",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.timescaledb.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.timescaledb.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.timescaledb.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Licensed",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "Tag history in PostgreSQL with TimescaleDB: hypertables, compression and time_bucket aggregates, as an Ignition historian provider.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "The plant's tags are stored in TimescaleDB and in the SQL Historian at the same time. Compare the two and time the same reads on both.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "TimescaleDB trends",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/trends/timescale"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link1"
+                    },
+                    "props": {
+                      "text": "Historian speed",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/trends/speed"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Notify"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Alarm Notifications",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.notify.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.notify.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.notify.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Licensed",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "Alarm notification profiles that retry, fall back to another channel and record an acknowledgement in the name of the person notified.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "Trip the kiln fan, take the control room channel down, and see the message retried, rerouted to the on-call phone and acknowledged.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "Notifications",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/notifications"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Observability"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Observability",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.observability.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.observability.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.observability.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Licensed",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "The gateway's health and your own numbers as standard Prometheus metrics, ready for Grafana.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "The gateway and the plant report to Prometheus. Break something on another page and watch it arrive in the metrics and the Grafana dashboard.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "Observability",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/integrations/observability"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Nats"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "NATS",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.nats.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.nats.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.nats.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Licensed",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "Publishes tag data to NATS from Ignition, with store and forward on the gateway's disk.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "The plant publishes its line readings to a NATS broker. Cut the link and see the readings wait on the gateway and arrive in order, none missing.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "NATS",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/integrations/nats"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Amqp"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "AMQP",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.amqp.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.amqp.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.amqp.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Licensed",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "AMQP messaging for Ignition: RabbitMQ queues as a source for Event Streams.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "The ERP sends production orders through RabbitMQ. Take the plant offline, keep sending, and see each order arrive once when it is back.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "AMQP order queue",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/integrations/amqp"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "Secrets"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Demo/Panel Demo/ModuleCard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Head"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "Demo/Spread"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "Name"
+                    },
+                    "props": {
+                      "text": "Secrets",
+                      "style": {
+                        "classes": "Demo/SectionTitle"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "Pills"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "classes": "Demo/ModulePills"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Version"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill Demo/ModuleVersion"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "\"v\" + try({view.custom.modules.secrets.version}, \"\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Status"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "try({view.custom.modules.secrets.status}, \"Installed\")"
+                              }
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if(try({view.custom.modules.secrets.running}, true), \"Demo/ModulePill Demo/ModuleRunning\", \"Demo/ModulePill Demo/ModuleStopped\")"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "Licence"
+                        },
+                        "props": {
+                          "text": "Licensed",
+                          "style": {
+                            "classes": "Demo/ModulePill"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "shrink": 0
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "What"
+                },
+                "props": {
+                  "text": "Gateway secrets from HashiCorp Vault, with a cache that keeps them resolving while Vault is out of reach.",
+                  "style": {
+                    "classes": "Demo/Body"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Here"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "Demo/ModuleHere"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereTitle"
+                    },
+                    "props": {
+                      "text": "IN THIS DEMO",
+                      "style": {
+                        "classes": "Demo/Eyebrow"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HereText"
+                    },
+                    "props": {
+                      "text": "Cut the link to Vault and see the key still resolve from the cache while a Vault without one fails. Rotate the key and see the new version picked up.",
+                      "style": {
+                        "classes": "Demo/Muted"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "Links"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "Demo/Filters Demo/ModuleLinks"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "Link0"
+                    },
+                    "props": {
+                      "text": "Secrets",
+                      "style": {
+                        "classes": "Demo/QuietButton",
+                        "whiteSpace": "nowrap"
+                      }
+                    },
+                    "position": {
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "type": "nav",
+                          "scope": "C",
+                          "config": {
+                            "page": "/integrations/secrets"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "shrink": 0
+                }
+              }
+            ],
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Versions"
+        },
+        "props": {
+          "text": "Versions and states are what this gateway reports for its installed modules. Every module here is in the factory's configuration, shipped and installed by the same pipeline as the screens.",
+          "style": {
+            "classes": "Demo/Muted"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "auto"
+        }
+      }
+    ],
+    "position": {
+      "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"Demo/Page Theme/HelloKitty\", \"Demo/Page\")"
+          }
+        }
+      }
+    }
+  }
+}
