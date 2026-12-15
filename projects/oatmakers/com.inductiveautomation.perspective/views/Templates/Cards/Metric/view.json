@@ -4,7 +4,8 @@
     "title": "",
     "value": "",
     "unit": "",
-    "hint": ""
+    "hint": "",
+    "fraction": -1
   },
   "propConfig": {
     "params.title": {
@@ -22,12 +23,16 @@
     "params.hint": {
       "paramDirection": "input",
       "persistent": true
+    },
+    "params.fraction": {
+      "paramDirection": "input",
+      "persistent": true
     }
   },
   "props": {
     "defaultSize": {
       "width": 1280,
-      "height": 135
+      "height": 150
     }
   },
   "root": {
@@ -135,6 +140,62 @@
         ],
         "position": {
           "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.coord",
+        "meta": {
+          "name": "Target"
+        },
+        "props": {
+          "mode": "percent",
+          "style": {
+            "classes": "Hmi/AnalogTrack Hmi/TargetBar"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Fill"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Hmi/AnalogFill"
+              }
+            },
+            "position": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 1
+            },
+            "propConfig": {
+              "position.width": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "max(0, min(1, {view.params.fraction}))"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0,
+          "basis": "6px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.fraction} >= 0"
+              }
+            }
+          }
         }
       },
       {

@@ -9,7 +9,10 @@
     "temperature": 0,
     "moisture": 0,
     "pressure": 0,
-    "colour": "#2d8962"
+    "colour": "#2d8962",
+    "spark": "",
+    "sparkFill": "",
+    "target": ""
   },
   "propConfig": {
     "params.lineNumber": {
@@ -47,12 +50,24 @@
     "params.colour": {
       "paramDirection": "input",
       "persistent": true
+    },
+    "params.spark": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sparkFill": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.target": {
+      "paramDirection": "input",
+      "persistent": true
     }
   },
   "props": {
     "defaultSize": {
       "width": 1280,
-      "height": 290
+      "height": 378
     }
   },
   "root": {
@@ -220,249 +235,249 @@
         }
       },
       {
+        "type": "ia.shapes.svg",
+        "meta": {
+          "name": "Spark"
+        },
+        "props": {
+          "viewBox": "0 0 300 40",
+          "preserveAspectRatio": "none",
+          "elements": [
+            {
+              "type": "path",
+              "name": "path0",
+              "d": "",
+              "fill": {
+                "paint": "#e4e8ea",
+                "opacity": "0.8"
+              }
+            },
+            {
+              "type": "path",
+              "name": "path1",
+              "d": "",
+              "stroke": {
+                "paint": "#9aa3ab",
+                "width": "1",
+                "dasharray": "4 3"
+              },
+              "fill": {
+                "paint": "none"
+              }
+            },
+            {
+              "type": "path",
+              "name": "path2",
+              "d": "",
+              "stroke": {
+                "paint": "#3f4a54",
+                "width": "1.6",
+                "linejoin": "round"
+              },
+              "fill": {
+                "paint": "none"
+              }
+            }
+          ],
+          "style": {
+            "pointerEvents": "none",
+            "overflow": "visible"
+          }
+        },
+        "position": {
+          "shrink": 0,
+          "basis": "40px"
+        },
+        "propConfig": {
+          "props.elements[0].d": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.params.sparkFill"
+              }
+            }
+          },
+          "props.elements[1].d": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.params.target"
+              }
+            }
+          },
+          "props.elements[2].d": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.params.spark"
+              }
+            }
+          }
+        }
+      },
+      {
         "type": "ia.container.flex",
         "meta": {
           "name": "Readings"
         },
         "props": {
-          "direction": "row",
+          "direction": "column",
           "style": {
             "classes": "Demo/Readings"
           }
         },
         "children": [
           {
-            "type": "ia.container.flex",
+            "type": "ia.display.view",
             "meta": {
-              "name": "TemperatureReading"
+              "name": "Temperature"
             },
             "props": {
-              "direction": "column",
-              "style": {
-                "classes": "Demo/Reading"
-              }
+              "path": "Templates/Indicators/MovingAnalog",
+              "params": {
+                "metric": "temperature",
+                "caption": "TEMPERATURE",
+                "unit": "\u00b0C",
+                "format": "0.0",
+                "min": 40,
+                "max": 100,
+                "low": 55,
+                "high": 86
+              },
+              "useDefaultViewWidth": false,
+              "useDefaultViewHeight": false
             },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "TemperatureCaption"
-                },
-                "props": {
-                  "text": "TEMPERATURE",
-                  "style": {
-                    "classes": "Demo/Eyebrow"
+            "position": {
+              "shrink": 0,
+              "basis": "28px"
+            },
+            "propConfig": {
+              "props.params.value": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.temperature"
                   }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "auto"
                 }
               },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "Temperature"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "Demo/ReadingButton"
+              "props.params.lineNumber": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.lineNumber"
                   }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "40px"
-                },
-                "events": {
-                  "component": {
-                    "onActionPerformed": {
-                      "type": "script",
-                      "scope": "G",
-                      "config": {
-                        "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"temperature\")"
-                      }
-                    }
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.params.temperature"
-                      },
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"\\u00b0C\")"
-                        }
-                      ]
-                    }
+                }
+              },
+              "props.params.active": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.rate} > 0"
                   }
                 }
               }
-            ],
-            "position": {
-              "shrink": 1,
-              "basis": "0px",
-              "grow": 1
             }
           },
           {
-            "type": "ia.container.flex",
+            "type": "ia.display.view",
             "meta": {
-              "name": "MoistureReading"
+              "name": "Moisture"
             },
             "props": {
-              "direction": "column",
-              "style": {
-                "classes": "Demo/Reading"
-              }
+              "path": "Templates/Indicators/MovingAnalog",
+              "params": {
+                "metric": "moisture",
+                "caption": "MOISTURE",
+                "unit": "%",
+                "format": "0.0",
+                "min": 9,
+                "max": 14,
+                "low": 10.5,
+                "high": 13
+              },
+              "useDefaultViewWidth": false,
+              "useDefaultViewHeight": false
             },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "MoistureCaption"
-                },
-                "props": {
-                  "text": "MOISTURE",
-                  "style": {
-                    "classes": "Demo/Eyebrow"
+            "position": {
+              "shrink": 0,
+              "basis": "28px"
+            },
+            "propConfig": {
+              "props.params.value": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.moisture"
                   }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "auto"
                 }
               },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "Moisture"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "Demo/ReadingButton"
+              "props.params.lineNumber": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.lineNumber"
                   }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "40px"
-                },
-                "events": {
-                  "component": {
-                    "onActionPerformed": {
-                      "type": "script",
-                      "scope": "G",
-                      "config": {
-                        "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"moisture\")"
-                      }
-                    }
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.params.moisture"
-                      },
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"%\")"
-                        }
-                      ]
-                    }
+                }
+              },
+              "props.params.active": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.rate} > 0"
                   }
                 }
               }
-            ],
-            "position": {
-              "shrink": 1,
-              "basis": "0px",
-              "grow": 1
             }
           },
           {
-            "type": "ia.container.flex",
+            "type": "ia.display.view",
             "meta": {
-              "name": "PressureReading"
+              "name": "Pressure"
             },
             "props": {
-              "direction": "column",
-              "style": {
-                "classes": "Demo/Reading"
-              }
+              "path": "Templates/Indicators/MovingAnalog",
+              "params": {
+                "metric": "pressure",
+                "caption": "PRESSURE",
+                "unit": "bar",
+                "format": "0.00",
+                "min": 0,
+                "max": 4,
+                "low": 1.0,
+                "high": 3.5
+              },
+              "useDefaultViewWidth": false,
+              "useDefaultViewHeight": false
             },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PressureCaption"
-                },
-                "props": {
-                  "text": "PRESSURE",
-                  "style": {
-                    "classes": "Demo/Eyebrow"
+            "position": {
+              "shrink": 0,
+              "basis": "28px"
+            },
+            "propConfig": {
+              "props.params.value": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.pressure"
                   }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "auto"
                 }
               },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "Pressure"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "Demo/ReadingButton"
+              "props.params.lineNumber": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.lineNumber"
                   }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "40px"
-                },
-                "events": {
-                  "component": {
-                    "onActionPerformed": {
-                      "type": "script",
-                      "scope": "G",
-                      "config": {
-                        "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"pressure\")"
-                      }
-                    }
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.params.pressure"
-                      },
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"bar\")"
-                        }
-                      ]
-                    }
+                }
+              },
+              "props.params.active": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.rate} > 0"
                   }
                 }
               }
-            ],
-            "position": {
-              "shrink": 1,
-              "basis": "0px",
-              "grow": 1
             }
           }
         ],
