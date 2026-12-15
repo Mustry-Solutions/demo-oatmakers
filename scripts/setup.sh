@@ -24,6 +24,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
 
 # shellcheck source=lib.sh
 . scripts/lib.sh
+require_own_stack_in_worktree
 
 # ---- Host preflight (WSL/permissions) --------------------------------------
 # Refuses a sudo'd run, verifies the repo is not on the Windows filesystem
@@ -67,20 +68,19 @@ echo "================================"
 #   file on disk is unchanged.
 #   The same hook runs iglint (the CI version and iglint.toml) on every
 #   project the commit touches.
-REPO_ROOT="$(pwd)"
-
+#
+# Both settings live in the .git config that every worktree of this clone
+# shares, so they use paths relative to the working tree: git resolves them in
+# whichever checkout runs the diff or the commit. An absolute path would tie
+# the whole clone to the checkout that last ran setup.sh.
 configure_git_drivers() {
   git config diff.ignition-resource.textconv \
-    "$REPO_ROOT/scripts/git-diff/normalize-ignition-resource-json.py"
+    scripts/git-diff/normalize-ignition-resource-json.py
 }
 
 install_git_hooks() {
-  local repo_hooks_dir
-  repo_hooks_dir="$(git rev-parse --git-path hooks 2>/dev/null)" || return 0
-  local source_dir="$REPO_ROOT/scripts/git-hooks"
-  [ -d "$source_dir" ] || return 0
-  mkdir -p "$repo_hooks_dir"
-  ln -sf "$source_dir/pre-commit" "$repo_hooks_dir/pre-commit"
+  [ -d scripts/git-hooks ] || return 0
+  git config core.hooksPath scripts/git-hooks
 }
 
 configure_git_drivers
