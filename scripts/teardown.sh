@@ -15,6 +15,9 @@ GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 [ -n "${NO_COLOR:-}" ] && GREEN='' && YELLOW='' && NC=''
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
+# shellcheck source=lib.sh
+. scripts/lib.sh
+require_own_stack_in_worktree
 
 REMOVE_VOLUMES=false
 for arg in "$@"; do

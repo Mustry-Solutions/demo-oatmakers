@@ -6,7 +6,21 @@ import subprocess
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CONTAINER = os.environ.get('DEMO_TEST_CONTAINER', 'oatmakers-postgres')
+
+
+def stack_name():
+    """The compose project, like scripts/lib.sh: environment, then .env, then the default."""
+    if os.environ.get('COMPOSE_PROJECT_NAME'):
+        return os.environ['COMPOSE_PROJECT_NAME']
+    env = ROOT / '.env'
+    for line in env.read_text().splitlines() if env.exists() else []:
+        key, _, value = line.strip().partition('=')
+        if key == 'COMPOSE_PROJECT_NAME' and value.strip('"\''):
+            return value.strip('"\'')
+    return 'oatmakers'
+
+
+CONTAINER = os.environ.get('DEMO_TEST_CONTAINER', stack_name() + '-postgres')
 DB = 'oatmakers_demo_test'
 PREFIX = ['docker','exec','-i',CONTAINER,'psql','-U','ignition'] if CONTAINER else ['psql','-U',os.environ.get('PGUSER','ignition')]
 

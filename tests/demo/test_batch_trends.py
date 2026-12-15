@@ -6,7 +6,21 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTAINER = os.environ.get('DEMO_TEST_CONTAINER', 'oatmakers-postgres')
+
+
+def stack_name():
+    """The compose project, like scripts/lib.sh: environment, then .env, then the default."""
+    if os.environ.get('COMPOSE_PROJECT_NAME'):
+        return os.environ['COMPOSE_PROJECT_NAME']
+    env = ROOT / '.env'
+    for line in env.read_text().splitlines() if env.exists() else []:
+        key, _, value = line.strip().partition('=')
+        if key == 'COMPOSE_PROJECT_NAME' and value.strip('"\''):
+            return value.strip('"\'')
+    return 'oatmakers'
+
+
+CONTAINER = os.environ.get('DEMO_TEST_CONTAINER', stack_name() + '-postgres')
 PSQL = ['docker', 'exec', '-i', CONTAINER, 'psql', '-U', 'ignition'] if CONTAINER else ['psql']
 drying = {'long': int}
 exec((ROOT / 'projects/batch-trends/ignition/script-python/drying/code.py').read_text(), drying)

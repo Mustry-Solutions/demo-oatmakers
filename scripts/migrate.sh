@@ -21,6 +21,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # shellcheck source=lib.sh
 . scripts/lib.sh
+require_own_stack_in_worktree
 
 TARGET="local"
 if [ "${1:-}" = "--test" ]; then
