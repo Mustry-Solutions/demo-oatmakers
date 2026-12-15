@@ -55,11 +55,13 @@ rate=bound_label('Rate','view.params.rate','Demo/LineValue');rate['propConfig'][
 readings=[]
 for key in ['temperature','moisture','pressure']:
     b=button(key.title(),'',script='\tapplication.demo.showHistory(self.view.params.lineNumber, '+json.dumps(key)+')',classes='Demo/ReadingButton')
-    b['position']={'basis':'90px','grow':1,'shrink':1}
-    b['propConfig']={'props.text':bind_script('view.params.'+key,'\treturn u"{0:.1f} {1}".format(value or 0, '+'u'+json.dumps(METRICS[key][2])+')')};readings.append(b)
-line_children += [flex('Readings',readings,'row','Demo/Wrap'),button('Scada','Open SCADA',script='\tsystem.perspective.navigate({1: "/scada/flaking", 2: "/scada/cutting", 3: "/scada/milling"}.get(int(self.view.params.lineNumber), "/scada"))',classes='Demo/QuietButton')]
+    b['propConfig']={'props.text':bind_script('view.params.'+key,'\treturn u"{0:.1f} {1}".format(value or 0, '+'u'+json.dumps(METRICS[key][2])+')')}
+    # A bare "83.1 °C" left the visitor guessing which measurement it was.
+    reading=flex(key.title()+'Reading',[label(key.title()+'Caption',METRICS[key][0].upper(),'Demo/Eyebrow'),b],basis='0px',grow=1,classes='Demo/Reading')
+    reading['position']['shrink']=1;readings.append(reading)
+line_children += [flex('Readings',readings,'row','Demo/Readings'),button('Scada','Open SCADA',script='\tsystem.perspective.navigate({1: "/scada/flaking", 2: "/scada/cutting", 3: "/scada/milling"}.get(int(self.view.params.lineNumber), "/scada"))',classes='Demo/QuietButton')]
 line_root=flex('root',line_children,classes='Demo/Panel');line_root['children'][0]['children'][1]['propConfig']['props.style.color']=prop('view.params.colour')
-view('Templates/Cards/LineCard',line_root,params={'lineNumber':1,'name':'','state':'','product':'','rate':0,'temperature':0,'moisture':0,'pressure':0,'colour':'#2d8962'},height=270)
+view('Templates/Cards/LineCard',line_root,params={'lineNumber':1,'name':'','state':'','product':'','rate':0,'temperature':0,'moisture':0,'pressure':0,'colour':'#2d8962'},height=290)
 
 # Shared history view: the Mustry picker output is the source of the query.
 control=flex('Controls',[picker(),select('Line',LINES,'view.params.lineNumber'),select('Measurement',[(k,v[1]) for k,v in METRICS.items()],'view.params.metric')],'row','Demo/Filters')
@@ -88,7 +90,7 @@ for path in ['Templates/Charts/HistoryChart']:
 # Minimal fixed-height headers leave the operational content its space.
 EMPTY_LIVE={'ready':False,'metrics':[],'lines':[],'trend':[],'updatedEpochMs':0,'updatedAt':'','shiftStart':''}
 def page(name,title,subtitle,body,custom=None,config=None,live_header=True):
-    header=flex('Header',[flex('Identity',[label('Eyebrow','OATMAKERS / LIVE OPERATIONS','Demo/Eyebrow'),label('Title',title,'Demo/PageTitle'),label('Subtitle',subtitle,'Demo/Subtitle')],grow=1),theme_badge(label('Mode','SIMULATED FACTORY','Demo/DemoBadge'))],'row','Demo/PageHeader')
+    header=flex('Header',[flex('Identity',[label('Title',title,'Demo/PageTitle'),label('Subtitle',subtitle,'Demo/Subtitle')],grow=1),theme_badge(label('Mode','SIMULATED FACTORY','Demo/DemoBadge'))],'row','Demo/PageHeader')
     children=[header]
     if live_header:
         live_label=label('LiveStatus','','Demo/LiveStatus')
@@ -105,7 +107,7 @@ def live_metrics():
 
 live_plot=chart('LiveTrend',[('rate','Throughput (t/h)','#2d8962')],source='view.custom.live.trend',height='235px');live_plot['props']['legend']['enabled']=False;theme_series(live_plot,['#2d8962'])
 page('Pages/Overview','What is happening now','Live production rates, shift output and process alerts.',[
- live_metrics(),line_cards(),panel('LiveTrendPanel','Factory throughput','The latest ten minutes of recorded one-second telemetry.',[live_plot,button('History','Choose a history range',page='/performance',classes='Demo/QuietButton')],grow=0)])
+ live_metrics(),line_cards(),panel('LiveTrendPanel','Factory throughput (t/h)','All three lines together, the latest ten minutes of one-second telemetry.',[live_plot,button('History','Choose a history range',page='/performance',classes='Demo/QuietButton')],grow=0)])
 
 # The resource timeline owns its window; only visible batches are fetched.
 resources=[{'id':str(i),'label':name,'group':'Oat processing','color':COLORS[i-1]} for i,name in LINES if i]
@@ -131,7 +133,7 @@ def line_stops_chart(name,source,low,high):
         s['line']['appearance']['fill']['opacity']=0;s['line']['appearance']['stroke']['width']=2
     x=n['props']['xAxes'][0];x['date']['format']='dd MMM HH:mm';x['appearance']['grid']['minDistance']=110
     x['date']['baseInterval'].update({'enabled':True,'count':1,'timeUnit':'second'})
-    y=n['props']['yAxes'][0];y['value']['range'].update({'min':low,'max':high,'useStrict':True});y['appearance']['inside']=True
+    y=n['props']['yAxes'][0];y['value']['range'].update({'min':low,'max':high,'useStrict':True})
     n['props']['cursor']['behavior']='none'
     theme_series(n,COLORS);return n
 def area_series(proto,name,source,field,colour,opacity,low=None):
@@ -256,14 +258,14 @@ routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada
 trend_routes=[('/trends','Trends: both historians','Trends/Compare'),('/trends/timescale','Trends: TimescaleDB historian','Trends/Timescale'),('/trends/timescale/:chartId','Trend: TimescaleDB historian','Trends/Timescale'),('/trends/sql','Trends: SQL Historian','Trends/SQL'),('/trends/sql/:chartId','Trend: SQL Historian','Trends/SQL'),('/trends/dashboard','Trends: dashboard','Trends/Dashboard'),('/trends/conditions','Trends: conditions and Chain View','Trends/Conditions'),('/trends/speed','Historian speed','Trends/Speed'),('/trends/live','Trends: 200 ms live signal','Trends/Live')]
 logo=base64.b64encode((ROOT/'tools/demo/scada-assets/oatmakers-logo.svg').read_bytes()).decode()
 kitty=base64.b64encode((ROOT/'tools/demo/scada-assets/hello-kitty.png').read_bytes()).decode()
-brand=node('ia.display.image','Brand',{'source':'data:image/svg+xml;base64,'+logo,'altText':'Oatmakers','fit':{'mode':'contain'},'style':{'classes':'Demo/BrandLogo'}},basis='74px')
+brand=node('ia.display.image','Brand',{'source':'data:image/svg+xml;base64,'+logo,'altText':'Oatmakers','fit':{'mode':'contain'},'style':{'classes':'Demo/BrandLogo'}},basis='60px')
 kitty_brand=node('ia.display.image','KittyBrand',{'source':'data:image/png;base64,'+kitty,'altText':'Hello Kitty with her red bow','fit':{'mode':'contain'},'style':{'classes':'Demo/BrandLogo'}},basis='130px')
 brand['propConfig']={'position.display':themed({'standard':True,'hello-kitty':False})};kitty_brand['propConfig']={'position.display':themed({'standard':False,'hello-kitty':True})}
 # Start each logo in its standard state: a bound prop without a static value
 # renders as shown until the binding runs, which flashed the Kitty logo on load.
 brand['position']['display']=True;kitty_brand['position']['display']=False
 detail=label('BrandDetail','CONNECTED OPERATIONS','Demo/NavEyebrow');detail['propConfig']={'props.text':themed({'standard':'CONNECTED OPERATIONS','hello-kitty':'Hello Kitty operations'})}
-nav=[brand,kitty_brand,detail,label('DemoLabel','LIVE SIMULATION','Demo/NavBadge')]
+nav=[brand,kitty_brand,detail]
 # The SCADA entry drills down into process groups and their area screens.
 def item(title,target='',icon='',children=None):
     return {'target':target,'items':children or [],'navIcon':{'path':'material/chevron_right' if children else ''},'label':{'text':title,'icon':{'path':icon}},'visible':True,'enabled':True,'showHeader':True,'resetOnClick':False,'backActionText':'','style':{'classes':''}}
@@ -287,8 +289,10 @@ nav.append(menu)
 NAV_ICONS={'/settings':'settings','/demo/health':'favorite'}
 def nav_icon(b,path):
     b['props']['image']={'icon':{'path':'material/'+NAV_ICONS[path],'color':'#d5dade','style':{}},'position':'left','width':18,'height':18}
-    b.setdefault('propConfig',{})['props.image.icon.color']=themed({'standard':'#d5dade','hello-kitty':'#ac2454'});return b
-nav += [nav_icon(button('Settings','Settings',page='/settings',classes='Demo/NavButton'),'/settings'),nav_icon(button('Health','Demo health',page='/demo/health',classes='Demo/NavButton'),'/demo/health'),label('Footer','Mustry Solutions','Demo/NavFooter')]
+    b.setdefault('propConfig',{})['props.image.icon.color']=themed({'standard':'#d5dade','hello-kitty':'#ac2454'})
+    # Same current-page marker as the menu entries above.
+    classes=b['props']['style']['classes'];b['propConfig']['props.style.classes']=expr('if({page.props.path} = %s, %s, %s)'%(json.dumps(path),json.dumps(classes+' Demo/NavActive'),json.dumps(classes)));return b
+nav += [nav_icon(button('Settings','Settings',page='/settings',classes='Demo/NavButton Demo/NavSplit'),'/settings'),nav_icon(button('Health','Demo health',page='/demo/health',classes='Demo/NavButton'),'/demo/health'),label('Footer','Mustry Solutions','Demo/NavFooter')]
 view('Docks/Sidenav',theme_root(flex('root',nav,classes='Demo/Navigation')),height=900)
 config=json.loads((P/'page-config/config.json').read_text());config['pages'].pop('/components',None)
 for route,title,path in routes+scada_routes+trend_routes+mustry_routes:config['pages'][route]={'title':title,'viewPath':path}
@@ -306,16 +310,18 @@ for dock in config['sharedDocks'].get('left',[]):
 # A slim header dock on every page: where you are, and the session-wide label switch.
 titles={route:definition.get('title','') for route,definition in config['pages'].items()}
 where=label('Where','','Hmi/HeaderWhere');where['position']['grow']=1;where['propConfig']={'props.text':bind_script('page.props.path','\ttitles = system.util.jsonDecode('+json.dumps(json.dumps(titles))+')\n\treturn "OATMAKERS / " + titles.get(value, "").upper()')}
+def scada_only(n):
+    n.setdefault('propConfig',{})['position.display']=expr('left({page.props.path}, 6) = "/scada" || {page.props.path} = "/process"');return n
 bell=button('Alarms','',page='/alarms',classes='Hmi/AlarmBell')
 bell['props']['image']={'icon':{'path':'material/notifications','color':'#6d757c','style':{}},'position':'left','width':18,'height':18}
 ACTIVE='try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0)'
-bell['propConfig']={'props.text':expr('if(%s > 0, toString(%s) + " active", "No alarms")'%(ACTIVE,ACTIVE)),
+bell['propConfig']={'props.text':expr('if(%s > 1, toString(%s) + " alarms", if(%s = 1, "1 alarm", "No alarms"))'%(ACTIVE,ACTIVE,ACTIVE)),
                     'props.image.icon.color':expr('if(try({[System]Gateway/Alarming/Active and Unacked}, 0) > 0, "#b23b34", "#6d757c")'),
                     'props.style.classes':expr('if(try({[System]Gateway/Alarming/Active and Unacked}, 0) > 0, "Hmi/AlarmBell Hmi/AlarmBellActive", "Hmi/AlarmBell")')}
 bell['position']={'basis':'auto','shrink':0}
 switch=node('ia.input.toggle-switch','LabelSwitch',{'selected':True})
 switch['propConfig']={'props.selected':{'binding':{'type':'property','config':{'path':'session.custom.showLabels','bidirectional':True}}}}
-view('Docks/Header',theme_root(flex('root',[where,bell,flex('Labels',[label('Caption','Labels','Demo/Muted'),switch],'row','Hmi/LabelToggle'),mustry.idle_guard()],'row','Hmi/HeaderDock')),height=40)
+view('Docks/Header',theme_root(flex('root',[where,bell,scada_only(flex('Labels',[label('Caption','Labels','Demo/Muted'),switch],'row','Hmi/LabelToggle')),mustry.idle_guard()],'row','Hmi/HeaderDock')),height=40)
 config['sharedDocks']['top']=[{'anchor':'fixed','autoBreakpoint':0,'content':'push','handle':'hide','iconUrl':'','id':'header','modal':False,'resizable':False,'show':'visible','size':40,'viewParams':{},'viewPath':'Docks/Header'}]
 write(P/'page-config/config.json',config)
 write(P/'session-props/props.json',{'custom':{'showLabels':True,'demo':{'scadaLine':1,'scadaArea':'peeling','scadaMetric':'temperature'},'theme':'standard','lineColours':['','',''],'touch':False,'screensaver':{'mode':'pipes','timeout':600}},'props':{'theme':'light'}});resource(P/'session-props',['props.json'])
@@ -333,16 +339,16 @@ css='''
   --demo-surface:#f6f7f8; --demo-accent:#3f5a73;
   --demo-alarm:#b23b34; --demo-warn:#b57a17; --demo-info:#4a6f96;
 }
-.psc-Demo\\/Page { container-type:inline-size; container-name:demo; background:var(--demo-bg); color:var(--demo-ink); padding:24px 30px; gap:18px; overflow:auto; font-family:Arial,sans-serif; }
+.psc-Demo\\/Page { container-type:inline-size; container-name:demo; background:var(--demo-bg); color:var(--demo-ink); padding:24px 30px; gap:18px; overflow:auto; font-family:"Noto Sans",Arial,sans-serif; }
 .psc-Demo\\/PageHeader { align-items:center; justify-content:space-between; gap:20px; overflow:visible; }
 .psc-Demo\\/PageTitle { font-size:28px; font-weight:700; line-height:1.3; padding:4px 0; white-space:normal; }
 .psc-Demo\\/Eyebrow { font-size:10px; font-weight:700; letter-spacing:1.3px; color:var(--demo-muted); }
-.psc-Demo\\/Subtitle { font-size:13px; color:var(--demo-muted); line-height:1.5; white-space:normal; }
+.psc-Demo\\/Subtitle { font-size:14px; color:var(--demo-muted); line-height:1.5; white-space:normal; }
 .psc-Demo\\/SectionTitle { font-size:17px; font-weight:700; white-space:normal; }
 .psc-Demo\\/Body { font-size:14px; line-height:1.5; white-space:normal; }
 .psc-Demo\\/Muted { font-size:12px; color:var(--demo-muted); line-height:1.5; white-space:normal; }
-.psc-Demo\\/Panel { background:var(--demo-surface); border:1px solid var(--demo-line); border-radius:6px; padding:20px; gap:12px; min-width:0; overflow:visible; }
-.psc-Demo\\/Metric { background:var(--demo-surface); border:1px solid var(--demo-line); border-radius:6px; padding:18px 20px; gap:10px; height:100%; box-sizing:border-box; }
+.psc-Demo\\/Panel { background:var(--demo-surface); border:1px solid var(--demo-line); border-radius:6px; padding:20px; gap:12px; min-width:0; overflow:visible; box-shadow:0 1px 2px rgba(20,28,36,.05); }
+.psc-Demo\\/Metric { background:var(--demo-surface); border:1px solid var(--demo-line); border-radius:6px; padding:18px 20px; gap:10px; height:100%; box-sizing:border-box; box-shadow:0 1px 2px rgba(20,28,36,.05); }
 .psc-Demo\\/MetricReading { align-items:baseline; gap:8px; }
 /* The reading is the loudest thing on a high-performance screen -- by contrast,
    not by hue. */
@@ -355,18 +361,26 @@ css='''
 .psc-Demo\\/DateRange { min-height:40px; overflow:visible !important; --dtrp-accent:var(--demo-accent); --dtrp-bg:#fff; }
 .psc-Demo\\/HistoryRoot { overflow:visible; gap:10px; min-height:0; }
 .psc-Demo\\/PopupRoot { overflow:visible !important; background:var(--demo-surface); padding:20px; gap:14px; min-height:0; }
-.psc-Demo\\/DemoBadge { padding:7px 12px; border-radius:4px; background:#dfe3e6; color:#4d555c; font-size:10px; letter-spacing:1px; }
+/* A pill, not a block: stretched to the header's height it read as a disabled button. */
+.psc-Demo\\/DemoBadge { align-self:flex-start; flex:0 0 auto !important; display:flex; flex-direction:row !important; align-items:center !important; gap:8px; padding:6px 12px 6px 10px; border:1px solid var(--demo-line); border-radius:999px; background:var(--demo-surface); color:#4d555c; font-size:10px; font-weight:700; letter-spacing:1px; white-space:nowrap; }
+.psc-Demo\\/DemoBadge::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--demo-muted); flex-shrink:0; }
 .psc-Demo\\/LiveStatus { font-size:12px; color:var(--demo-muted); }
 .psc-Demo\\/Status { padding:10px; border-radius:4px; font-size:12px; color:var(--demo-ink); white-space:normal; }
 .psc-Demo\\/Button { background:var(--demo-accent); color:#fff; border:1px solid var(--demo-accent); border-radius:4px; padding:8px 16px; font-weight:600; }
 .psc-Demo\\/Button:disabled { background:#d7dbde; border-color:#d7dbde; color:#8b9198; }
 .psc-Demo\\/QuietButton,.psc-Demo\\/ReadingButton { background:#fff; color:var(--demo-ink); border:1px solid var(--demo-line); border-radius:4px; padding:8px 12px; font-size:12px; }
-.psc-Demo\\/ReadingButton { font-variant-numeric:tabular-nums; }
+.psc-Demo\\/ReadingButton { font-variant-numeric:tabular-nums; white-space:nowrap; min-width:0; }
+.psc-Demo\\/Readings { gap:10px; overflow:visible; }
+.psc-Demo\\/Reading { gap:5px; min-width:0; overflow:visible; }
 .psc-Demo\\/Badge { padding:5px 8px; border-radius:3px; background:#dfe3e6; font-size:11px; font-weight:700; }
 .psc-Demo\\/Spread { justify-content:space-between; align-items:center; gap:8px; }
 .psc-Demo\\/LineValue { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--demo-ink); }
 .psc-Demo\\/Chart { font-size:11px; min-width:0; }
 .psc-Demo\\/DataGrid { --dg-accent:var(--demo-accent); --dg-bg:#fff; --dg-header-bg:#eceff1; --dg-border:var(--demo-line); --dg-text:var(--demo-ink); --dg-muted:var(--demo-muted); border:1px solid var(--demo-line); border-radius:4px; min-height:180px; }
+/* The grid sizes its columns in px and left the rest of a wide panel empty, header
+   bar included: share the spare width between the columns. */
+.psc-Demo\\/DataGrid .mustry-dg-head,.psc-Demo\\/DataGrid .mustry-dg-body,.psc-Demo\\/DataGrid .mustry-dg-row { min-width:100%; }
+.psc-Demo\\/DataGrid .mustry-dg-head > .mustry-dg-cell,.psc-Demo\\/DataGrid .mustry-dg-row > .mustry-dg-cell { flex-grow:1; }
 .psc-Demo\\/PlanningTimeline { --tml-accent:var(--demo-accent); --tml-bg:#fff; --tml-group-bg:#eceff1; --tml-border:var(--demo-line); --tml-line:#e4e8ea; --tml-text:var(--demo-ink); border:1px solid var(--demo-line); border-radius:6px; background:#fff; }
 .psc-Demo\\/ScadaPage { overflow:hidden; background:#c5c7c9; }
 .psc-Demo\\/ScadaWorkspace { gap:12px; min-height:0; align-items:stretch; }
@@ -382,17 +396,22 @@ css='''
 .psc-Demo\\/SpLabel,.psc-Demo\\/SpValue { font-size:15px; color:#006400; font-variant-numeric:tabular-nums; }
 .psc-Demo\\/TagUnit { font-size:13px; color:#515b63; }
 .psc-Demo\\/TagCondition { font-size:12px; font-weight:700; color:#865900; }
-.psc-Demo\\/BrandLogo { background:#f2f3f1; padding:8px; margin-bottom:8px; }
+.psc-Demo\\/BrandLogo { background:#f2f3f1; padding:8px; margin-bottom:4px; border-radius:6px; }
 @container demo (max-width:1000px) { .psc-Demo\\/ScadaPage { overflow:auto; } .psc-Demo\\/ScadaWorkspace { flex-wrap:wrap !important; flex-shrink:0 !important; } .psc-Demo\\/ScadaMap { flex-basis:100% !important; min-height:500px !important; } .psc-Demo\\/ScadaTrendPanel { flex-basis:300px !important; min-height:300px; } }
-.psc-Demo\\/Navigation { background:#2b3238; padding:28px 16px 20px; gap:9px; color:#dde1e4; height:100%; box-sizing:border-box; font-family:Arial,sans-serif; }
+/* Tight enough that all thirteen entries fit a 900 px laptop screen instead of
+   sliding under Settings. */
+.psc-Demo\\/Navigation { background:#2b3238; padding:20px 12px 14px; gap:6px; color:#dde1e4; height:100%; box-sizing:border-box; font-family:"Noto Sans",Arial,sans-serif; }
 .psc-Demo\\/Brand { font-size:24px; font-weight:800; letter-spacing:1.2px; color:#f2f4f5; padding:0 9px; }
 .psc-Demo\\/NavEyebrow { font-size:9px; letter-spacing:1.3px; color:#a6aeb4; padding:0 9px; }
 .psc-Demo\\/NavBadge { font-size:9px; color:#c8ced3; background:#3a434a; padding:9px; border-radius:3px; margin:15px 0; }
-.psc-Demo\\/NavButton { background:transparent; color:#d5dade; border:0; border-radius:4px; padding:10px 12px; font-size:12px; text-align:left; }
+.psc-Demo\\/NavButton { background:transparent; color:#d5dade; border:0; border-radius:4px; padding:8px 10px; font-size:12px; font-weight:400; text-align:left; }
+.psc-Demo\\/NavSplit { margin-top:6px; position:relative; }
+.psc-Demo\\/NavSplit::before { content:''; position:absolute; top:-6px; left:10px; right:10px; border-top:1px solid #3d474f; }
 /* The button centres its icon and text inline; menu items read better left-aligned. */
 .psc-Demo\\/NavButton > div { width:100%; justify-content:flex-start !important; gap:10px; }
 .psc-Demo\\/NavButton .text { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .psc-Demo\\/NavButton:hover { background:#3d474f; }
+.psc-Demo\\/NavActive { background:#3d474f; box-shadow:inset 3px 0 0 #c8902f; color:#fff; font-weight:700; }
 .psc-Demo\\/NavFooter { font-size:10px; color:#98a1a8; padding:4px 9px; }
 @container demo (max-width:900px) { .psc-Demo\\/Workspace { flex-wrap:wrap !important; } .psc-Demo\\/Workspace > * { flex-basis:100% !important; } .psc-Demo\\/PageHeader { flex-wrap:wrap !important; } }
 @media(max-width:650px) { .psc-Demo\\/Page { padding:14px; } .psc-Demo\\/PageTitle { font-size:24px; } .psc-Demo\\/Filters { flex-wrap:wrap !important; } }

@@ -52,7 +52,7 @@
   "props": {
     "defaultSize": {
       "width": 1280,
-      "height": 270
+      "height": 290
     }
   },
   "root": {
@@ -226,142 +226,243 @@
         },
         "props": {
           "direction": "row",
-          "wrap": "wrap",
           "style": {
-            "classes": "Demo/Wrap"
+            "classes": "Demo/Readings"
           }
         },
         "children": [
           {
-            "type": "ia.input.button",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "Temperature"
+              "name": "TemperatureReading"
             },
             "props": {
-              "text": "",
+              "direction": "column",
               "style": {
-                "classes": "Demo/ReadingButton"
+                "classes": "Demo/Reading"
               }
             },
-            "position": {
-              "basis": "90px",
-              "grow": 1,
-              "shrink": 1
-            },
-            "events": {
-              "component": {
-                "onActionPerformed": {
-                  "type": "script",
-                  "scope": "G",
-                  "config": {
-                    "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"temperature\")"
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "TemperatureCaption"
+                },
+                "props": {
+                  "text": "TEMPERATURE",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "Temperature"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/ReadingButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "40px"
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"temperature\")"
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.params.temperature"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"\\u00b0C\")"
+                        }
+                      ]
+                    }
                   }
                 }
               }
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.params.temperature"
-                  },
-                  "transforms": [
-                    {
-                      "type": "script",
-                      "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"\\u00b0C\")"
-                    }
-                  ]
-                }
-              }
+            ],
+            "position": {
+              "shrink": 1,
+              "basis": "0px",
+              "grow": 1
             }
           },
           {
-            "type": "ia.input.button",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "Moisture"
+              "name": "MoistureReading"
             },
             "props": {
-              "text": "",
+              "direction": "column",
               "style": {
-                "classes": "Demo/ReadingButton"
+                "classes": "Demo/Reading"
               }
             },
-            "position": {
-              "basis": "90px",
-              "grow": 1,
-              "shrink": 1
-            },
-            "events": {
-              "component": {
-                "onActionPerformed": {
-                  "type": "script",
-                  "scope": "G",
-                  "config": {
-                    "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"moisture\")"
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "MoistureCaption"
+                },
+                "props": {
+                  "text": "MOISTURE",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "Moisture"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/ReadingButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "40px"
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"moisture\")"
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.params.moisture"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"%\")"
+                        }
+                      ]
+                    }
                   }
                 }
               }
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.params.moisture"
-                  },
-                  "transforms": [
-                    {
-                      "type": "script",
-                      "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"%\")"
-                    }
-                  ]
-                }
-              }
+            ],
+            "position": {
+              "shrink": 1,
+              "basis": "0px",
+              "grow": 1
             }
           },
           {
-            "type": "ia.input.button",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "Pressure"
+              "name": "PressureReading"
             },
             "props": {
-              "text": "",
+              "direction": "column",
               "style": {
-                "classes": "Demo/ReadingButton"
+                "classes": "Demo/Reading"
               }
             },
-            "position": {
-              "basis": "90px",
-              "grow": 1,
-              "shrink": 1
-            },
-            "events": {
-              "component": {
-                "onActionPerformed": {
-                  "type": "script",
-                  "scope": "G",
-                  "config": {
-                    "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"pressure\")"
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PressureCaption"
+                },
+                "props": {
+                  "text": "PRESSURE",
+                  "style": {
+                    "classes": "Demo/Eyebrow"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "Pressure"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "Demo/ReadingButton"
+                  }
+                },
+                "position": {
+                  "shrink": 0,
+                  "basis": "40px"
+                },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tapplication.demo.showHistory(self.view.params.lineNumber, \"pressure\")"
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.params.pressure"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"bar\")"
+                        }
+                      ]
+                    }
                   }
                 }
               }
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.params.pressure"
-                  },
-                  "transforms": [
-                    {
-                      "type": "script",
-                      "code": "\treturn u\"{0:.1f} {1}\".format(value or 0, u\"bar\")"
-                    }
-                  ]
-                }
-              }
+            ],
+            "position": {
+              "shrink": 1,
+              "basis": "0px",
+              "grow": 1
             }
           }
         ],

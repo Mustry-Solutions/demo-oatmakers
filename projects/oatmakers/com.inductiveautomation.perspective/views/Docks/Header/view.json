@@ -94,7 +94,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if(try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0) > 0, toString(try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0)) + \" active\", \"No alarms\")"
+                "expression": "if(try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0) > 1, toString(try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0)) + \" alarms\", if(try({[System]Gateway/Alarming/Active and Unacked}, 0) + try({[System]Gateway/Alarming/Active and Acked}, 0) = 1, \"1 alarm\", \"No alarms\"))"
               }
             }
           },
@@ -170,6 +170,16 @@
         ],
         "position": {
           "shrink": 0
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "left({page.props.path}, 6) = \"/scada\" || {page.props.path} = \"/process\""
+              }
+            }
+          }
         }
       },
       {

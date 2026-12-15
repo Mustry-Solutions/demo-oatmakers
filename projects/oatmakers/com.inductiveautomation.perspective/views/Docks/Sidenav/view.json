@@ -37,7 +37,7 @@
         },
         "position": {
           "shrink": 0,
-          "basis": "74px",
+          "basis": "60px",
           "display": true
         },
         "propConfig": {
@@ -106,22 +106,6 @@
               }
             }
           }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
-          "name": "DemoLabel"
-        },
-        "props": {
-          "text": "LIVE SIMULATION",
-          "style": {
-            "classes": "Demo/NavBadge"
-          }
-        },
-        "position": {
-          "shrink": 0,
-          "basis": "auto"
         }
       },
       {
@@ -1081,7 +1065,7 @@
         "props": {
           "text": "Settings",
           "style": {
-            "classes": "Demo/NavButton"
+            "classes": "Demo/NavButton Demo/NavSplit"
           },
           "image": {
             "icon": {
@@ -1115,6 +1099,14 @@
               "type": "expr",
               "config": {
                 "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#d5dade\")"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({page.props.path} = \"/settings\", \"Demo/NavButton Demo/NavSplit Demo/NavActive\", \"Demo/NavButton Demo/NavSplit\")"
               }
             }
           }
@@ -1162,6 +1154,14 @@
               "type": "expr",
               "config": {
                 "expression": "if(try({session.custom.theme}, \"\") = \"hello-kitty\", \"#ac2454\", \"#d5dade\")"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({page.props.path} = \"/demo/health\", \"Demo/NavButton Demo/NavActive\", \"Demo/NavButton\")"
               }
             }
           }
