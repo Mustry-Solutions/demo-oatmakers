@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 184 184" width="184" height="184" role="img" aria-label="OatMakers">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="8 8 184 184" width="184" height="184" role="img" aria-label="OatMakers">
   <!-- The emblem of the OatMakers wordmark, cropped square.
        The cream fill keeps the dark ring readable on dark themes. -->
   <defs>
@@ -7,7 +7,7 @@
       <stop offset="1" stop-color="#C8902F"/>
     </linearGradient>
     <clipPath id="ring">
-      <circle cx="100" cy="100" r="82"/>
+      <circle cx="100" cy="100" r="83.5"/>
     </clipPath>
     <g id="oatgrain">
       <path d="M0,-13 C5.5,-7 5.5,7 0,13 C-5.5,7 -5.5,-7 0,-13 Z" fill="url(#grain)"/>
@@ -21,11 +21,11 @@
     <path d="M4,166 Q96,132 196,176 L196,200 L4,200 Z" fill="#24382B"/>
   </g>
   <path d="M100,148 Q103,104 100,50" fill="none" stroke="#24382B" stroke-width="4" stroke-linecap="round"/>
-  <use href="#oatgrain" transform="translate(100,44)"/>
-  <use href="#oatgrain" transform="translate(87,70) rotate(-30)"/>
-  <use href="#oatgrain" transform="translate(113,70) rotate(30)"/>
-  <use href="#oatgrain" transform="translate(84,96) rotate(-36)"/>
-  <use href="#oatgrain" transform="translate(116,96) rotate(36)"/>
-  <use href="#oatgrain" transform="translate(86,122) rotate(-42)"/>
-  <use href="#oatgrain" transform="translate(114,122) rotate(42)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(100,44)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(87,70) rotate(-30)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(113,70) rotate(30)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(84,96) rotate(-36)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(116,96) rotate(36)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(86,122) rotate(-42)"/>
+  <use href="#oatgrain" xlink:href="#oatgrain" transform="translate(114,122) rotate(42)"/>
 </svg>

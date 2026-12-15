@@ -25,6 +25,16 @@
       "icon": "test"
     },
     {
+      "name": "Migrate",
+      "command": "scripts/migrate.sh up",
+      "icon": "configure"
+    },
+    {
+      "name": "Gateway logs",
+      "command": "docker compose logs -f --tail 200 gateway",
+      "icon": "debug"
+    },
+    {
       "name": "Reset trial",
       "command": "scripts/reset-trial.sh",
       "icon": "configure"
