@@ -33,7 +33,7 @@
             {
               "type": "path",
               "name": "path0",
-              "d": "M250 445 H290",
+              "d": "M250 125 H290",
               "fill": {
                 "paint": "none"
               },
@@ -46,7 +46,7 @@
             {
               "type": "path",
               "name": "path1",
-              "d": "M290 445 l-10 -6 v12 Z",
+              "d": "M290 125 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -54,7 +54,7 @@
             {
               "type": "path",
               "name": "path2",
-              "d": "M520 445 H560",
+              "d": "M520 125 H560",
               "fill": {
                 "paint": "none"
               },
@@ -67,7 +67,7 @@
             {
               "type": "path",
               "name": "path3",
-              "d": "M560 445 l-10 -6 v12 Z",
+              "d": "M560 125 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -75,7 +75,7 @@
             {
               "type": "path",
               "name": "path4",
-              "d": "M790 445 H830",
+              "d": "M790 125 H830",
               "fill": {
                 "paint": "none"
               },
@@ -88,7 +88,7 @@
             {
               "type": "path",
               "name": "path5",
-              "d": "M830 445 l-10 -6 v12 Z",
+              "d": "M830 125 l-10 -6 v12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -96,7 +96,7 @@
             {
               "type": "path",
               "name": "path6",
-              "d": "M1060 445 H1080 V215 H1100",
+              "d": "M945 210 V255",
               "fill": {
                 "paint": "none"
               },
@@ -109,15 +109,20 @@
             {
               "type": "path",
               "name": "path7",
-              "d": "M1100 215 l-10 -6 v12 Z",
+              "d": "M405 255 H945",
               "fill": {
-                "paint": "#565957"
+                "paint": "none"
+              },
+              "stroke": {
+                "paint": "#565957",
+                "width": "2.2",
+                "linejoin": "round"
               }
             },
             {
               "type": "path",
               "name": "path8",
-              "d": "M1060 445 H1080 V445 H1100",
+              "d": "M405 255 V300",
               "fill": {
                 "paint": "none"
               },
@@ -130,7 +135,7 @@
             {
               "type": "path",
               "name": "path9",
-              "d": "M1100 445 l-10 -6 v12 Z",
+              "d": "M405 300 l-6 -10 h12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -138,7 +143,7 @@
             {
               "type": "path",
               "name": "path10",
-              "d": "M1060 445 H1080 V675 H1100",
+              "d": "M675 255 V300",
               "fill": {
                 "paint": "none"
               },
@@ -151,7 +156,7 @@
             {
               "type": "path",
               "name": "path11",
-              "d": "M1100 675 l-10 -6 v12 Z",
+              "d": "M675 300 l-6 -10 h12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -159,7 +164,7 @@
             {
               "type": "path",
               "name": "path12",
-              "d": "M1330 215 H1350 V445 H1370",
+              "d": "M945 255 V300",
               "fill": {
                 "paint": "none"
               },
@@ -172,7 +177,7 @@
             {
               "type": "path",
               "name": "path13",
-              "d": "M1370 445 l-10 -6 v12 Z",
+              "d": "M945 300 l-6 -10 h12 Z",
               "fill": {
                 "paint": "#565957"
               }
@@ -180,7 +185,7 @@
             {
               "type": "path",
               "name": "path14",
-              "d": "M1330 445 H1350 V445 H1370",
+              "d": "M405 470 V505",
               "fill": {
                 "paint": "none"
               },
@@ -193,15 +198,20 @@
             {
               "type": "path",
               "name": "path15",
-              "d": "M1370 445 l-10 -6 v12 Z",
+              "d": "M675 470 V505",
               "fill": {
-                "paint": "#565957"
+                "paint": "none"
+              },
+              "stroke": {
+                "paint": "#565957",
+                "width": "2.2",
+                "linejoin": "round"
               }
             },
             {
               "type": "path",
               "name": "path16",
-              "d": "M1330 675 H1350 V445 H1370",
+              "d": "M945 470 V505",
               "fill": {
                 "paint": "none"
               },
@@ -214,36 +224,7 @@
             {
               "type": "path",
               "name": "path17",
-              "d": "M1370 445 l-10 -6 v12 Z",
-              "fill": {
-                "paint": "#565957"
-              }
-            },
-            {
-              "type": "path",
-              "name": "path18",
-              "d": "M790 725 H945 V530",
-              "fill": {
-                "paint": "none"
-              },
-              "stroke": {
-                "paint": "#c9a54e",
-                "width": "1.7",
-                "linejoin": "round"
-              }
-            },
-            {
-              "type": "path",
-              "name": "path19",
-              "d": "M945 530 l-6 10 h12 Z",
-              "fill": {
-                "paint": "#c9a54e"
-              }
-            },
-            {
-              "type": "path",
-              "name": "path20",
-              "d": "M20 170 h40",
+              "d": "M405 505 H1215 V470",
               "fill": {
                 "paint": "none"
               },
@@ -255,8 +236,50 @@
             },
             {
               "type": "path",
+              "name": "path18",
+              "d": "M1215 470 l-6 10 h12 Z",
+              "fill": {
+                "paint": "#565957"
+              }
+            },
+            {
+              "type": "path",
+              "name": "path19",
+              "d": "M1100 170 H1060",
+              "fill": {
+                "paint": "none"
+              },
+              "stroke": {
+                "paint": "#c9a54e",
+                "width": "1.7",
+                "linejoin": "round"
+              }
+            },
+            {
+              "type": "path",
+              "name": "path20",
+              "d": "M1060 170 l10 -6 v12 Z",
+              "fill": {
+                "paint": "#c9a54e"
+              }
+            },
+            {
+              "type": "path",
               "name": "path21",
-              "d": "M20 200 h40",
+              "d": "M20 350 h40",
+              "fill": {
+                "paint": "none"
+              },
+              "stroke": {
+                "paint": "#565957",
+                "width": "2.2",
+                "linejoin": "round"
+              }
+            },
+            {
+              "type": "path",
+              "name": "path22",
+              "d": "M20 380 h40",
               "fill": {
                 "paint": "none"
               },
@@ -295,7 +318,7 @@
         },
         "position": {
           "x": 20,
-          "y": 360,
+          "y": 40,
           "width": 230,
           "height": 170
         }
@@ -316,7 +339,7 @@
         },
         "position": {
           "x": 290,
-          "y": 360,
+          "y": 40,
           "width": 230,
           "height": 170
         }
@@ -337,7 +360,7 @@
         },
         "position": {
           "x": 560,
-          "y": 360,
+          "y": 40,
           "width": 230,
           "height": 170
         }
@@ -358,91 +381,7 @@
         },
         "position": {
           "x": 830,
-          "y": 360,
-          "width": 230,
-          "height": 170
-        }
-      },
-      {
-        "type": "ia.display.view",
-        "meta": {
-          "name": "FlakingTile"
-        },
-        "props": {
-          "path": "Templates/Hmi/ProcessArea/Tile",
-          "params": {
-            "tagPath": "[default]OatMill/Flaking/Area",
-            "route": "/scada/flaking"
-          },
-          "useDefaultViewWidth": false,
-          "useDefaultViewHeight": false
-        },
-        "position": {
-          "x": 1100,
-          "y": 130,
-          "width": 230,
-          "height": 170
-        }
-      },
-      {
-        "type": "ia.display.view",
-        "meta": {
-          "name": "CuttingTile"
-        },
-        "props": {
-          "path": "Templates/Hmi/ProcessArea/Tile",
-          "params": {
-            "tagPath": "[default]OatMill/Cutting/Area",
-            "route": "/scada/cutting"
-          },
-          "useDefaultViewWidth": false,
-          "useDefaultViewHeight": false
-        },
-        "position": {
-          "x": 1100,
-          "y": 360,
-          "width": 230,
-          "height": 170
-        }
-      },
-      {
-        "type": "ia.display.view",
-        "meta": {
-          "name": "MillingTile"
-        },
-        "props": {
-          "path": "Templates/Hmi/ProcessArea/Tile",
-          "params": {
-            "tagPath": "[default]OatMill/Milling/Area",
-            "route": "/scada/milling"
-          },
-          "useDefaultViewWidth": false,
-          "useDefaultViewHeight": false
-        },
-        "position": {
-          "x": 1100,
-          "y": 590,
-          "width": 230,
-          "height": 170
-        }
-      },
-      {
-        "type": "ia.display.view",
-        "meta": {
-          "name": "PackingTile"
-        },
-        "props": {
-          "path": "Templates/Hmi/ProcessArea/Tile",
-          "params": {
-            "tagPath": "[default]OatMill/Packing/Area",
-            "route": "/scada/packing"
-          },
-          "useDefaultViewWidth": false,
-          "useDefaultViewHeight": false
-        },
-        "position": {
-          "x": 1370,
-          "y": 360,
+          "y": 40,
           "width": 230,
           "height": 170
         }
@@ -462,8 +401,92 @@
           "useDefaultViewHeight": false
         },
         "position": {
+          "x": 1100,
+          "y": 40,
+          "width": 230,
+          "height": 170
+        }
+      },
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "FlakingTile"
+        },
+        "props": {
+          "path": "Templates/Hmi/ProcessArea/Tile",
+          "params": {
+            "tagPath": "[default]OatMill/Flaking/Area",
+            "route": "/scada/flaking"
+          },
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": false
+        },
+        "position": {
+          "x": 290,
+          "y": 300,
+          "width": 230,
+          "height": 170
+        }
+      },
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "CuttingTile"
+        },
+        "props": {
+          "path": "Templates/Hmi/ProcessArea/Tile",
+          "params": {
+            "tagPath": "[default]OatMill/Cutting/Area",
+            "route": "/scada/cutting"
+          },
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": false
+        },
+        "position": {
           "x": 560,
-          "y": 640,
+          "y": 300,
+          "width": 230,
+          "height": 170
+        }
+      },
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "MillingTile"
+        },
+        "props": {
+          "path": "Templates/Hmi/ProcessArea/Tile",
+          "params": {
+            "tagPath": "[default]OatMill/Milling/Area",
+            "route": "/scada/milling"
+          },
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": false
+        },
+        "position": {
+          "x": 830,
+          "y": 300,
+          "width": 230,
+          "height": 170
+        }
+      },
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "PackingTile"
+        },
+        "props": {
+          "path": "Templates/Hmi/ProcessArea/Tile",
+          "params": {
+            "tagPath": "[default]OatMill/Packing/Area",
+            "route": "/scada/packing"
+          },
+          "useDefaultViewWidth": false,
+          "useDefaultViewHeight": false
+        },
+        "position": {
+          "x": 1100,
+          "y": 300,
           "width": 230,
           "height": 170
         }
@@ -486,7 +509,7 @@
         },
         "position": {
           "x": 20,
-          "y": 320,
+          "y": 16,
           "width": 300,
           "height": 13
         },
@@ -519,7 +542,7 @@
         },
         "position": {
           "x": 560,
-          "y": 320,
+          "y": 16,
           "width": 300,
           "height": 13
         },
@@ -540,7 +563,7 @@
           "name": "Text3"
         },
         "props": {
-          "text": "PRODUCTION LINES",
+          "text": "UTILITIES",
           "style": {
             "classes": "Hmi/Text",
             "fontSize": "10px",
@@ -552,7 +575,7 @@
         },
         "position": {
           "x": 1100,
-          "y": 90,
+          "y": 16,
           "width": 300,
           "height": 13
         },
@@ -573,7 +596,7 @@
           "name": "Text4"
         },
         "props": {
-          "text": "FINISHED GOODS",
+          "text": "PRODUCTION LINES",
           "style": {
             "classes": "Hmi/Text",
             "fontSize": "10px",
@@ -584,8 +607,8 @@
           }
         },
         "position": {
-          "x": 1370,
-          "y": 320,
+          "x": 290,
+          "y": 276,
           "width": 300,
           "height": 13
         },
@@ -606,7 +629,7 @@
           "name": "Text5"
         },
         "props": {
-          "text": "UTILITIES",
+          "text": "FINISHED GOODS",
           "style": {
             "classes": "Hmi/Text",
             "fontSize": "10px",
@@ -617,8 +640,8 @@
           }
         },
         "position": {
-          "x": 560,
-          "y": 610,
+          "x": 1100,
+          "y": 276,
           "width": 300,
           "height": 13
         },
@@ -639,21 +662,21 @@
           "name": "Text6"
         },
         "props": {
-          "text": "Click a process area to open its SCADA screen.",
+          "text": "Click a process area",
           "style": {
             "classes": "Hmi/Text",
-            "fontSize": "14px",
+            "fontSize": "13px",
             "fontWeight": 400,
             "color": "#5a5e5c",
             "alignItems": "flex-start",
-            "lineHeight": "18px"
+            "lineHeight": "17px"
           }
         },
         "position": {
           "x": 20,
-          "y": 116,
+          "y": 297,
           "width": 300,
-          "height": 18
+          "height": 17
         },
         "propConfig": {
           "meta.visible": {
@@ -672,21 +695,21 @@
           "name": "Text7"
         },
         "props": {
-          "text": "Product flow",
+          "text": "to open its screen.",
           "style": {
             "classes": "Hmi/Text",
-            "fontSize": "12px",
+            "fontSize": "13px",
             "fontWeight": 400,
-            "color": "#555",
+            "color": "#5a5e5c",
             "alignItems": "flex-start",
-            "lineHeight": "16px"
+            "lineHeight": "17px"
           }
         },
         "position": {
-          "x": 70,
-          "y": 162,
+          "x": 20,
+          "y": 315,
           "width": 300,
-          "height": 16
+          "height": 17
         },
         "propConfig": {
           "meta.visible": {
@@ -705,6 +728,39 @@
           "name": "Text8"
         },
         "props": {
+          "text": "Product flow",
+          "style": {
+            "classes": "Hmi/Text",
+            "fontSize": "12px",
+            "fontWeight": 400,
+            "color": "#555",
+            "alignItems": "flex-start",
+            "lineHeight": "16px"
+          }
+        },
+        "position": {
+          "x": 70,
+          "y": 342,
+          "width": 300,
+          "height": 16
+        },
+        "propConfig": {
+          "meta.visible": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.showLabels}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Text9"
+        },
+        "props": {
           "text": "Steam",
           "style": {
             "classes": "Hmi/Text",
@@ -717,7 +773,7 @@
         },
         "position": {
           "x": 70,
-          "y": 192,
+          "y": 372,
           "width": 300,
           "height": 16
         },
