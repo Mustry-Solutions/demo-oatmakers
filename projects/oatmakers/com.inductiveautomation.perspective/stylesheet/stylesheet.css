@@ -81,6 +81,10 @@
 .psc-Demo\/NavButton:hover { background:#3d474f; }
 .psc-Demo\/NavActive { background:#3d474f; box-shadow:inset 3px 0 0 #c8902f; color:#fff; font-weight:700; }
 .psc-Demo\/NavFooter { font-size:10px; color:#98a1a8; padding:4px 9px; }
+/* The sidebar's fold handle lives outside the views: match it to the sidebar by hand. */
+.ia_dockedView__handle.toggle-left { background:#2b3238 !important; opacity:1 !important; border-radius:0 4px 4px 0; box-shadow:1px 0 2px rgba(20,28,36,.2); }
+.ia_dockedView__handle.toggle-left:hover { background:#3d474f !important; }
+body:has(.psc-Theme\/HelloKitty) .ia_dockedView__handle.toggle-left { background:#ac2454 !important; }
 @container demo (max-width:900px) { .psc-Demo\/Workspace { flex-wrap:wrap !important; } .psc-Demo\/Workspace > * { flex-basis:100% !important; } .psc-Demo\/PageHeader { flex-wrap:wrap !important; } }
 @media(max-width:650px) { .psc-Demo\/Page { padding:14px; } .psc-Demo\/PageTitle { font-size:24px; } .psc-Demo\/Filters { flex-wrap:wrap !important; } }
 
@@ -127,6 +131,9 @@
 .psc-Theme\/HelloKitty .psc-Demo\/NavButton:hover { background:#fce5ee !important; }
 .psc-Theme\/HelloKitty .psc-Demo\/NavFooter { color:#75606d; white-space:normal; }
 .psc-Theme\/HelloKitty.psc-Demo\/PopupRoot { background:#fff5f8; }
+/* The header dock carries the theme class on its root too; it stayed standard grey. */
+.psc-Theme\/HelloKitty.psc-Hmi\/HeaderDock { background:#fff; border-bottom-color:#edc9d6; }
+.psc-Theme\/HelloKitty .psc-Hmi\/HeaderWhere { color:#8d3655; letter-spacing:0.6px; }
 .psc-Theme\/HelloKitty .psc-Hmi\/PanZoom.mustry-panzoom { --pz-bg:#fff5f8; --pz-accent:#ac2454; }
 .psc-Theme\/HelloKitty .psc-Demo\/Menu { color:#713048; }
 .psc-Theme\/HelloKitty .psc-Demo\/Menu .menu-wrapper,.psc-Theme\/HelloKitty .psc-Demo\/Menu .wrapper-submenu { background:#fff !important; }
