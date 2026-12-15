@@ -73,22 +73,6 @@
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "Eyebrow"
-                },
-                "props": {
-                  "text": "OATMAKERS / LIVE OPERATIONS",
-                  "style": {
-                    "classes": "Demo/Eyebrow"
-                  }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "auto"
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
                   "name": "Title"
                 },
                 "props": {
@@ -279,7 +263,7 @@
               "name": "LiveTrendPanelTitle"
             },
             "props": {
-              "text": "Factory throughput",
+              "text": "Factory throughput (t/h)",
               "style": {
                 "classes": "Demo/SectionTitle"
               }
@@ -295,7 +279,7 @@
               "name": "LiveTrendPanelSubtitle"
             },
             "props": {
-              "text": "The latest ten minutes of recorded one-second telemetry.",
+              "text": "All three lines together, the latest ten minutes of one-second telemetry.",
               "style": {
                 "classes": "Demo/Muted"
               }

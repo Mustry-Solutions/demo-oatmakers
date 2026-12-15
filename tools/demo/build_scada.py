@@ -879,7 +879,11 @@ SCADA_CSS='''
 .psc-Hmi\\/RangeActive { background:#3f5a73 !important; color:#fff !important; border-color:#3f5a73 !important; }
 .psc-Demo\\/Menu { background:transparent; color:#d5dade; font-size:12px; }
 .psc-Demo\\/Menu .menu-wrapper,.psc-Demo\\/Menu .wrapper-submenu { background:#2b3238 !important; height:100%; }
-.psc-Demo\\/Menu .ia_menuTreeComponent__item { background:transparent; color:#d5dade; border:0; border-radius:4px; min-height:42px; padding:0 10px; margin-bottom:4px; cursor:pointer; }
+.psc-Demo\\/Menu .ia_menuTreeComponent__item { background:transparent; color:#d5dade; border:0; border-radius:4px; min-height:36px; padding:6px 10px !important; margin-bottom:2px; cursor:pointer; }
+/* Perspective's theme fixes menu rows at 3rem; at that height the thirteen entries
+   overflow a 900 px screen and Trends disappears under Settings. */
+.psc-Demo\\/Menu .menu-wrapper .menu-item { height:36px !important; align-items:center; }
+.psc-Demo\\/Menu .menu-item .label-icon { margin-top:0; display:flex; }
 .psc-Demo\\/Menu .ia_menuTreeComponent__item:hover { background:#3d474f; }
 .psc-Demo\\/Menu .ia_menuTreeComponent__item__text { color:#d5dade; font-size:12px; }
 .psc-Demo\\/Menu .ia_menuTreeComponent__item__icon,.psc-Demo\\/Menu .ia_menuTreeComponent__item__navIcon { fill:#a6aeb4; color:#a6aeb4; }
@@ -887,7 +891,7 @@ SCADA_CSS='''
 .psc-Demo\\/Menu .ia_menuTreeComponent__backAction { background:transparent; color:#a6aeb4; font-size:11px; border:0; padding:8px 10px; cursor:pointer; }
 .psc-Demo\\/Menu .ia_menuTreeComponent__backAction:hover { color:#f2f4f5; }
 .psc-Demo\\/Menu .ia_menuTreeComponent__header__icon,.psc-Demo\\/Menu .ia_menuTreeComponent__backAction svg { fill:#a6aeb4; }
-.psc-Demo\\/Menu .psc-Demo\\/MenuActive { background:#3d474f; }
+.psc-Demo\\/Menu .psc-Demo\\/MenuActive { background:#3d474f; box-shadow:inset 3px 0 0 #c8902f; }
 .psc-Demo\\/Menu .psc-Demo\\/MenuActive .ia_menuTreeComponent__item__text { color:#fff; font-weight:700; }
 .psc-Demo\\/Menu .psc-Demo\\/MenuTrail .ia_menuTreeComponent__item__text { color:#fff; font-weight:700; }
 '''

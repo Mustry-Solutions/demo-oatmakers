@@ -45,22 +45,6 @@
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "Eyebrow"
-                },
-                "props": {
-                  "text": "OATMAKERS / LIVE OPERATIONS",
-                  "style": {
-                    "classes": "Demo/Eyebrow"
-                  }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "auto"
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
                   "name": "Title"
                 },
                 "props": {

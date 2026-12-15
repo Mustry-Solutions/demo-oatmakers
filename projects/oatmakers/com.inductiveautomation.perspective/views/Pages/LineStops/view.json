@@ -73,22 +73,6 @@
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "Eyebrow"
-                },
-                "props": {
-                  "text": "OATMAKERS / LIVE OPERATIONS",
-                  "style": {
-                    "classes": "Demo/Eyebrow"
-                  }
-                },
-                "position": {
-                  "shrink": 0,
-                  "basis": "auto"
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
                   "name": "Title"
                 },
                 "props": {
@@ -1715,7 +1699,7 @@
                       "opacity": 0.08,
                       "position": 0.5
                     },
-                    "inside": true,
+                    "inside": false,
                     "labels": {
                       "color": "#63766d",
                       "horizontalCenter": "middle",
@@ -2794,7 +2778,7 @@
                       "opacity": 0.08,
                       "position": 0.5
                     },
-                    "inside": true,
+                    "inside": false,
                     "labels": {
                       "color": "#63766d",
                       "horizontalCenter": "middle",
@@ -3873,7 +3857,7 @@
                       "opacity": 0.08,
                       "position": 0.5
                     },
-                    "inside": true,
+                    "inside": false,
                     "labels": {
                       "color": "#63766d",
                       "horizontalCenter": "middle",
