@@ -3,6 +3,7 @@ import base64,copy,json,shutil
 from view_primitives import *
 import build_mustry_pages as mustry
 import build_module_pages as modules
+import build_showcase as showcase
 from build_scada import drawing, svg_elements
 M='mustrysolutions.perspective.'
 EMPTY_RANGE={'start':0,'end':0,'valid':False,'realtime':False}
@@ -377,7 +378,7 @@ page('Pages/Settings','Settings','How the demo looks and behaves in this session
 
 mustry_routes=mustry.build_mustry_pages(page,select)
 module_routes,integrations=modules.build_module_pages(page,struct_binding,bind_script,grid,select)
-mustry_routes+=module_routes
+mustry_routes+=module_routes+showcase.build_showcase(page,struct_binding)
 routes=[('/','Factory overview','Pages/Overview'),('/scada','SCADA','Pages/Scada/Overview'),('/production','Production planning','Pages/Production'),('/performance','Performance','Pages/Performance'),('/line-stops','Line stops','Pages/LineStops'),('/alarms','Alarms','Pages/Alarms'),('/quality','Quality & traceability','Pages/Quality'),('/operator','Batch output','Pages/Operator')]
 # PowerChart Ultra trends: the views under Trends/ are made by hand (not generated);
 # their routes and the Trends menu entry are generated here.
@@ -409,6 +410,8 @@ after('Batch output',item('Shift team',icon='material/people',children=[item('Sh
 # One page per commercial module (tools/demo/build_module_pages.py), once there is one.
 if integrations:menu_items.append(item('Integrations',icon='material/extension',children=[item(t,r) for t,r in integrations]))
 menu_items.append(item('Trends',icon='material/show_chart',children=[item(t,r) for r,t in [('/trends','Both historians'),('/trends/timescale','TimescaleDB historian'),('/trends/sql','SQL Historian'),('/trends/dashboard','Dashboard'),('/trends/conditions','Conditions and Chain View'),('/trends/speed','Historian speed'),('/trends/live','Live 200 ms')]]))
+# Last in the menu: what the demo is built with, and a way back into every page above.
+menu_items.append(item('Modules in this demo','/modules','material/widgets'))
 menu=node('ia.navigation.menutree','Menu',{'items':menu_items,'layoutAlignment':'left','backActionText':'Back','style':{'classes':'Demo/Menu'}},basis='auto',grow=1)
 menu['propConfig']={'props.items':bind_script('page.props.path','\titems = system.util.jsonDecode('+json.dumps(json.dumps(menu_items))+')\n\tdef mark(nodes):\n\t\tfound = False\n\t\tfor n in nodes:\n\t\t\tchild = mark(n["items"])\n\t\t\tactive = n["target"] == value\n\t\t\tn["style"]["classes"] = "Demo/MenuActive" if active else ("Demo/MenuTrail" if child else "")\n\t\t\tfound = found or active or child\n\t\treturn found\n\tmark(items)\n\treturn items')}
 nav.append(menu)
@@ -651,5 +654,5 @@ body:has(.psc-Theme\\/HelloKitty) .pcu {
 .psc-Theme\\/HelloKitty .psc-Demo\\/Workspace { flex-wrap:wrap; }
 @media(max-width:650px) { .psc-Theme\\/HelloKitty.psc-Demo\\/Page { padding:14px; } .psc-Theme\\/HelloKitty .psc-Demo\\/PageTitle { font-size:23px; } .psc-Theme\\/HelloKitty .psc-Demo\\/DemoBadge { font-size:10px; } }
 '''
-p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS+mustry.MUSTRY_CSS+modules.module_css());resource(p,['stylesheet.css'])
+p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS+mustry.MUSTRY_CSS+modules.module_css()+showcase.SHOWCASE_CSS);resource(p,['stylesheet.css'])
 print('Built operational screens with Mustry UI, drill-down SCADA and range-controlled history.')

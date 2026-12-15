@@ -167,6 +167,10 @@
     "/integrations/observability": {
       "title": "Observability",
       "viewPath": "Pages/Integrations/Observability"
+    },
+    "/modules": {
+      "title": "Modules in this demo",
+      "viewPath": "Pages/Modules"
     }
   },
   "sharedDocks": {
