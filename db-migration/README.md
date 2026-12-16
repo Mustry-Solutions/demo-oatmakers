@@ -31,3 +31,9 @@ index on `t_stamp` in place of the B-tree TimescaleDB creates, so a per-tag look
 longer walk every entry's rows in time order (timescaledb-historian-module#438). On a fresh
 database it changes only `public.tsdb_data`: the module creates `historian_ts.tsdb_data`
 later, with its B-tree.
+`000016` adds an hourly TimescaleDB job, `oat_demo.compress_closed_historian_chunks`, that
+compresses each chunk of `historian_ts.tsdb_data` an hour after it closes. The module's own
+policy waits until a chunk ended more than `compressAfterDays` (at least one day) ago and
+runs once a day, and an uncompressed day that is no longer cached takes PowerChart Ultra
+about 18 s to read on production, against about 20 ms compressed. The module resets its
+policy on every Gateway start, so the job sits next to it rather than changing it.
