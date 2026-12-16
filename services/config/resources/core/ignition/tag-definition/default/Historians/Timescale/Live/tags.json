@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Signal200ms",
+    "tagType": "AtomicTag",
+    "valueSource": "memory",
+    "dataType": "Float8",
+    "historyEnabled": false,
+    "engUnit": "%",
+    "formatString": "0.00",
+    "tooltip": "Simulated signal, a new value every 200 ms",
+    "documentation": "Simulated: a slow wave with a fast ripple, written every 200 ms by the LiveSignal timer."
+  }
+]
