@@ -4,13 +4,20 @@ import json
 from datetime import datetime
 
 _SIGNALS = (
-    ('temperature', 'Temperature', u'°C', '#cc4e30'),
-    ('setpoint', 'Setpoint', u'°C', '#586984'),
-    ('flow', 'Air flow', u'm³/h', '#1768c4'),
-    ('humidity', 'Humidity', '% RH', '#008477'),
+    ('temperature', 'Temp/PV', u'°C', '#cc4e30'),
+    ('setpoint', 'Temp/SP', u'°C', '#586984'),
+    ('flow', 'AirFlow/PV', u'm³/h', '#1768c4'),
+    ('humidity', 'Humidity/PV', '% RH', '#008477'),
 )
 _LANES = ('Step', 'Operation', 'Batch', 'Campaign')
 _LEVELS = (('temperature', 'temp_hi'), ('humidity', 'rh_hi'))
+# SQL supplies the rows. Keep the binding ids stable when the selected dryer changes.
+_TAG_MEMBERS = dict((key, member) for key, member, unit, color in _SIGNALS)
+_TAG_MEMBERS.update({
+    'Step': 'Batch/Step', 'Operation': 'Batch/Operation',
+    'Batch': 'Batch/Id', 'Campaign': 'Batch/Campaign',
+    'temp_hi': 'Recipe/TempHi', 'rh_hi': 'Recipe/HumidityHi',
+})
 
 # The two recipe revisions apply on the run date, including for the same dryer.
 _CATALOG = """
@@ -383,6 +390,8 @@ def plot(window):
             if i+1 == len(runs) or run['finish'] < runs[i+1]['ms']:
                 steps.append([run['finish'], None])
         pens[key] = {'data': steps}
+    for key, pen in pens.items():
+        pen['name'] = '[default]Drying/%s/%s' % (timeline['dryer'], _TAG_MEMBERS[key])
     scope = next((k for k, pair in timeline['ranges'].items() if pair[0] == start and pair[1] == end), 'custom')
     paused = bool(timeline['references']) and not focused
     if focused:
