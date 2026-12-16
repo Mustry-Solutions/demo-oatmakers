@@ -26,3 +26,8 @@ existing `historian_ts.tsdb_data` one-day chunks, so that with the provider's
 has created the table, does nothing, and the module's seven-day chunks stay. `000014`
 drops the pre-1.0.x tables 000007 kept (`public.tsdb_data_old`,
 `public.tsdb_annotations_old`) when nothing else depends on them.
+`000015` gives both historian tables (`historian_ts.tsdb_data`, `public.tsdb_data`) a BRIN
+index on `t_stamp` in place of the B-tree TimescaleDB creates, so a per-tag lookup can no
+longer walk every entry's rows in time order (timescaledb-historian-module#438). On a fresh
+database it changes only `public.tsdb_data`: the module creates `historian_ts.tsdb_data`
+later, with its B-tree.
