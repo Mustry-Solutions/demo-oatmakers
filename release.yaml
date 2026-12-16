@@ -6,5 +6,5 @@
 # oatmakers pin also carries the gateway config, modules, JARs and migrations.
 gateway: oatmakers-site-7
 projects:
-  oatmakers: v5.12.2
-  batch-trends: v1.3.1
+  oatmakers: v5.13.0
+  batch-trends: v1.3.2
