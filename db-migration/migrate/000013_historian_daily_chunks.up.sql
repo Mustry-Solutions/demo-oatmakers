@@ -2,8 +2,9 @@
 -- instead of the module's seven days.
 --
 -- A chunk compresses only once all of it is older than the provider's compressAfterDays (1),
--- so with one-day chunks a sample is compressed one to two days after it was stored, instead
--- of up to two weeks with seven-day chunks. The uncompressed part also stays small: at the
+-- and the compression policy runs once a day: with one-day chunks a day's history is
+-- compressed two to three days after it began, instead of up to two weeks and more with
+-- seven-day chunks. The uncompressed part also stays small: at the
 -- demo's 2.3 million rows a day, one seven-day chunk grew to 12 million rows and 1.7 GB, and
 -- every PowerChart Ultra read that walks it got slower as it filled.
 --

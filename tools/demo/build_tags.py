@@ -161,15 +161,21 @@ HISTORIANS=ROOT/'projects/oatmakers/ignition/script-python/application/historian
 
 
 def historians_model():
-    source=HISTORIANS.read_text(encoding='utf-8')
+    """The tag definitions of application.historians, read from its source with ast:
+    the literal constants as they are, and the first five fields of every SIGNALS row
+    (the sixth is a lambda). Fails if a row is not five literals."""
+    tree=ast.parse(HISTORIANS.read_text(encoding='utf-8'))
+    nodes={n.targets[0].id:n.value for n in tree.body
+           if isinstance(n,ast.Assign) and len(n.targets)==1 and isinstance(n.targets[0],ast.Name)}
     def literal(name):
-        return ast.literal_eval(re.search(r'\n%s = (.*?)\n(?=\S)'%name,source,re.S).group(1))
-    signals=re.findall(r"\n\t\('(\w+)', '(\w+)', u?'([^']*)', '([^']*)', '([^']*)', lambda",
-                       source[source.index('\nSIGNALS = ('):])
-    assert signals,'no SIGNALS in '+str(HISTORIANS)
+        return ast.literal_eval(nodes[name])
+    rows=nodes['SIGNALS'].elts
+    signals=[tuple(ast.literal_eval(field) for field in row.elts[:5]) for row in rows]
+    assert len(signals)==len(rows)>0,'SIGNALS in '+str(HISTORIANS)
     return {'providers':literal('PROVIDERS'),'lines':literal('LINES'),'names':literal('LINE_NAMES'),
             'doc':literal('LINE_DOC'),'since':literal('LIVE_SINCE_TAG'),'live':literal('LIVE_TAG'),
-            'folder':literal('LIVE_FOLDER'),'signals':signals}
+            'folder':literal('LIVE_FOLDER'),'signals':signals,
+            'fast_root':literal('FAST_ROOT'),'fast':literal('FAST'),'fast_doc':literal('FAST_DOC')}
 
 
 def build_historians():
@@ -189,4 +195,9 @@ def build_historians():
                 if fmt:tag['formatString']=fmt
                 tags.append(tag)
             folder(root/provider/('Line%d'%n),['tags.json'],sorted(tags,key=lambda t:t['name']))
+        # The one-second store of the speed comparison: written by fastBackfill() only.
+        folder(root/provider/m['fast_root'],['tags.json'],sorted(({'name':name,'tagType':'AtomicTag','valueSource':'memory',
+            'dataType':'Float8','historyEnabled':True,'historyProvider':provider,'historicalDeadbandStyle':'Discrete',
+            'historicalDeadband':0.0,'engUnit':unit,'formatString':fmt,'documentation':m['fast_doc']}
+            for name,unit,fmt in m['fast']),key=lambda t:t['name']))
     folder(root/'Timescale'/m['folder'],['tags.json'],[m['live']])
