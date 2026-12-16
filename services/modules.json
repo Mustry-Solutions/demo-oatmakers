@@ -208,7 +208,7 @@
     "licenseAgreementHash": 3388493218
   },
   "com.mustrysolutions.timescaledb": {
-    "filename": "/third-party-modules/TimescaleDB-Historian-1.0.22.modl",
+    "filename": "/third-party-modules/TimescaleDB-Historian-1.0.23.modl",
     "onStartup": "enabled",
     "certFingerprint": "9cf87a32d018c8153b68e507e9666b9fa7932983",
     "licenseAgreementHash": 116409611
