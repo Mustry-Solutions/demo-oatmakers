@@ -149,3 +149,44 @@ def build_tags(area_tags):
     folder(root/'Nats',['tags.json'],NATS)
     if LINKS:folder(root/'Links',['tags.json'],[{'name':name[:1].upper()+name[1:]+'DownUntil','tagType':'AtomicTag','valueSource':'memory','dataType':'Int8','value':0,
         'documentation':'The link to the %s is down until this time (epoch ms).'%title} for name,title in LINKS])
+    build_historians()
+
+
+# The line signals PowerChart Ultra compares in two historians, and the 200 ms live signal.
+# application.historians used to make them only at runtime, so each deploy, which replaces
+# the gateway's tag definitions with these resources, deleted them and the script made them
+# again a second later: both historians retired every tag and started a new entry for it,
+# and each chart pen then looked up all of a path's entries. Shipped here, they stay.
+HISTORIANS=ROOT/'projects/oatmakers/ignition/script-python/application/historians/code.py'
+
+
+def historians_model():
+    source=HISTORIANS.read_text(encoding='utf-8')
+    def literal(name):
+        return ast.literal_eval(re.search(r'\n%s = (.*?)\n(?=\S)'%name,source,re.S).group(1))
+    signals=re.findall(r"\n\t\('(\w+)', '(\w+)', u?'([^']*)', '([^']*)', '([^']*)', lambda",
+                       source[source.index('\nSIGNALS = ('):])
+    assert signals,'no SIGNALS in '+str(HISTORIANS)
+    return {'providers':literal('PROVIDERS'),'lines':literal('LINES'),'names':literal('LINE_NAMES'),
+            'doc':literal('LINE_DOC'),'since':literal('LIVE_SINCE_TAG'),'live':literal('LIVE_TAG'),
+            'folder':literal('LIVE_FOLDER'),'signals':signals}
+
+
+def build_historians():
+    m=historians_model()
+    root=TAGS/'tag-definition/default/Historians'
+    shutil.rmtree(root,ignore_errors=True)
+    folder(root,['tags.json'],[m['since']])
+    for provider in m['providers']:
+        folder(root/provider,[])
+        for n in m['lines']:
+            tags=[]
+            for name,dataType,unit,fmt,friendly in m['signals']:
+                tag={'name':name,'tagType':'AtomicTag','valueSource':'memory','dataType':dataType,
+                     'historyEnabled':True,'historyProvider':provider,'historicalDeadbandStyle':'Discrete',
+                     'historicalDeadband':0.0,'tooltip':'%s %s'%(m['names'][n],friendly),'documentation':m['doc']%provider}
+                if unit:tag['engUnit']=unit
+                if fmt:tag['formatString']=fmt
+                tags.append(tag)
+            folder(root/provider/('Line%d'%n),['tags.json'],sorted(tags,key=lambda t:t['name']))
+    folder(root/'Timescale'/m['folder'],['tags.json'],[m['live']])

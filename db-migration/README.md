@@ -19,4 +19,7 @@ Rules (lab 06):
 `000001` to `000006` build the demo's simulation schema `oat_demo`.
 `000007` creates the schemas of the two historians PowerChart Ultra compares
 (`historian_ts`, `historian_sql`) and moves older TimescaleDB history in `public`
-to the layout of the TimescaleDB Historian 1.0.x.
+to the layout of the TimescaleDB Historian 1.0.x. `000013` gives
+`historian_ts.tsdb_data` one-day chunks, so that with the provider's
+`compressAfterDays: 1` recent history compresses within two days. `000014` drops the
+pre-1.0.x tables 000007 kept (`public.tsdb_data_old`, `public.tsdb_annotations_old`).

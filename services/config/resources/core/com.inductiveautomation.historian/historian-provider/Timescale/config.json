@@ -3,7 +3,7 @@
     "type": "timescaledb-historian"
   },
   "settings": {
-    "jdbcUrl": "jdbc:postgresql://postgres:5432/ignition?currentSchema=historian_ts,public",
+    "jdbcUrl": "jdbc:postgresql://postgres:5432/ignition?currentSchema=historian_ts,public&options=-c%20plan_cache_mode%3Dforce_custom_plan",
     "username": "ignition",
     "password": {
       "type": "Referenced",
@@ -17,6 +17,8 @@
     "batchIntervalMs": 5000,
     "debugLogging": false,
     "retentionEnabled": true,
-    "retentionDays": 92
+    "retentionDays": 92,
+    "compressionEnabled": true,
+    "compressAfterDays": 1
   }
 }

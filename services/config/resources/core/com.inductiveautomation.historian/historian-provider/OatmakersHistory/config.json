@@ -6,7 +6,7 @@
     "batchIntervalMs": 5000,
     "batchSize": 100,
     "debugLogging": false,
-    "jdbcUrl": "jdbc:postgresql://postgres:5432/ignition?currentSchema=public",
+    "jdbcUrl": "jdbc:postgresql://postgres:5432/ignition?currentSchema=public&options=-c%20plan_cache_mode%3Dforce_custom_plan",
     "password": {
       "data": {
         "providerName": "environment",

@@ -44,6 +44,13 @@ SIGNALS = (
 	('Power', 'Float8', 'kW', '#,##0.0', 'power', lambda r, s: round(float(r['energy_kwh']) * 3600.0 / s, 3)),
 	('State', 'String', '', '', 'state', lambda r, s: r['state']),
 )
+# tools/demo/build_tags.py reads SIGNALS, LINE_NAMES and the literals below to ship these
+# tags as gateway resources (tag-definition/default/Historians). A deploy then finds them
+# in place: tags it deletes and ensure() makes again get new historian entries, and every
+# extra entry is one more lookup per pen in PowerChart Ultra. Change both together.
+LINE_DOC = 'Fed every second from oat_demo.live_sample; history in the %s historian.'
+LIVE_SINCE_TAG = {'name': '_LiveSince', 'tagType': 'AtomicTag', 'valueSource': 'memory', 'dataType': 'DateTime',
+	'documentation': 'When the live feed first wrote these tags: backfill() stops here.'}
 LIVE_SINCE = ROOT + '/_LiveSince'
 # Each historian's store-and-forward engine (the SQL Historian uses its connection's).
 ENGINES = {'Timescale': 'timescale', 'SQL': 'oatmakershistoriansql'}
@@ -78,7 +85,7 @@ def _tags(provider):
 			tag = {'name': name, 'tagType': 'AtomicTag', 'valueSource': 'memory', 'dataType': dataType,
 				'historyEnabled': True, 'historyProvider': provider, 'historicalDeadbandStyle': 'Discrete',
 				'historicalDeadband': 0.0, 'tooltip': '%s %s' % (LINE_NAMES[n], friendly),
-				'documentation': 'Fed every second from oat_demo.live_sample; history in the %s historian.' % provider}
+				'documentation': LINE_DOC % provider}
 			if unit:
 				tag['engUnit'] = unit
 			if fmt:
@@ -106,14 +113,12 @@ def _users():
 
 
 def ensure():
-	"""Restore the generated trend tags if a config scan removed them between ticks."""
+	"""Make the trend tags where the shipped tag resources are missing (an older config)."""
 	if not _state['ready']:
 		_users()
 	if not system.tag.exists(path(PROVIDERS[-1], LINES[-1], SIGNALS[-1][0])):
 		system.tag.configure(ROOT[:ROOT.index(']') + 1], [{'name': ROOT.split(']')[1], 'tagType': 'Folder',
-			'tags': [_tags(p) for p in PROVIDERS] + [{'name': '_LiveSince', 'tagType': 'AtomicTag',
-			'valueSource': 'memory', 'dataType': 'DateTime',
-			'documentation': 'When the live feed first wrote these tags: backfill() stops here.'}]}], 'm')
+			'tags': [_tags(p) for p in PROVIDERS] + [dict(LIVE_SINCE_TAG)]}], 'm')
 		# The live signal shares the same generated folder and has its own timer.
 		_state['live'] = False
 		LOG.info('Created %s for %s' % (ROOT, ', '.join(PROVIDERS)))
@@ -771,6 +776,11 @@ def startFastBackfill(days=7):
 LIVE_FOLDER = 'Live'
 LIVE_NAME = 'Signal200ms'
 LIVE_PATH = '%s/Timescale/%s/%s' % (ROOT, LIVE_FOLDER, LIVE_NAME)
+# Shipped as a resource too (see LINE_DOC).
+LIVE_TAG = {'name': 'Signal200ms', 'tagType': 'AtomicTag', 'valueSource': 'memory', 'dataType': 'Float8',
+	'historyEnabled': False,
+	'engUnit': '%', 'formatString': '0.00', 'tooltip': 'Simulated signal, a new value every 200 ms',
+	'documentation': 'Simulated: a slow wave with a fast ripple, written every 200 ms by the LiveSignal timer.'}
 
 
 def ensureLive():
@@ -779,11 +789,8 @@ def ensureLive():
 	# (Merged on every script load, so a change of these properties reaches an existing tag:
 	# history is switched off on a tag that was made while it still stored its values.)
 	created = not system.tag.exists(LIVE_PATH)
-	system.tag.configure('%s/Timescale' % ROOT, [{'name': LIVE_FOLDER, 'tagType': 'Folder', 'tags': [
-		{'name': LIVE_NAME, 'tagType': 'AtomicTag', 'valueSource': 'memory', 'dataType': 'Float8',
-		'historyEnabled': False,
-		'engUnit': '%', 'formatString': '0.00', 'tooltip': 'Simulated signal, a new value every 200 ms',
-		'documentation': 'Simulated: a slow wave with a fast ripple, written every 200 ms by the LiveSignal timer.'}]}], 'm')
+	system.tag.configure('%s/Timescale' % ROOT, [{'name': LIVE_FOLDER, 'tagType': 'Folder',
+		'tags': [dict(LIVE_TAG)]}], 'm')
 	if created:
 		LOG.info('Created %s' % LIVE_PATH)
 	_state['live'] = True
