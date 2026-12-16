@@ -63,10 +63,19 @@ assert 'props.boundPens' not in trend['propConfig']
 definitions = {}
 for i, pen in enumerate(trend['props']['boundPens']):
     definitions[pen['id']] = pen
-    for field in ('data', 'start', 'end'):
+    for field in ('name', 'data', 'start', 'end'):
         path = trend['propConfig']['props.boundPens[%d].%s' % (i, field)]['binding']['config']['path']
-        assert path == 'view.custom.plot.' + ('pens.%s.data' % pen['id'] if field == 'data' else field)
+        assert path == 'view.custom.plot.' + ('pens.%s.%s' % (pen['id'], field) if field in ('name', 'data') else field)
 assert set(definitions) == set(history) == set(by_id.values())
+# The chart follows the equipment even when a link keeps the same pen references.
+for dryer, series in [('D-02', history), ('D-01', plot(drying['load'](3, 1, False, False, False), 'batch'))]:
+    prefix = '[default]Drying/%s/' % dryer
+    names = [series[key]['name'] for key in definitions]
+    assert len(set(names)) == 10
+    assert all(name.startswith(prefix) and not any(c.isspace() for c in name) for name in names)
+    assert series['temperature']['name'] == prefix + 'Temp/PV'
+    assert series['setpoint']['name'] == prefix + 'Temp/SP'
+    assert series['flow']['name'] == prefix + 'AirFlow/PV'
 levels = {p['ref']: by_id[p['limits']['pens']['hi']] for p in limits['pens'] if 'limits' in p}
 assert levels == {'temperature': 'temp_hi', 'humidity': 'rh_hi'}
 for signal, level in levels.items():

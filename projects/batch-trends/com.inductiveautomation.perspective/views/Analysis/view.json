@@ -1870,7 +1870,7 @@
               "boundPens": [
                 {
                   "id": "temperature",
-                  "name": "Temperature",
+                  "name": "",
                   "data": [],
                   "unit": "°C",
                   "color": "#cc4e30",
@@ -1880,7 +1880,7 @@
                 },
                 {
                   "id": "setpoint",
-                  "name": "Setpoint",
+                  "name": "",
                   "data": [],
                   "unit": "°C",
                   "color": "#586984",
@@ -1889,7 +1889,7 @@
                 },
                 {
                   "id": "flow",
-                  "name": "Air flow",
+                  "name": "",
                   "data": [],
                   "unit": "m³/h",
                   "color": "#1768c4",
@@ -1898,7 +1898,7 @@
                 },
                 {
                   "id": "humidity",
-                  "name": "Humidity",
+                  "name": "",
                   "data": [],
                   "unit": "% RH",
                   "color": "#008477",
@@ -1908,42 +1908,42 @@
                 },
                 {
                   "id": "Step",
-                  "name": "Step",
+                  "name": "",
                   "data": [],
                   "discrete": true,
                   "states": {}
                 },
                 {
                   "id": "Operation",
-                  "name": "Operation",
+                  "name": "",
                   "data": [],
                   "discrete": true,
                   "states": {}
                 },
                 {
                   "id": "Batch",
-                  "name": "Batch",
+                  "name": "",
                   "data": [],
                   "discrete": true,
                   "states": {}
                 },
                 {
                   "id": "Campaign",
-                  "name": "Campaign",
+                  "name": "",
                   "data": [],
                   "discrete": true,
                   "states": {}
                 },
                 {
                   "id": "temp_hi",
-                  "name": "Recipe temperature",
+                  "name": "",
                   "unit": "°C",
                   "visible": false,
                   "data": []
                 },
                 {
                   "id": "rh_hi",
-                  "name": "Recipe humidity",
+                  "name": "",
                   "unit": "% RH",
                   "visible": false,
                   "data": []
@@ -2042,6 +2042,14 @@
                   ]
                 }
               },
+              "props.boundPens[0].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.temperature.name"
+                  }
+                }
+              },
               "props.boundPens[0].data": {
                 "binding": {
                   "type": "property",
@@ -2074,6 +2082,14 @@
                   }
                 }
               },
+              "props.boundPens[1].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.setpoint.name"
+                  }
+                }
+              },
               "props.boundPens[1].data": {
                 "binding": {
                   "type": "property",
@@ -2098,6 +2114,14 @@
                   }
                 }
               },
+              "props.boundPens[2].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.flow.name"
+                  }
+                }
+              },
               "props.boundPens[2].data": {
                 "binding": {
                   "type": "property",
@@ -2119,6 +2143,14 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[3].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.humidity.name"
                   }
                 }
               },
@@ -2154,6 +2186,14 @@
                   }
                 }
               },
+              "props.boundPens[4].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Step.name"
+                  }
+                }
+              },
               "props.boundPens[4].data": {
                 "binding": {
                   "type": "property",
@@ -2183,6 +2223,14 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[5].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Operation.name"
                   }
                 }
               },
@@ -2218,6 +2266,14 @@
                   }
                 }
               },
+              "props.boundPens[6].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Batch.name"
+                  }
+                }
+              },
               "props.boundPens[6].data": {
                 "binding": {
                   "type": "property",
@@ -2247,6 +2303,14 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[7].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.Campaign.name"
                   }
                 }
               },
@@ -2282,6 +2346,14 @@
                   }
                 }
               },
+              "props.boundPens[8].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.temp_hi.name"
+                  }
+                }
+              },
               "props.boundPens[8].data": {
                 "binding": {
                   "type": "property",
@@ -2303,6 +2375,14 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.plot.end"
+                  }
+                }
+              },
+              "props.boundPens[9].name": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.plot.pens.rh_hi.name"
                   }
                 }
               },

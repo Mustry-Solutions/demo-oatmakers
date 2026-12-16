@@ -7,7 +7,7 @@
         "running": true
       },
       "powerchartultra": {
-        "version": "1.4.0",
+        "version": "1.5.0",
         "status": "Installed",
         "running": true
       },
@@ -57,7 +57,7 @@
         "transforms": [
           {
             "type": "script",
-            "code": "\tfrom java.lang import Throwable\n\tmodules = {\"perspectiveComponents\": [\"com.mustrysolutions.perspective.components\", \"0.10.0\"], \"powerchartultra\": [\"com.mustrysolutions.powerchartultra\", \"1.4.0\"], \"timescaledb\": [\"com.mustrysolutions.timescaledb\", \"1.0.22\"], \"notify\": [\"com.mustrysolutions.notify\", \"0.2.0\"], \"observability\": [\"com.mustrysolutions.observability\", \"0.10.0\"], \"nats\": [\"com.mustrysolutions.nats\", \"1.0.0-rc.1\"], \"amqp\": [\"com.mustrysolutions.amqp\", \"1.0.2\"], \"secrets\": [\"com.mustrysolutions.secrets\", \"0.4.0\"]}\n\tfound = {}\n\ttry:\n\t\tdata = system.util.getModules()\n\t\tcolumns = list(data.getColumnNames())\n\t\tfor row in range(data.getRowCount()):\n\t\t\tfound[str(data.getValueAt(row, \"Id\"))] = dict((c, data.getValueAt(row, c)) for c in columns)\n\texcept (Exception, Throwable):\n\t\treturn dict((k, {\"version\": v, \"status\": \"Installed\", \"running\": True}) for k, (i, v) in modules.items())\n\tresult = {}\n\tfor k, (i, shipped) in modules.items():\n\t\tmodule = found.get(i)\n\t\tif module is None:\n\t\t\tresult[k] = {\"version\": shipped, \"status\": \"Not installed\", \"running\": False}\n\t\t\tcontinue\n\t\tstate = str(module.get(\"State\") or \"\")\n\t\trunning = state.upper() in (\"\", \"ACTIVE\", \"RUNNING\")\n\t\tresult[k] = {\"version\": str(module.get(\"Version\") or shipped), \"status\": \"Running\" if running else state.capitalize(), \"running\": running}\n\treturn result"
+            "code": "\tfrom java.lang import Throwable\n\tmodules = {\"perspectiveComponents\": [\"com.mustrysolutions.perspective.components\", \"0.10.0\"], \"powerchartultra\": [\"com.mustrysolutions.powerchartultra\", \"1.5.0\"], \"timescaledb\": [\"com.mustrysolutions.timescaledb\", \"1.0.22\"], \"notify\": [\"com.mustrysolutions.notify\", \"0.2.0\"], \"observability\": [\"com.mustrysolutions.observability\", \"0.10.0\"], \"nats\": [\"com.mustrysolutions.nats\", \"1.0.0-rc.1\"], \"amqp\": [\"com.mustrysolutions.amqp\", \"1.0.2\"], \"secrets\": [\"com.mustrysolutions.secrets\", \"0.4.0\"]}\n\tfound = {}\n\ttry:\n\t\tdata = system.util.getModules()\n\t\tcolumns = list(data.getColumnNames())\n\t\tfor row in range(data.getRowCount()):\n\t\t\tfound[str(data.getValueAt(row, \"Id\"))] = dict((c, data.getValueAt(row, c)) for c in columns)\n\texcept (Exception, Throwable):\n\t\treturn dict((k, {\"version\": v, \"status\": \"Installed\", \"running\": True}) for k, (i, v) in modules.items())\n\tresult = {}\n\tfor k, (i, shipped) in modules.items():\n\t\tmodule = found.get(i)\n\t\tif module is None:\n\t\t\tresult[k] = {\"version\": shipped, \"status\": \"Not installed\", \"running\": False}\n\t\t\tcontinue\n\t\tstate = str(module.get(\"State\") or \"\")\n\t\trunning = state.upper() in (\"\", \"ACTIVE\", \"RUNNING\")\n\t\tresult[k] = {\"version\": str(module.get(\"Version\") or shipped), \"status\": \"Running\" if running else state.capitalize(), \"running\": running}\n\treturn result"
           }
         ]
       }
