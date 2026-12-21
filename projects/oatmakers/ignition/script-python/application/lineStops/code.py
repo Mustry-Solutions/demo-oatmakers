@@ -22,36 +22,54 @@ def _path(line, name):
 # The tags record one row per minute at most. Before they existed, and while
 # the gateway was down, the minute samples of the simulation fill the gaps, so
 # the history reaches back HISTORY_DAYS from the first start.
-_BACKFILL = """INSERT INTO tsdb_data (time, tag_id, value_double, value_string, quality)
-SELECT m.ms, t.id,
- CASE t.name WHEN 'SpeedPct' THEN round(s.total_kg / l.nominal_kg_min * 100, 3) WHEN 'Temperature' THEN s.temperature END,
- CASE t.name WHEN 'Producing' THEN CASE WHEN s.total_kg > 0 THEN 'true' ELSE 'false' END END,
- 192
-FROM (SELECT te.id, split_part(te.tag_path, '/', 3) AS name, substr(split_part(te.tag_path, '/', 2), 5)::integer AS line
+# tsdb_data has the SQL Tag Historian layout of the TimescaleDB Historian 1.0.x
+# (migration 000007): each value goes to the column of its tag's data type
+# (0 Integer, 4 Boolean as 0/1 in intvalue; Float and unknown in floatvalue).
+_BACKFILL = """INSERT INTO tsdb_data (tagid, intvalue, floatvalue, dataintegrity, t_stamp)
+SELECT t.id,
+ CASE WHEN t.data_type IN (0, 4) THEN round(v.value)::bigint END,
+ CASE WHEN t.data_type IN (0, 4) THEN NULL ELSE v.value END,
+ 192, m.ms
+FROM (SELECT te.id, te.data_type, split_part(te.tag_path, '/', 3) AS name, substr(split_part(te.tag_path, '/', 2), 5)::integer AS line
 	FROM tsdb_te te JOIN tsdb_drv d ON d.id = te.driver_id
 	WHERE d.provider = 'default' AND te.retired IS NULL
 	AND te.tag_path ~ '^OatmakersDemo/Line[123]/(SpeedPct|Temperature|Producing)$') t
 JOIN oat_demo.sample s ON s.line_id = t.line
 JOIN oat_demo.line l ON l.id = s.line_id
 CROSS JOIN LATERAL (SELECT (extract(epoch FROM s.at) * 1000)::bigint AS ms) m
+CROSS JOIN LATERAL (SELECT (CASE t.name
+	WHEN 'SpeedPct' THEN round(s.total_kg / l.nominal_kg_min * 100, 3)
+	WHEN 'Temperature' THEN s.temperature
+	WHEN 'Producing' THEN CASE WHEN s.total_kg > 0 THEN 1 ELSE 0 END
+ END)::double precision AS value) v
 WHERE s.at >= greatest(now() - make_interval(days => ?), to_timestamp(? / 1000.0))
 AND s.at < now() - interval '2 minutes'
-AND NOT EXISTS (SELECT 1 FROM tsdb_data x WHERE x.tag_id = t.id AND x.time > m.ms - 60000 AND x.time < m.ms + 60000)"""
+AND NOT EXISTS (SELECT 1 FROM tsdb_data x WHERE x.tagid = t.id AND x.t_stamp > m.ms - 60000 AND x.t_stamp < m.ms + 60000)"""
 _checkedTo = [0]
+_lastError = [None]
 
 
 def backfillHistory():
 	"""Fill the line tags' history gaps from the minute samples. Called every minute."""
+	logger = system.util.getLogger('Oatmakers.LineStops')
 	try:
 		since = max(0, _checkedTo[0] - 15 * 60 * 1000)
 		now = system.date.toMillis(system.date.now())
 		inserted = system.db.runPrepUpdate(_BACKFILL, [HISTORY_DAYS, since], application.demo.DATABASE)
 		_checkedTo[0] = now
+		_lastError[0] = None
 		if inserted:
-			system.util.getLogger('Oatmakers.LineStops').info('Filled {0} history rows from the minute samples'.format(inserted))
+			logger.info('Filled {0} history rows from the minute samples'.format(inserted))
 	except (Exception, JavaException) as exc:
-		# The historian creates its tables when the first tag records; until then there is nothing to fill.
-		system.util.getLogger('Oatmakers.LineStops').debug('History backfill skipped: {0}'.format(exc))
+		# Until the historian creates its tables (when the first tag records) there is nothing
+		# to fill. Any error is logged once as a warning, so a broken statement does not stay
+		# hidden, and again only when it changes.
+		message = str(exc)
+		if message != _lastError[0]:
+			_lastError[0] = message
+			logger.warn('History backfill skipped: {0}'.format(message))
+		else:
+			logger.debug('History backfill skipped: {0}'.format(message))
 
 
 def stopPeriods(samples, end):
