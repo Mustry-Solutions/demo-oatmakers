@@ -653,6 +653,10 @@ body:has(.psc-Theme\\/HelloKitty) .pcu {
 .psc-Theme\\/HelloKitty .psc-Demo\\/Filters > *,.psc-Theme\\/HelloKitty .psc-Demo\\/Workspace > * { max-width:100%; min-width:0; }
 .psc-Theme\\/HelloKitty .psc-Demo\\/Workspace { flex-wrap:wrap; }
 @media(max-width:650px) { .psc-Theme\\/HelloKitty.psc-Demo\\/Page { padding:14px; } .psc-Theme\\/HelloKitty .psc-Demo\\/PageTitle { font-size:23px; } .psc-Theme\\/HelloKitty .psc-Demo\\/DemoBadge { font-size:10px; } }
+/* Perspective drops transition and transform from style classes, so the
+   Observatory button's hover lift lives here. */
+.psc-Showcase\\/SignalButton { transition:all 180ms ease; }
+.psc-Showcase\\/SignalButton:hover { transform:translate(-2px,-2px); }
 '''
 p=P/'stylesheet';(p/'stylesheet.css').write_text(css+SCADA_CSS+mustry.MUSTRY_CSS+modules.module_css()+showcase.SHOWCASE_CSS);resource(p,['stylesheet.css'])
 print('Built operational screens with Mustry UI, drill-down SCADA and range-controlled history.')

@@ -1,8 +1,9 @@
 # PR validation: two jobs on every pull request into main.
 #
-#   Lint           iglint on every project and on the gateway resources in
-#                  services/, with the rules in iglint.toml. iglint parses
-#                  every file, so broken JSON fails here too.
+#   Lint           ignition-lint on every project and on the gateway
+#                  resources in services/, with the rules in
+#                  ignition-lint.toml. ignition-lint parses every file, so
+#                  broken JSON fails here too.
 #   Deploy safety  what would break or endanger a production deploy: every
 #                  release.yaml pin is an existing tag on main, the gateway
 #                  identity stays out of the payload, the module manifest
@@ -36,22 +37,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: iglint (projects)
+      - name: ignition-lint (projects)
         run: |
           set -euo pipefail
-          pip install iglint==0.1.0
-          iglint check --output-format github projects/*/
+          pip install ignition-lint==0.4.0
+          ignition-lint check --output-format github projects/*/
 
 
-      - name: iglint (gateway resources)
+      - name: ignition-lint (gateway resources)
         if: always()
         # Tags, UDTs, tag groups and the other gateway resources, checked
         # against the projects that use them.
         run: |
           set -euo pipefail
           [ -d services ] || { echo "No services/, skipping."; exit 0; }
-          pip install iglint==0.1.0
-          iglint check --output-format github services
+          pip install ignition-lint==0.4.0
+          ignition-lint check --output-format github services
 
   deploy-safety:
     name: Deploy safety

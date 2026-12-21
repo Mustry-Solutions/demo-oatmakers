@@ -1,7 +1,7 @@
-# iglint configuration for every project in this repo: the course's lint
-# config, the same as in labs 03-06. iglint finds this file from the path it
-# lints, so it works from any directory.
-# Rules: https://iglint.mustrysolutions.com/
+# ignition-lint configuration for every project in this repo: the course's lint
+# config, the same as in labs 03-06. ignition-lint finds this file from the
+# path it lints, so it works from any directory.
+# Rules: https://ignition-lint.mustrysolutions.com/
 
 # Opt-in rules on top of the defaults: naming conventions and brittle
 # `../` / getParent() navigation of the component tree.

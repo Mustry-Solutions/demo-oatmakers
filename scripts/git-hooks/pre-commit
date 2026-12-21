@@ -8,32 +8,32 @@
 #
 # Files with real edits are never touched.
 #
-# 2. Run iglint, with the same version and iglint.toml as CI, on every project
-# the commit touches. The first run installs iglint into a virtualenv next to
-# the git hooks, shared by all worktrees.
+# 2. Run ignition-lint, with the same version and ignition-lint.toml as CI, on
+# every project the commit touches. The first run installs ignition-lint into a
+# virtualenv next to the git hooks, shared by all worktrees.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 "$root/scripts/clean-ignition-resource-churn.sh" --apply
 
-IGLINT_VERSION=0.1.0
+IGNITION_LINT_VERSION=0.4.0
 projects=$(git diff --cached --name-only --diff-filter=ACMR -- projects/ | cut -d/ -f2 | sort -u)
 [ -n "$projects" ] || exit 0
 
-venv="$(git rev-parse --git-common-dir)/iglint-venv"
-iglint="$venv/bin/iglint"
-if ! "$iglint" --version 2>/dev/null | grep -q "$IGLINT_VERSION"; then
-  echo "pre-commit: installing iglint $IGLINT_VERSION into $venv" >&2
+venv="$(git rev-parse --git-common-dir)/ignition-lint-venv"
+lint="$venv/bin/ignition-lint"
+if ! "$lint" --version 2>/dev/null | grep -q "$IGNITION_LINT_VERSION"; then
+  echo "pre-commit: installing ignition-lint $IGNITION_LINT_VERSION into $venv" >&2
   python3 -m venv "$venv"
-  "$venv/bin/pip" install --quiet "iglint==$IGLINT_VERSION"
+  "$venv/bin/pip" install --quiet "ignition-lint==$IGNITION_LINT_VERSION"
 fi
 
 status=0
 for project in $projects; do
   [ -d "$root/projects/$project" ] || continue
-  "$iglint" check "$root/projects/$project" || status=1
+  "$lint" check "$root/projects/$project" || status=1
 done
 if [ "$status" -ne 0 ]; then
-  echo "pre-commit: iglint found problems. Fix them (or the generator that wrote them) and commit again." >&2
+  echo "pre-commit: ignition-lint found problems. Fix them (or the generator that wrote them) and commit again." >&2
 fi
 exit "$status"

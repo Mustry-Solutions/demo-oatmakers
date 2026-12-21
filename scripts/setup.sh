@@ -66,8 +66,8 @@ echo "================================"
 #   The pre-commit hook then reverts junk-only rewrites so they cannot be
 #   committed. Hiding alone is not enough: an empty diff does not mean the
 #   file on disk is unchanged.
-#   The same hook runs iglint (the CI version and iglint.toml) on every
-#   project the commit touches.
+#   The same hook runs ignition-lint (the CI version and ignition-lint.toml)
+#   on every project the commit touches.
 #
 # Both settings live in the .git config that every worktree of this clone
 # shares, so they use paths relative to the working tree: git resolves them in

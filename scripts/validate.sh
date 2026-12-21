@@ -12,7 +12,7 @@
 #   6. The demo: generated views match tools/demo/build_views.py, resources,
 #      routes and embedded scripts are valid.
 #   7. actionlint on .github/workflows/ (only if actionlint is installed).
-#   8. iglint on projects/ and services/ (only if iglint is installed).
+#   8. ignition-lint on projects/ and services/ (only if it is installed).
 #
 # Exits non-zero if any check fails. No Ignition or Docker needed. (CI also
 # runs the demo's database tests against a disposable database.)
@@ -221,16 +221,16 @@ else
   echo -e "  ${YELLOW}skipped${NC} — actionlint not installed (CI runs it; install from https://github.com/rhysd/actionlint)"
 fi
 
-# 8. iglint (optional) ----------------------------------------------------------
-echo "→ iglint (projects/, services/)"
-if command -v iglint > /dev/null 2>&1; then
-  if iglint check projects services; then
+# 8. ignition-lint (optional) ---------------------------------------------------
+echo "→ ignition-lint (projects/, services/)"
+if command -v ignition-lint > /dev/null 2>&1; then
+  if ignition-lint check projects services; then
     echo -e "  ${GREEN}ok${NC}"
   else
     rc=1
   fi
 else
-  echo -e "  ${YELLOW}skipped${NC} — iglint not installed (CI runs it; pip install iglint==0.1.0)"
+  echo -e "  ${YELLOW}skipped${NC} — ignition-lint not installed (CI runs it; pip install ignition-lint==0.4.0)"
 fi
 
 echo ""
