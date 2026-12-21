@@ -100,8 +100,8 @@ After changing resources:
 ```sh
 scripts/scan.sh
 scripts/validate.sh
-# pip install iglint==0.1.0
-iglint check
+# pip install ignition-lint==0.4.0
+ignition-lint check
 python3 tests/demo/test_database.py
 python3 tests/demo/test_records.py
 python3 tests/test_deploy_payload.py

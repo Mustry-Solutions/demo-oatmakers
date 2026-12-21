@@ -60,7 +60,7 @@ container starts at boot); `scripts/reset-trial.sh` is the manual fallback. Stop
 
 ## How a change reaches production
 
-1. Change it locally, open a PR. The `Lint` (iglint) and `Deploy safety`
+1. Change it locally, open a PR. The `Lint` (ignition-lint) and `Deploy safety`
    checks must be green; merging deploys nothing.
 2. Tag the merged commit: `git tag <project>@vX.Y.Z && git push origin <project>@vX.Y.Z`
    (the next free version: `git fetch --tags && git tag -l '<project>@*'`).
