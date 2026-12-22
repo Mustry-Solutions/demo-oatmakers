@@ -1,6 +1,6 @@
 """Line stops: speed, temperature and production from the line tags' history."""
 import time
-from java.lang import Exception as JavaException
+from java.lang import Exception as JavaException, Throwable
 from java.util.concurrent.locks import ReentrantLock
 
 TAG_ROOT = '[default]OatmakersDemo'
@@ -25,15 +25,28 @@ def _path(line, name):
 # tsdb_data has the SQL Tag Historian layout of the TimescaleDB Historian 1.0.x
 # (migration 000007): each value goes to the column of its tag's data type
 # (0 Integer, 4 Boolean as 0/1 in intvalue; Float and unknown in floatvalue).
-_BACKFILL = """INSERT INTO tsdb_data (tagid, intvalue, floatvalue, dataintegrity, t_stamp)
+#
+# A sample is a gap when its tag has no row less than a minute from it. The
+# samples lie on whole minutes, so that row lies in the sample's minute, or in
+# the minute before but not on its first millisecond: `covered` lists those
+# minutes per tag from the rows of the window alone, and the check is an
+# equality the planner hashes. Comparing each sample with the tag's rows by
+# time range instead compared it with every row the tag ever had, which took
+# minutes on production's history and hit the connection's 90 s socket timeout.
+_BACKFILL = """WITH t AS (SELECT te.id, te.data_type, split_part(te.tag_path, '/', 3) AS name, substr(split_part(te.tag_path, '/', 2), 5)::integer AS line
+	FROM tsdb_te te JOIN tsdb_drv d ON d.id = te.driver_id
+	WHERE d.provider = 'default' AND te.retired IS NULL
+	AND te.tag_path ~ '^OatmakersDemo/Line[123]/(SpeedPct|Temperature|Producing)$'),
+covered AS (SELECT DISTINCT x.tagid, c.minute
+	FROM tsdb_data x
+	CROSS JOIN LATERAL (VALUES (x.t_stamp / 60000), (CASE WHEN x.t_stamp % 60000 <> 0 THEN x.t_stamp / 60000 + 1 END)) c(minute)
+	WHERE x.tagid IN (SELECT id FROM t) AND x.t_stamp > ? - 60000 AND c.minute IS NOT NULL)
+INSERT INTO tsdb_data (tagid, intvalue, floatvalue, dataintegrity, t_stamp)
 SELECT t.id,
  CASE WHEN t.data_type IN (0, 4) THEN round(v.value)::bigint END,
  CASE WHEN t.data_type IN (0, 4) THEN NULL ELSE v.value END,
  192, m.ms
-FROM (SELECT te.id, te.data_type, split_part(te.tag_path, '/', 3) AS name, substr(split_part(te.tag_path, '/', 2), 5)::integer AS line
-	FROM tsdb_te te JOIN tsdb_drv d ON d.id = te.driver_id
-	WHERE d.provider = 'default' AND te.retired IS NULL
-	AND te.tag_path ~ '^OatmakersDemo/Line[123]/(SpeedPct|Temperature|Producing)$') t
+FROM t
 JOIN oat_demo.sample s ON s.line_id = t.line
 JOIN oat_demo.line l ON l.id = s.line_id
 CROSS JOIN LATERAL (SELECT (extract(epoch FROM s.at) * 1000)::bigint AS ms) m
@@ -42,32 +55,42 @@ CROSS JOIN LATERAL (SELECT (CASE t.name
 	WHEN 'Temperature' THEN s.temperature
 	WHEN 'Producing' THEN CASE WHEN s.total_kg > 0 THEN 1 ELSE 0 END
  END)::double precision AS value) v
-WHERE s.at >= greatest(now() - make_interval(days => ?), to_timestamp(? / 1000.0))
+WHERE s.at >= to_timestamp(? / 1000.0)
 AND s.at < now() - interval '2 minutes'
-AND NOT EXISTS (SELECT 1 FROM tsdb_data x WHERE x.tagid = t.id AND x.t_stamp > m.ms - 60000 AND x.t_stamp < m.ms + 60000)"""
+AND NOT EXISTS (SELECT 1 FROM covered c WHERE c.tagid = t.id AND c.minute = m.ms / 60000)"""
 _checkedTo = [0]
 _lastError = [None]
+
+
+def _rootCause(exc):
+	"""The innermost cause of a Java exception (say the PSQLException under system.db's), else exc."""
+	while isinstance(exc, Throwable) and exc.getCause() is not None and exc.getCause() is not exc:
+		exc = exc.getCause()
+	return exc
 
 
 def backfillHistory():
 	"""Fill the line tags' history gaps from the minute samples. Called every minute."""
 	logger = system.util.getLogger('Oatmakers.LineStops')
 	try:
-		since = max(0, _checkedTo[0] - 15 * 60 * 1000)
 		now = system.date.toMillis(system.date.now())
-		inserted = system.db.runPrepUpdate(_BACKFILL, [HISTORY_DAYS, since], application.demo.DATABASE)
+		since = max(now - HISTORY_DAYS * 24 * 3600 * 1000, _checkedTo[0] - 15 * 60 * 1000)
+		inserted = system.db.runPrepUpdate(_BACKFILL, [since, since], application.demo.DATABASE)
 		_checkedTo[0] = now
 		_lastError[0] = None
 		if inserted:
 			logger.info('Filled {0} history rows from the minute samples'.format(inserted))
 	except (Exception, JavaException) as exc:
 		# Until the historian creates its tables (when the first tag records) there is nothing
-		# to fill. Any error is logged once as a warning, so a broken statement does not stay
-		# hidden, and again only when it changes.
-		message = str(exc)
+		# to fill. Any error is logged once as a warning with its cause and stack trace, so a
+		# broken statement does not stay hidden, and again only when its cause changes.
+		message = str(_rootCause(exc))
 		if message != _lastError[0]:
 			_lastError[0] = message
-			logger.warn('History backfill skipped: {0}'.format(message))
+			if isinstance(exc, Throwable):
+				logger.warn('History backfill skipped: {0}'.format(message), exc)
+			else:
+				logger.warn('History backfill skipped: {0}'.format(message))
 		else:
 			logger.debug('History backfill skipped: {0}'.format(message))
 
