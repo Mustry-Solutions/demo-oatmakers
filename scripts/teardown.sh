@@ -54,9 +54,16 @@ if [ "$REMOVE_VOLUMES" = "true" ]; then
   # Wiping the gateway volume means commissioning runs again on the next
   # boot, and leftover identity files would make it create a temp_N profile
   # instead of temp. Remove them so setup.sh's first-boot flow starts clean.
+  # Only the profiles git does not track: user-source/oncall is part of the
+  # repository (the alarm pipeline's notification user) and stays.
   IG=services/config/resources/core/ignition
-  rm -rf "$IG/user-source" "$IG/identity-provider" \
-         services/config/resources/.resources
+  for profile in "$IG"/user-source/* "$IG"/identity-provider/*; do
+    [[ -e "$profile" ]] || continue
+    if [[ -z "$(git ls-files -- "$profile" 2>/dev/null)" ]]; then
+      rm -rf "$profile"
+    fi
+  done
+  rm -rf services/config/resources/.resources
 else
   echo -e "${GREEN}Stopping stack (volumes retained)...${NC}"
   docker compose --profile test down
