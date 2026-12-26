@@ -8,7 +8,7 @@ Anyone who opens the public demo can press Run, on the gateway that serves the d
   all. With PostgreSQL the SQL Historian also loads them all for a trend, and averages them in the
   gateway: over 7 days that ran a gateway out of memory. Such a read is left out and the page says
   so. TimescaleDB averages in the database, from its rollups, so its trends have no such limit.
-- What the historians hold comes from the database's own statistics, not from reading it.
+- What the historians hold is counted in the database, not read into the gateway.
 - One run at a time, COOLDOWN between runs, and a slow read is repeated less often (BUDGET).
 """
 import threading
@@ -145,14 +145,17 @@ def measure(case, end):
 _TIMESCALE_STORED = """SELECT hypertable_size('historian_ts.tsdb_data')
 	+ COALESCE((SELECT sum(hypertable_size(format('%I.%I', materialization_hypertable_schema, materialization_hypertable_name)::regclass))
 		FROM timescaledb_information.continuous_aggregates WHERE view_schema = 'historian_ts'), 0),
-	approximate_row_count('historian_ts.tsdb_data')"""
-_SQL_STORED = """SELECT COALESCE(sum(pg_total_relation_size(c.oid)), 0), COALESCE(sum(greatest(c.reltuples, 0)), 0)::bigint
+	(SELECT count(*) FROM historian_ts.tsdb_data)"""
+# A table per month: query_to_xml() counts each of them.
+_SQL_STORED = """SELECT COALESCE(sum(pg_total_relation_size(c.oid)), 0), COALESCE(sum((xpath('/row/n/text()',
+		query_to_xml(format('SELECT count(*) AS n FROM %I.%I', n.nspname, c.relname), false, true, '')))[1]::text::bigint), 0)
 	FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 	WHERE n.nspname = 'historian_sql' AND c.relkind = 'r' AND c.relname LIKE 'sqlt_data_%'"""
 
 
 def stored():
-	"""Bytes on disk (indexes, and TimescaleDB's rollups, included) and about how many values they hold."""
+	"""Bytes on disk (indexes, and TimescaleDB's rollups, included) and how many values they hold. Counted, once a run:
+	the database's own estimate for a compressed hypertable can be far off."""
 	out = {}
 	for provider, sql in (('Timescale', _TIMESCALE_STORED), ('SQL', _SQL_STORED)):
 		row = system.db.runPrepQuery(sql, [], DB)
@@ -345,7 +348,7 @@ def _tiles(results, size):
 
 
 def _perMillion(held):
-	"""Bytes per million values in both, or None where the database has no row estimate yet."""
+	"""Bytes per million values in both, or None where one is still empty."""
 	if not held or not all(held[p]['values'] and held[p]['bytes'] for p in PROVIDERS):
 		return None
 	return dict((p, held[p]['bytes'] * 1e6 / held[p]['values']) for p in PROVIDERS)
