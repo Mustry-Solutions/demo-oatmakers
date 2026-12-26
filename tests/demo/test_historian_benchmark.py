@@ -62,7 +62,7 @@ def read(kind, tags, start, end):
 
 def query(sql, args, database):
     assert database == 'OatmakersDemo'
-    if 'count(*)' in sql:
+    if 'tag_path' in sql:
         assert args[2].startswith('Historians/Timescale/Line1/Temperature')
         return Data([[(args[1] - args[0]) // 1000 * len(args[2].split(','))]])
     if 'hypertable_size' in sql:
