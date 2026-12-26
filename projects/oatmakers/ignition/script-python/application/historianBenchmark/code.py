@@ -154,8 +154,8 @@ _SQL_STORED = """SELECT COALESCE(sum(pg_total_relation_size(c.oid)), 0), COALESC
 
 
 def stored():
-	"""Bytes on disk (indexes, and TimescaleDB's rollups, included) and how many values they hold. Counted, once a run:
-	the database's own estimate for a compressed hypertable can be far off."""
+	"""Bytes on disk (indexes, and TimescaleDB's rollups, included) and how many values they hold, counted. TimescaleDB
+	holds more: the OatMill SCADA tags are stored there only. So compare the space per value, not the totals."""
 	out = {}
 	for provider, sql in (('Timescale', _TIMESCALE_STORED), ('SQL', _SQL_STORED)):
 		row = system.db.runPrepQuery(sql, [], DB)
@@ -418,7 +418,8 @@ def page():
 		held = report['stored']
 		out['disk'] = [_bars('Per million', 'values', [size[p] for p in PROVIDERS], _bytes, max(size.values()),
 			_verdict(size['Timescale'], size['SQL'], 'smaller'))]
-		out['held'] = 'TimescaleDB holds %s values in %s, its rollups included. The SQL Historian holds %s values in %s.' % (
+		out['held'] = ('TimescaleDB holds %s values in %s, its rollups included. The SQL Historian holds %s '
+			'values in %s. This demo stores its SCADA tags in TimescaleDB only, so the bars compare the space per million values.') % (
 			_count(held['Timescale']['values']), _bytes(held['Timescale']['bytes']),
 			_count(held['SQL']['values']), _bytes(held['SQL']['bytes']))
 	out['table'] = _table(report)
