@@ -1751,7 +1751,7 @@
                       "name": "Link1"
                     },
                     "props": {
-                      "text": "Historian speed",
+                      "text": "Historian benchmark",
                       "style": {
                         "classes": "Demo/QuietButton",
                         "whiteSpace": "nowrap"

@@ -104,6 +104,7 @@ scripts/validate.sh
 ignition-lint check
 python3 tests/demo/test_database.py
 python3 tests/demo/test_records.py
+python3 tests/demo/test_historian_benchmark.py
 python3 tests/test_deploy_payload.py
 ```
 

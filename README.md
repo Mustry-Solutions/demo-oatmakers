@@ -92,6 +92,7 @@ python3 tools/demo/check_generated.py   # generated views match tools/demo/build
 python3 tools/demo/validate.py
 python3 tests/demo/test_view_startup.py
 python3 tests/demo/test_records.py
+python3 tests/demo/test_historian_benchmark.py
 python3 tests/demo/test_notify.py
 python3 tests/demo/test_links.py
 python3 tests/demo/test_telemetry.py

@@ -1,21 +1,22 @@
 {
   "custom": {},
   "params": {
-    "range": "",
-    "read": "",
+    "label": "",
+    "sub": "",
     "tsText": "",
     "sqlText": "",
     "tsPct": 0,
     "sqlPct": 0,
-    "verdict": "",
-    "rows": ""
+    "tsTip": "",
+    "sqlTip": "",
+    "verdict": ""
   },
   "propConfig": {
-    "params.range": {
+    "params.label": {
       "paramDirection": "input",
       "persistent": true
     },
-    "params.read": {
+    "params.sub": {
       "paramDirection": "input",
       "persistent": true
     },
@@ -35,19 +36,23 @@
       "paramDirection": "input",
       "persistent": true
     },
-    "params.verdict": {
+    "params.tsTip": {
       "paramDirection": "input",
       "persistent": true
     },
-    "params.rows": {
+    "params.sqlTip": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.verdict": {
       "paramDirection": "input",
       "persistent": true
     }
   },
   "props": {
     "defaultSize": {
-      "width": 1100,
-      "height": 40
+      "width": 900,
+      "height": 56
     }
   },
   "root": {
@@ -58,123 +63,210 @@
     },
     "props": {
       "direction": "row",
-      "alignItems": "center",
       "style": {
-        "gap": "14px",
-        "borderBottom": "1px solid var(--demo-line)",
-        "padding": "0 4px"
-      }
+        "columnGap": "12px",
+        "overflow": "visible",
+        "height": "auto"
+      },
+      "wrap": "wrap",
+      "alignItems": "center"
     },
     "position": {},
     "children": [
       {
-        "type": "ia.display.label",
+        "type": "ia.container.flex",
         "version": 0,
         "meta": {
-          "name": "Range"
+          "name": "Name"
         },
         "props": {
-          "text": "",
-          "style": {
-            "fontSize": "13px",
-            "color": "var(--demo-ink)"
-          }
+          "direction": "column",
+          "style": {},
+          "justify": "center"
         },
         "position": {
-          "shrink": 0,
-          "basis": "80px"
-        },
-        "propConfig": {
-          "props.text": {
-            "binding": {
-              "type": "expr",
-              "config": {
-                "expression": "{view.params.range}"
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "version": 0,
-        "meta": {
-          "name": "Read"
-        },
-        "props": {
-          "text": "",
-          "style": {
-            "fontSize": "13px",
-            "color": "var(--demo-ink)"
-          }
-        },
-        "position": {
+          "grow": 0,
           "shrink": 0,
           "basis": "92px"
         },
-        "propConfig": {
-          "props.text": {
-            "binding": {
-              "type": "expr",
-              "config": {
-                "expression": "{view.params.read}"
+        "children": [
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Label"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "fontSize": "13px",
+                "color": "var(--demo-ink)",
+                "fontWeight": 600
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.label}"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Sub"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Muted",
+                "fontSize": "11px",
+                "fontVariantNumeric": "tabular-nums"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.sub}"
+                  }
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.sub} != ''"
+                  }
+                }
               }
             }
           }
-        }
+        ]
       },
       {
         "type": "ia.container.flex",
         "version": 0,
         "meta": {
-          "name": "Timescale"
+          "name": "Bars"
         },
         "props": {
-          "direction": "row",
-          "alignItems": "center",
+          "direction": "column",
           "style": {
-            "gap": "10px"
-          }
+            "gap": "2px",
+            "borderLeft": "1px solid var(--demo-line)",
+            "padding": "7px 0",
+            "minWidth": 0,
+            "overflow": "visible"
+          },
+          "justify": "center"
         },
         "position": {
           "grow": 1,
           "shrink": 1,
-          "basis": "180px"
+          "basis": "200px"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "version": 0,
             "meta": {
-              "name": "Numbers"
+              "name": "Timescale"
             },
             "props": {
-              "direction": "column",
-              "alignItems": "flex-end",
-              "justify": "center",
+              "direction": "row",
               "style": {
-                "gap": "0px"
-              }
+                "gap": "8px",
+                "height": "16px",
+                "overflow": "visible"
+              },
+              "alignItems": "center"
             },
             "position": {
-              "shrink": 0,
-              "basis": "78px"
+              "shrink": 0
             },
             "children": [
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Bar",
+                  "tooltip": {
+                    "enabled": true,
+                    "text": "",
+                    "location": "top"
+                  }
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "backgroundColor": "var(--demo-accent)",
+                    "height": "12px",
+                    "minWidth": "2px",
+                    "borderRadius": "0 4px 4px 0",
+                    "cursor": "default"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "0px"
+                },
+                "children": [],
+                "propConfig": {
+                  "props.style.minWidth": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.params.tsPct} > 0, '2px', '0px')"
+                      }
+                    }
+                  },
+                  "position.basis": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "'calc((100% - 74px) * ' + toStr({view.params.tsPct} / 100.0) + ')'"
+                      }
+                    }
+                  },
+                  "meta.tooltip.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.tsTip}"
+                      }
+                    }
+                  }
+                }
+              },
               {
                 "type": "ia.display.label",
                 "version": 0,
                 "meta": {
-                  "name": "Ms"
+                  "name": "Value"
                 },
                 "props": {
                   "text": "",
                   "style": {
-                    "fontSize": "13px",
+                    "fontSize": "12px",
                     "color": "var(--demo-ink)",
-                    "fontWeight": 700,
-                    "textAlign": "right",
-                    "fontVariantNumeric": "tabular-nums"
+                    "fontWeight": 600,
+                    "whiteSpace": "nowrap",
+                    "fontVariantNumeric": "tabular-nums",
+                    "lineHeight": "16px"
                   }
                 },
                 "position": {
@@ -197,109 +289,90 @@
             "type": "ia.container.flex",
             "version": 0,
             "meta": {
-              "name": "Track"
+              "name": "SQL"
             },
             "props": {
               "direction": "row",
               "style": {
-                "backgroundColor": "rgba(127,127,127,0.10)",
-                "height": "12px",
-                "borderRadius": "2px",
-                "overflow": "hidden"
-              }
+                "gap": "8px",
+                "height": "16px",
+                "overflow": "visible"
+              },
+              "alignItems": "center"
             },
             "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "60px"
+              "shrink": 0
             },
             "children": [
               {
                 "type": "ia.container.flex",
                 "version": 0,
                 "meta": {
-                  "name": "Db"
+                  "name": "Bar",
+                  "tooltip": {
+                    "enabled": true,
+                    "text": "",
+                    "location": "top"
+                  }
                 },
                 "props": {
                   "direction": "row",
                   "style": {
-                    "backgroundColor": "var(--demo-accent)",
-                    "height": "12px"
+                    "backgroundColor": "#7d8a95",
+                    "height": "12px",
+                    "minWidth": "2px",
+                    "borderRadius": "0 4px 4px 0",
+                    "cursor": "default"
                   }
                 },
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "0%"
+                  "basis": "0px"
                 },
                 "children": [],
                 "propConfig": {
+                  "props.style.minWidth": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.params.sqlPct} > 0, '2px', '0px')"
+                      }
+                    }
+                  },
                   "position.basis": {
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "{view.params.tsPct} + '%'"
+                        "expression": "'calc((100% - 74px) * ' + toStr({view.params.sqlPct} / 100.0) + ')'"
+                      }
+                    }
+                  },
+                  "meta.tooltip.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.params.sqlTip}"
                       }
                     }
                   }
                 }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "version": 0,
-        "meta": {
-          "name": "SQL"
-        },
-        "props": {
-          "direction": "row",
-          "alignItems": "center",
-          "style": {
-            "gap": "10px"
-          }
-        },
-        "position": {
-          "grow": 1,
-          "shrink": 1,
-          "basis": "180px"
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "version": 0,
-            "meta": {
-              "name": "Numbers"
-            },
-            "props": {
-              "direction": "column",
-              "alignItems": "flex-end",
-              "justify": "center",
-              "style": {
-                "gap": "0px"
-              }
-            },
-            "position": {
-              "shrink": 0,
-              "basis": "78px"
-            },
-            "children": [
+              },
               {
                 "type": "ia.display.label",
                 "version": 0,
                 "meta": {
-                  "name": "Ms"
+                  "name": "Value"
                 },
                 "props": {
                   "text": "",
                   "style": {
-                    "fontSize": "13px",
+                    "fontSize": "12px",
                     "color": "var(--demo-ink)",
-                    "fontWeight": 700,
-                    "textAlign": "right",
-                    "fontVariantNumeric": "tabular-nums"
+                    "fontWeight": 400,
+                    "whiteSpace": "nowrap",
+                    "fontVariantNumeric": "tabular-nums",
+                    "lineHeight": "16px"
                   }
                 },
                 "position": {
@@ -311,59 +384,6 @@
                       "type": "expr",
                       "config": {
                         "expression": "{view.params.sqlText}"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "type": "ia.container.flex",
-            "version": 0,
-            "meta": {
-              "name": "Track"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "backgroundColor": "rgba(127,127,127,0.10)",
-                "height": "12px",
-                "borderRadius": "2px",
-                "overflow": "hidden"
-              }
-            },
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "60px"
-            },
-            "children": [
-              {
-                "type": "ia.container.flex",
-                "version": 0,
-                "meta": {
-                  "name": "Db"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "backgroundColor": "#7d8a95",
-                    "height": "12px"
-                  }
-                },
-                "position": {
-                  "grow": 0,
-                  "shrink": 0,
-                  "basis": "0%"
-                },
-                "children": [],
-                "propConfig": {
-                  "position.basis": {
-                    "binding": {
-                      "type": "expr",
-                      "config": {
-                        "expression": "{view.params.sqlPct} + '%'"
                       }
                     }
                   }
@@ -382,13 +402,14 @@
         "props": {
           "text": "",
           "style": {
-            "fontSize": "13px",
+            "fontSize": "12px",
             "color": "var(--demo-ink)"
           }
         },
         "position": {
+          "grow": 0,
           "shrink": 0,
-          "basis": "170px"
+          "basis": "176px"
         },
         "propConfig": {
           "props.text": {
@@ -403,37 +424,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if({view.params.verdict} = 'About the same', 400, 700)"
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "version": 0,
-        "meta": {
-          "name": "Rows"
-        },
-        "props": {
-          "text": "",
-          "style": {
-            "fontSize": "11px",
-            "color": "var(--demo-muted)",
-            "textAlign": "right",
-            "fontVariantNumeric": "tabular-nums"
-          }
-        },
-        "position": {
-          "shrink": 0,
-          "basis": "120px"
-        },
-        "propConfig": {
-          "props.text": {
-            "binding": {
-              "type": "expr",
-              "config": {
-                "expression": "{view.params.rows}"
+                "expression": "if(left({view.params.verdict}, 5) = 'About', 400, 600)"
               }
             }
           }

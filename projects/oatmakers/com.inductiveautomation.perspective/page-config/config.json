@@ -117,7 +117,7 @@
       "viewPath": "Trends/Dashboard"
     },
     "/trends/speed": {
-      "title": "Historian speed",
+      "title": "Historian benchmark",
       "viewPath": "Trends/Speed"
     },
     "/trends/live": {

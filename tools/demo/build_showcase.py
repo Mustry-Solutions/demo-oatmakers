@@ -24,7 +24,7 @@ MODULES=[
  ('com.mustrysolutions.timescaledb','TimescaleDB-Historian','TimescaleDB Historian',False,
   'Tag history in PostgreSQL with TimescaleDB: hypertables, compression and time_bucket aggregates, as an Ignition historian provider.',
   'The plant\'s tags are stored in TimescaleDB and in the SQL Historian at the same time. Compare the two and time the same reads on both.',
-  [('TimescaleDB trends','/trends/timescale'),('Historian speed','/trends/speed')]),
+  [('TimescaleDB trends','/trends/timescale'),('Historian benchmark','/trends/speed')]),
  ('com.mustrysolutions.notify','Mustry-Notify','Alarm Notifications',False,
   'Alarm notification profiles that retry, fall back to another channel and record an acknowledgement in the name of the person notified.',
   'Trip the kiln fan, take the control room channel down, and see the message retried, rerouted to the on-call phone and acknowledged.',

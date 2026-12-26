@@ -10,12 +10,12 @@ to Ignition's SQL Historian "SQL" (schema historian_sql, connection OatmakersHis
 - tick(), from the HistorianFeed timer every second, writes the
   newest one-second sample of oat_demo.live_sample into both trees, with the sample's own
   timestamp, so live values land in both historians. On a gateway whose historians are still
-  empty it then runs setup() once (backfill, notes, one-second data, saved charts, speed
-  reports) on a gateway thread.
+  empty it then runs setup() once (backfill, notes, one-second data, saved charts, first
+  benchmark) on a gateway thread.
 - backfill() loads the recorded history (minute samples, then the one-second window) into both
   through system.historian.storeDataPoints, up to the moment the live feed started.
 - notes() stores batch, changeover and stop notes through system.historian.storeAnnotations.
-- counts() and benchmark() compare what the two historians hold and how fast they answer.
+- application.historianBenchmark compares how fast the two answer, and what they take on disk.
 - liveTick(), from the LiveSignal timer every 200 ms, writes one simulated value to
   [default]Historians/Timescale/Live/Signal200ms for the live trend page.
 
@@ -550,76 +550,6 @@ def charts(providers=PROVIDERS):
 	return result
 
 
-# --- comparison ---------------------------------------------------------------------
-
-def rawCount(tag, start, end):
-	data = system.historian.queryRawPoints([tag], Date(long(start)), Date(long(end)))
-	return data.getRowCount()
-
-
-def counts(signals=('Temperature', 'State'), lines=LINES, ranges=(1, 7, 30, 90)):
-	"""Raw point counts per provider for the same tags over the last 1, 7, 30 and 90 days."""
-	end = system.date.toMillis(system.date.now())
-	out = []
-	for n in lines:
-		for s in signals:
-			for d in ranges:
-				row = {'line': n, 'signal': s, 'days': d}
-				for provider in PROVIDERS:
-					row[provider] = rawCount(path(provider, n, s), end - d * DAY, end)
-				row['match'] = row[PROVIDERS[0]] == row[PROVIDERS[1]]
-				out.append(row)
-	return out
-
-
-RANGES = (('1 hour', 3600000), ('1 day', DAY), ('7 days', 7 * DAY), ('30 days', 30 * DAY))
-
-
-def _timed(fn):
-	t = java.lang.System.nanoTime()
-	data = fn()
-	return (java.lang.System.nanoTime() - t) / 1e6, data
-
-
-def _rows_in(data):
-	return data.getRowCount() if hasattr(data, 'getRowCount') else len(data)
-
-
-def benchmark(runs=5, line=1, signals=('Temperature', 'Moisture', 'Pressure', 'Throughput', 'GoodThroughput', 'Power', 'State'),
-		buckets=1000):
-	"""Times raw and aggregated reads of the same tags on both historians: median ms of `runs`.
-
-	Raw: every stored point of the tags. Aggregated: `buckets` slices of the range with their
-	average (the last value for the state), as a chart about that many pixels wide asks for. The providers take turns, so
-	caching on the database server helps both alike."""
-	end = system.date.toMillis(system.date.now())
-	results = []
-	for label, span in RANGES:
-		start = end - span
-		for kind in ('raw', 'aggregated'):
-			row = {'range': label, 'kind': kind, 'tags': len(signals)}
-			times = dict((p, []) for p in PROVIDERS)
-			for i in range(runs):
-				for provider in PROVIDERS:
-					tags = paths(provider, line, signals)
-					if kind == 'raw':
-						fn = lambda: system.historian.queryRawPoints(tags, Date(long(start)), Date(long(end)))
-					else:
-						# Average for the numbers, the last value for the state text.
-						aggs = ['LastValue' if t.endswith('/State') else 'Average' for t in tags]
-						fn = lambda: system.historian.queryAggregatedPoints(tags, Date(long(start)), Date(long(end)),
-							aggregates=aggs, returnSize=buckets)
-					ms, data = _timed(fn)
-					times[provider].append(ms)
-					row[provider + 'Rows'] = _rows_in(data)
-			for provider in PROVIDERS:
-				ordered = sorted(times[provider])
-				row[provider + 'Median'] = round(ordered[len(ordered) // 2], 1)
-				row[provider + 'First'] = round(times[provider][0], 1)
-			results.append(row)
-	return results
-
-
 # --- reports kept across gateway restarts -------------------------------------------
 
 # In the gateway's own data volume (not in the project): survives a restart, never committed.
@@ -675,23 +605,6 @@ def _start(key, work, **info):
 	report = _state[key]
 	system.util.invokeAsynchronous(lambda: _run(key, work, report), description='Historians ' + key)
 	return _state[key]
-
-
-def _benchmarkWork(runs):
-	rows = benchmark(runs)
-	for r in rows:
-		r['sqlVsTimescale'] = round(r['SQLMedian'] / r['TimescaleMedian'], 2) if r['TimescaleMedian'] else None
-	return {'results': rows, 'counts': counts(signals=('Temperature', 'State'), lines=(1,), ranges=(1, 7, 30)),
-		'compression': compression()}
-
-
-def startBenchmark(runs=5):
-	"""Runs benchmark() and counts() on a gateway thread; lastBenchmark() reports them."""
-	return _start('benchmark', lambda: _benchmarkWork(runs), runs=runs)
-
-
-def lastBenchmark():
-	return _report('benchmark')
 
 
 # --- one-second data ----------------------------------------------------------------
@@ -817,225 +730,6 @@ def liveTick():
 		LOG.warn('Live signal: %s' % exc)
 
 
-# --- where the time goes -------------------------------------------------------------
-
-_PGSS = ("SELECT COALESCE(SUM(total_exec_time), 0), COALESCE(SUM(calls), 0) FROM pg_stat_statements "
-	"WHERE query ~* '(tsdb_|sqlt_|sqlth_)' AND query ~* '^\\s*(select|with)' AND query !~* 'pg_stat_statements'")
-
-
-def _dbTime():
-	"""Total execution time (ms) of the historians' reads so far, from pg_stat_statements."""
-	ds = system.db.runPrepQuery(_PGSS, [], DB)
-	return float(ds.getValueAt(0, 0)), int(ds.getValueAt(0, 1))
-
-
-def compression():
-	"""The Timescale schema's chunks: how many are compressed, and the table sizes."""
-	q = ("SELECT count(*), COALESCE(sum(CASE WHEN is_compressed THEN 1 ELSE 0 END), 0), "
-		"pg_size_pretty(hypertable_size('historian_ts.tsdb_data')) FROM timescaledb_information.chunks "
-		"WHERE hypertable_schema = 'historian_ts' AND hypertable_name = 'tsdb_data'")
-	ds = system.db.runPrepQuery(q, [], DB)
-	sql = system.db.runScalarPrepQuery("SELECT pg_size_pretty(sum(pg_total_relation_size(c.oid))::bigint) FROM pg_class c "
-		"JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'historian_sql' AND c.relkind = 'r' "
-		"AND c.relname LIKE 'sqlt_data_%'", [], DB)
-	return {'chunks': int(ds.getValueAt(0, 0)), 'compressed': int(ds.getValueAt(0, 1)),
-		'timescaleSize': ds.getValueAt(0, 2), 'sqlSize': sql}
-
-
-ALL = ('Temperature', 'Moisture', 'Pressure', 'Throughput', 'GoodThroughput', 'Power', 'State')
-# label, tags of a provider, days, raw or aggregated
-CASES = (
-	('Line 1, 7 tags, 30 days', lambda p: paths(p, 1), 30, 'raw'),
-	('Line 1, 7 tags, 30 days', lambda p: paths(p, 1), 30, 'aggregated'),
-	('3 lines, 21 tags, 7 days', lambda p: paths(p), 7, 'raw'),
-	('3 lines, 21 tags, 90 days', lambda p: paths(p), 90, 'aggregated'),
-	('1-second data, 3 tags, 1 day', fastPaths, 1, 'raw'),
-	('1-second data, 3 tags, 7 days', fastPaths, 7, 'aggregated'),
-)
-
-
-def _read(kind, tags, start, end, buckets=1000):
-	if kind == 'raw':
-		return system.historian.queryRawPoints(tags, Date(long(start)), Date(long(end)))
-	aggs = ['LastValue' if t.endswith('/State') else 'Average' for t in tags]
-	return system.historian.queryAggregatedPoints(tags, Date(long(start)), Date(long(end)), aggregates=aggs,
-		returnSize=buckets)
-
-
-def profile(runs=3):
-	"""Heavier reads on both historians: gateway time against database time.
-
-	Gateway: system.historian.queryRawPoints / queryAggregatedPoints, median of `runs`.
-	Database: the execution time pg_stat_statements records for the historian's own SELECTs
-	during those reads, per read. The rest is Ignition's historian layer and the transfer."""
-	end = system.date.toMillis(system.date.now())
-	out = []
-	for label, tagsOf, days, kind in CASES:
-		row = {'case': label, 'kind': kind, 'days': days}
-		start = end - days * DAY
-		samples = dict((p, []) for p in PROVIDERS)
-		for i in range(runs):
-			for provider in PROVIDERS:
-				tags = tagsOf(provider)
-				row['tags'] = len(tags)
-				before, calls = _dbTime()
-				ms, data = _timed(lambda: _read(kind, tags, start, end))
-				after, calls2 = _dbTime()
-				samples[provider].append((ms, after - before, calls2 - calls))
-				row[provider + 'Rows'] = _rows_in(data)
-				data = None
-		for provider in PROVIDERS:
-			ordered = sorted(samples[provider])
-			ms, db, calls = ordered[len(ordered) // 2]
-			row[provider + 'Ms'] = round(ms, 1)
-			row[provider + 'DbMs'] = round(min(db, ms), 1)
-			row[provider + 'Queries'] = calls
-		out.append(row)
-	return out
-
-
-def startProfile(runs=3, key='profile'):
-	return _start(key, lambda: {'results': profile(runs), 'compression': compression()}, runs=runs)
-
-
-def hasDbTime():
-	"""profile() needs pg_stat_statements, which not every database server loads."""
-	try:
-		_dbTime()
-		return True
-	except (Exception, JavaException):
-		return False
-
-
-def lastProfile(key='profile'):
-	return _report(key)
-
-
-# --- the speed page -------------------------------------------------------------------
-
-def _ratio(ts, sql):
-	"""'Timescale 2.3x faster', 'SQL 1.6x faster' or 'About the same' (within 10 %)."""
-	if not ts or not sql:
-		return ''
-	if max(ts, sql) / min(ts, sql) < 1.1:
-		return 'About the same'
-	if ts < sql:
-		return 'Timescale %.1fx faster' % (sql / ts)
-	return 'SQL %.1fx faster' % (ts / sql)
-
-
-def _fmt(v):
-	return '%s ms' % ('{:,.0f}'.format(v) if v >= 100 else '{:,.1f}'.format(v)) if v is not None else ''
-
-
-def _pct(v, top):
-	return round(100.0 * v / top, 1) if top else 0
-
-
-def speedRows(report):
-	"""The main table's rows: median ms of both historians with bars on one scale per row."""
-	rows = []
-	for r in (report or {}).get('results') or []:
-		ts, sql = r.get('TimescaleMedian'), r.get('SQLMedian')
-		top = max(ts or 0, sql or 0)
-		rows.append({'range': r['range'], 'read': 'Raw' if r['kind'] == 'raw' else 'Aggregated',
-			'tsText': _fmt(ts), 'sqlText': _fmt(sql), 'tsPct': _pct(ts, top), 'sqlPct': _pct(sql, top),
-			'verdict': _ratio(ts, sql),
-			'rows': '{:,}'.format(r.get('TimescaleRows') or 0) + (' / {:,}'.format(r.get('SQLRows') or 0)
-				if r.get('SQLRows') != r.get('TimescaleRows') else '')})
-	return rows
-
-
-def coldRows(report):
-	return [{'range': r['range'], 'read': 'Raw' if r['kind'] == 'raw' else 'Aggregated',
-		'timescale': _fmt(r.get('TimescaleFirst')), 'sql': _fmt(r.get('SQLFirst'))}
-		for r in (report or {}).get('results') or []]
-
-
-def profileRows(report):
-	"""Heavier reads: each bar splits into database time and the rest (Ignition and transfer)."""
-	rows = []
-	for r in (report or {}).get('results') or []:
-		ts, sql = r.get('TimescaleMs'), r.get('SQLMs')
-		top = max(ts or 0, sql or 0)
-		tsDb, sqlDb = r.get('TimescaleDbMs') or 0, r.get('SQLDbMs') or 0
-		rows.append({'case': r['case'], 'read': 'Raw' if r['kind'] == 'raw' else 'Aggregated',
-			'tsText': _fmt(ts), 'sqlText': _fmt(sql),
-			'tsDbText': 'database %s' % _fmt(tsDb), 'sqlDbText': 'database %s' % _fmt(sqlDb),
-			'tsDbPct': _pct(tsDb, top), 'tsRestPct': _pct((ts or 0) - tsDb, top),
-			'sqlDbPct': _pct(sqlDb, top), 'sqlRestPct': _pct((sql or 0) - sqlDb, top),
-			'verdict': _ratio(ts, sql),
-			'rows': '{:,}'.format(r.get('TimescaleRows') or 0) + (' / {:,}'.format(r.get('SQLRows') or 0)
-				if r.get('SQLRows') != r.get('TimescaleRows') else '')})
-	return rows
-
-
-def compressionRows():
-	"""Timescale with its older chunks compressed against the same reads uncompressed."""
-	data = _load()
-	off, on = (data.get('profileUncompressed') or {}), (data.get('profile') or {})
-	before = dict(((r['case'], r['kind']), r) for r in off.get('results') or [])
-	rows = []
-	for r in on.get('results') or []:
-		b = before.get((r['case'], r['kind']))
-		if not b:
-			continue
-		rows.append({'case': '%s, %s' % (r['case'], r['kind']),
-			'uncompressed': '%s (database %s)' % (_fmt(b['TimescaleMs']), _fmt(b['TimescaleDbMs'])),
-			'compressed': '%s (database %s)' % (_fmt(r['TimescaleMs']), _fmt(r['TimescaleDbMs'])),
-			'verdict': _ratio(r['TimescaleMs'], b['TimescaleMs']).replace('Timescale', 'Compressed').replace('SQL', 'Uncompressed')})
-	return rows
-
-
-def _winners(results, kind):
-	"""'TimescaleDB is faster over 7 days (2.1x) and 30 days (2.2x)' style phrases for one read kind."""
-	won = {'Timescale': [], 'SQL': [], 'same': []}
-	for r in results:
-		if r['kind'] != kind:
-			continue
-		ts, sql = r['TimescaleMedian'], r['SQLMedian']
-		if not ts or not sql or max(ts, sql) / min(ts, sql) < 1.1:
-			won['same'].append(r['range'])
-		elif ts < sql:
-			won['Timescale'].append('%s (%.1fx)' % (r['range'], sql / ts))
-		else:
-			won['SQL'].append('%s (%.1fx)' % (r['range'], ts / sql))
-
-	def join(items):
-		return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
-	parts = []
-	if won['Timescale']:
-		parts.append('TimescaleDB is faster over ' + join(won['Timescale']))
-	if won['SQL']:
-		parts.append('the SQL Historian over ' + join(won['SQL']))
-	if won['same']:
-		parts.append('about the same over ' + join(won['same']))
-	text = '; '.join(parts)
-	return text[0].upper() + text[1:] + '.'
-
-
-def speedHeadline(report, prof=None):
-	"""A few short lines above the tables."""
-	results = (report or {}).get('results') or []
-	if not results:
-		return 'No comparison yet: run it to see both historians side by side.'
-	lines = ['Aggregated reads (what a trend asks for): ' + _winners(results, 'aggregated'),
-		'Raw reads (every stored point): ' + _winners(results, 'raw')]
-	rows = (prof or {}).get('results') or []
-	raw = [r for r in rows if r['kind'] == 'raw' and r.get('TimescaleMs') and r.get('SQLMs')]
-	if raw:
-		share = [100.0 * (r[p + 'Ms'] - r[p + 'DbMs']) / r[p + 'Ms'] for r in raw for p in PROVIDERS]
-		lines.append('Where the time goes: on raw reads %d to %d %% of the time is spent in Ignition (its historian layer and '
-			'the transfer of the rows), not in PostgreSQL, and both historians do the same work in the database: an '
-			'index scan of time partitions and a sort.' % (min(share), max(share)))
-	agg = [r for r in rows if r['kind'] == 'aggregated' and r.get('TimescaleMs') and r.get('SQLMs')]
-	if agg:
-		best = max(agg, key=lambda r: r['SQLMs'] / r['TimescaleMs'])
-		lines.append('TimescaleDB pulls ahead when there is much to aggregate: %s, %s against %s (%s).'
-			% (best['case'], _fmt(best['TimescaleMs']), _fmt(best['SQLMs']), _ratio(best['TimescaleMs'], best['SQLMs'])))
-	return '\n'.join(lines)
-
-
 # --- first start ----------------------------------------------------------------------
 
 # A gateway whose two historians are still empty (production, a new local stack) fills them
@@ -1065,7 +759,7 @@ def _missing(since):
 
 def setup():
 	"""Backfill, notes and one-second data where a historian has none, then the saved charts and
-	the speed page's reports."""
+	the speed page's first benchmark."""
 	since = liveSince()
 	if since is None:
 		raise Exception('The live feed has not started yet')
@@ -1077,9 +771,7 @@ def setup():
 	if missing['fast']:
 		_run('fast', lambda: fastBackfill(7, providers=missing['fast']), {'days': 7})
 	report['charts'] = charts()
-	_run('benchmark', lambda: _benchmarkWork(5), {'runs': 5})
-	if hasDbTime():
-		_run('profile', lambda: {'results': profile(3), 'compression': compression()}, {'runs': 3})
+	application.historianBenchmark.runOnce()
 	return report
 
 
