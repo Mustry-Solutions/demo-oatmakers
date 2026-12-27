@@ -11,6 +11,8 @@
       "tiles": [],
       "trend": [],
       "leftOut": "",
+      "longRange": [],
+      "longNote": "",
       "onePen": [],
       "pens": [],
       "raw": [],
@@ -653,6 +655,277 @@
             }
           }
         }
+      },
+      {
+        "type": "ia.container.flex",
+        "version": 0,
+        "meta": {
+          "name": "LongRange"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Demo/Panel"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "version": 0,
+            "meta": {
+              "name": "Heading"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "columnGap": "18px",
+                "rowGap": "6px"
+              },
+              "wrap": "wrap",
+              "alignItems": "center",
+              "justify": "space-between"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "version": 0,
+                "meta": {
+                  "name": "Title"
+                },
+                "props": {
+                  "text": "Months and years",
+                  "style": {
+                    "classes": "Demo/SectionTitle"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "version": 0,
+                "meta": {
+                  "name": "Legend"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "columnGap": "18px",
+                    "rowGap": "4px"
+                  },
+                  "wrap": "wrap"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "version": 0,
+                    "meta": {
+                      "name": "Timescale"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "gap": "6px"
+                      },
+                      "alignItems": "center"
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "children": [
+                      {
+                        "type": "ia.container.flex",
+                        "version": 0,
+                        "meta": {
+                          "name": "Swatch"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "style": {
+                            "backgroundColor": "var(--demo-accent)",
+                            "width": "10px",
+                            "height": "10px",
+                            "borderRadius": "2px"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "version": 0,
+                        "meta": {
+                          "name": "Text"
+                        },
+                        "props": {
+                          "text": "TimescaleDB historian",
+                          "style": {
+                            "fontSize": "12px",
+                            "color": "var(--demo-ink)",
+                            "whiteSpace": "nowrap"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "version": 0,
+                    "meta": {
+                      "name": "SQL"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "gap": "6px"
+                      },
+                      "alignItems": "center"
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "children": [
+                      {
+                        "type": "ia.container.flex",
+                        "version": 0,
+                        "meta": {
+                          "name": "Swatch"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "style": {
+                            "backgroundColor": "#7d8a95",
+                            "width": "10px",
+                            "height": "10px",
+                            "borderRadius": "2px"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0
+                        },
+                        "children": []
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "version": 0,
+                        "meta": {
+                          "name": "Text"
+                        },
+                        "props": {
+                          "text": "SQL Historian",
+                          "style": {
+                            "fontSize": "12px",
+                            "color": "var(--demo-ink)",
+                            "whiteSpace": "nowrap"
+                          }
+                        },
+                        "position": {
+                          "shrink": 0
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Hint"
+            },
+            "props": {
+              "text": "A trend of 1 pen with 1,000 points, over a tag that stored a value every second for five years. Not measured on this demo, which keeps 90 days, but on a separate test gateway.",
+              "style": {
+                "classes": "Demo/Muted",
+                "fontSize": "13px"
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          },
+          {
+            "type": "ia.display.flex-repeater",
+            "version": 0,
+            "meta": {
+              "name": "Rows"
+            },
+            "props": {
+              "path": "Trends/SpeedRow",
+              "direction": "column",
+              "instances": [],
+              "useDefaultViewWidth": false,
+              "useDefaultViewHeight": false,
+              "elementPosition": {
+                "grow": 0,
+                "shrink": 0,
+                "basis": "auto"
+              },
+              "style": {
+                "overflow": "visible",
+                "gap": "0px"
+              }
+            },
+            "position": {
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.instances": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.page.longRange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "version": 0,
+            "meta": {
+              "name": "Note"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "Demo/Muted",
+                "fontSize": "13px"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.page.longNote"
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       {
         "type": "ia.container.flex",

@@ -116,7 +116,7 @@ def check(ok, message):
 
 # What a visitor can start.
 check(all(bench.fits(c, 'Timescale') for c in bench.CASES), 'TimescaleDB runs every case')
-check([c[0] for c in bench.CASES if not bench.fits(c, 'SQL')] == ['trend-7d', 'trend-30d'], 'the SQL Historian is spared the trends that would fill the gateway\'s memory')
+check([c[0] for c in bench.CASES if not bench.fits(c, 'SQL')] == ['trend-7d', 'trend-30d', 'trend-90d'], 'the SQL Historian is spared the trends that would fill the gateway\'s memory')
 check(len({c[0] for c in bench.CASES}) == len(bench.CASES), 'every case has its own key')
 
 empty = bench.page()
@@ -128,7 +128,7 @@ busy = bench.page()
 check(busy['running'] and not busy['canRun'] and busy['status'] == 'Measuring: read 1 of %d.' % len(bench.CASES), 'the page shows where the run is')
 threads.pop()()
 counts = {p: sum(r['provider'] == p for r in reads) for p in bench.PROVIDERS}
-check(counts == {'Timescale': 65, 'SQL': 55}, 'every other read runs on both')
+check(counts == {'Timescale': 70, 'SQL': 55}, 'every other read runs on both')
 first = [r['provider'] for r in reads[:4]]
 check(first == ['Timescale', 'SQL', 'SQL', 'Timescale'], 'and take turns at going first')
 
@@ -136,7 +136,7 @@ page = bench.page()
 json.dumps(page)
 check(not page['running'] and not page['canRun'] and page['runText'] == 'Run again in 10 min', 'after a run the next one has to wait')
 check(not bench.start(), 'also when the button is not used')
-check([r['label'] for r in page['trend']] == ['1 hour', '8 hours', '1 day', '7 days', '30 days'], 'the trend chart has a row for every range')
+check([r['label'] for r in page['trend']] == ['1 hour', '8 hours', '1 day', '7 days', '30 days', '90 days'], 'the trend chart has a row for every range')
 check([r['label'] for r in page['pens']] == ['1 pen', '7 pens', '21 pens'], 'the pens chart has 1, 7 and 21 pens')
 check(max(r['sqlPct'] for r in page['trend']) == 100, 'the longest bar of a chart sets its scale')
 last = page['onePen'][-1]
@@ -144,13 +144,23 @@ check(last['sqlText'] == '720 ms' and last['tsText'] == '40 ms' and last['verdic
 check(page['trend'][0]['verdict'] == u'SQL Historian 1.7\u00d7 faster', 'also when that is the SQL Historian')
 month = page['trend'][-1]
 check(month['sqlText'] == 'not run' and month['sqlPct'] == 0 and month['verdict'] == '', 'a read left out has no bar and no verdict')
-check('7 days and 30 days' in page['leftOut'] and '4.2 million and 18.1 million values' in page['leftOut'], 'and the page says why')
+check('7 days, 30 days and 90 days' in page['leftOut'] and '4.2 million, 18.1 million and 54.4 million values' in page['leftOut'], 'and the page says why')
+check(bench._and(['a']) == 'a' and bench._and(['a', 'b']) == 'a and b', 'also when it is one range, or two')
 check(len(page['tiles']) == 4 and page['tiles'][-1]['value'] == u'10\u00d7' and page['disk'][0]['tsText'] == '10.0 MB', 'disk space is compared per value held')
 check(len(page['table']) == len(bench.CASES), 'the table has every read')
 check(page['same'].endswith('the day: 86,400.') and 'and the SQL Historian 9.' in bench._same({'TimescaleRows': 5, 'SQLRows': 9}), 'the page says whether both returned the same values')
 check(page['versions'].startswith('TimescaleDB Historian 1.0.25.2') and 'Ignition 8.3.8 ' in page['versions'] and 'PostgreSQL 17.11' in page['versions'], 'the versions are those of the run')
 params = json.loads((PROJECT / 'com.inductiveautomation.perspective/views/Trends/SpeedRow/view.json').read_text())['params']
 check(set(last) - {'instanceStyle', 'instancePosition'} == set(params), 'a row has the parameters of Trends/SpeedRow')
+
+# Months and years: measured once, elsewhere, and shown from the start.
+years = page['longRange']
+check(years == empty['longRange'] and [r['label'] for r in years][-2:] == ['1 year', '5 years'], 'the long ranges are there before any run')
+check(all(r['verdict'].startswith('TimescaleDB') for r in years[:-1]) and years[-1]['sqlText'] == 'not run', 'the SQL Historian has no bar over 5 years')
+check(all(r['median'] >= r['fastest'] and r['median'] <= r['slowest'] for row in bench.LONG['results'] for r in (row.get('Timescale'), row.get('SQL')) if r), 'every median lies between its fastest and slowest read')
+check(page['longNote'] and not [r for r in page['table'] if 'year' in r['read']], 'and the table of this gateway\'s run leaves them out')
+view = json.loads((PROJECT / 'com.inductiveautomation.perspective/views/Trends/Speed/view.json').read_text())
+check(set(view['custom']['page']) == set(page), 'the view starts with every value the page needs')
 
 clock['ms'] += bench.COOLDOWN
 check(bench.page()['canRun'], 'ten minutes later it may run again')
