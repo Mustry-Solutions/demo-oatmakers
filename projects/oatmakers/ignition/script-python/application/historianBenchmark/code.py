@@ -54,10 +54,10 @@ RAW = (
 CASES = TREND + ONE_PEN + PENS + RAW
 # The feed stores at most a value per second and tag. Seven tags over a day: 604,800.
 MAX_VALUES = 650000
-# Months and years, which this demo does not keep: a tag that stored a value every second for five years, on a
+# Months and years, which this demo does not keep: a tag with a value for every second of five years, on a
 # separate gateway. Measured once, so a run does not change it. The SQL Historian held the last 13 months of it.
 LONG = {
-	'note': "Measured on 27 December 2026 with Ignition 8.3.10 (4 GB of memory), TimescaleDB Historian 1.0.25, TimescaleDB 2.30.2 and PostgreSQL 17. The bars show the median of three reads. Not run on the SQL Historian: 5 years. For 1 year it already loads 31.5 million values into the gateway's memory.",
+	'note': "Measured on 27 December 2026 with Ignition 8.3.10 (4 GB of memory), TimescaleDB Historian 1.0.25, TimescaleDB 2.30.2 and PostgreSQL 17. The bars show the median of three reads. TimescaleDB held five years of values and the SQL Historian, on plain PostgreSQL, the last 13 months. It was not given 5 years: for 1 year it already loads 31.5 million values into the gateway's memory.",
 	'results': [
 		{'key': 'long-week', 'label': '1 week', 'values': 604800, 'Timescale': {'median': 20.0, 'fastest': 16.0, 'slowest': 45.0, 'runs': 3}, 'SQL': {'median': 565.0, 'fastest': 478.0, 'slowest': 582.0, 'runs': 3}},
 		{'key': 'long-month', 'label': '1 month', 'values': 2592000, 'Timescale': {'median': 36.0, 'fastest': 33.0, 'slowest': 44.0, 'runs': 3}, 'SQL': {'median': 2232.0, 'fastest': 2151.0, 'slowest': 2291.0, 'runs': 3}},
