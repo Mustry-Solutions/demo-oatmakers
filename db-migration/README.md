@@ -37,3 +37,6 @@ policy waits until a chunk ended more than `compressAfterDays` (at least one day
 runs once a day, and an uncompressed day that is no longer cached takes PowerChart Ultra
 about 18 s to read on production, against about 20 ms compressed. The module resets its
 policy on every Gateway start, so the job sits next to it rather than changing it.
+`000017` shortens the saved chart of the daily average output on the SQL Historian page from
+30 to 7 days: the SQL Historian loads every value of the range into the gateway's memory.
+The charts are written once, at the first setup, so an existing database needs this change.
