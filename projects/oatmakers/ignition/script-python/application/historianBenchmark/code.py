@@ -35,6 +35,7 @@ TREND = (
 	('trend-1d', '1 day', DAY, 1, None, 'trend'),
 	('trend-7d', '7 days', 7 * DAY, 1, None, 'trend'),
 	('trend-30d', '30 days', 30 * DAY, 1, None, 'trend'),
+	('trend-90d', '90 days', 90 * DAY, 1, None, 'trend'),
 )
 ONE_PEN = (
 	('pen-1d', '1 day', DAY, 1, ('Temperature',), 'trend'),
@@ -53,6 +54,18 @@ RAW = (
 CASES = TREND + ONE_PEN + PENS + RAW
 # The feed stores at most a value per second and tag. Seven tags over a day: 604,800.
 MAX_VALUES = 650000
+# Months and years, which this demo does not keep: a tag with a value for every second of five years, on a
+# separate gateway. Measured once, so a run does not change it. The SQL Historian held the last 13 months of it.
+LONG = {
+	'note': "Measured on 27 December 2026 with Ignition 8.3.10 (4 GB of memory), TimescaleDB Historian 1.0.25, TimescaleDB 2.30.2 and PostgreSQL 17. The bars show the median of three reads. TimescaleDB held five years of values and the SQL Historian, on plain PostgreSQL, the last 13 months. It was not given 5 years: for 1 year it already loads 31.5 million values into the gateway's memory.",
+	'results': [
+		{'key': 'long-week', 'label': '1 week', 'values': 604800, 'Timescale': {'median': 20.0, 'fastest': 16.0, 'slowest': 45.0, 'runs': 3}, 'SQL': {'median': 565.0, 'fastest': 478.0, 'slowest': 582.0, 'runs': 3}},
+		{'key': 'long-month', 'label': '1 month', 'values': 2592000, 'Timescale': {'median': 36.0, 'fastest': 33.0, 'slowest': 44.0, 'runs': 3}, 'SQL': {'median': 2232.0, 'fastest': 2151.0, 'slowest': 2291.0, 'runs': 3}},
+		{'key': 'long-quarter', 'label': '3 months', 'values': 7776000, 'Timescale': {'median': 85.0, 'fastest': 75.0, 'slowest': 106.0, 'runs': 3}, 'SQL': {'median': 6918.0, 'fastest': 6619.0, 'slowest': 7517.0, 'runs': 3}},
+		{'key': 'long-year', 'label': '1 year', 'values': 31536000, 'Timescale': {'median': 112.0, 'fastest': 92.0, 'slowest': 161.0, 'runs': 3}, 'SQL': {'median': 27592.0, 'fastest': 26302.0, 'slowest': 28798.0, 'runs': 3}},
+		{'key': 'long-5year', 'label': '5 years', 'values': 157680000, 'Timescale': {'median': 145.0, 'fastest': 135.0, 'slowest': 156.0, 'runs': 3}},
+	],
+}
 RUNS = 5
 MIN_RUNS = 3
 # Once a case has taken this long it stops after MIN_RUNS, and after three times this long at once.
@@ -296,7 +309,7 @@ def _difference(row):
 
 def _tip(row, provider):
 	r = row.get(provider)
-	return '%s: median %s of %d reads, from %s to %s' % (NAMES[provider], _ms(r['median']), row['runs'], _ms(r['fastest']),
+	return '%s: median %s of %d reads, from %s to %s' % (NAMES[provider], _ms(r['median']), r.get('runs') or row['runs'], _ms(r['fastest']),
 		_ms(r['slowest'])) if r else '%s: not run' % NAMES[provider]
 
 
@@ -309,6 +322,10 @@ def _rows(cases, results):
 		for label, r in found]
 
 
+def _and(words):
+	return ' and '.join([', '.join(words[:-1])] * (len(words) > 1) + words[-1:])
+
+
 def _leftOut(results):
 	"""Why the SQL Historian has no bar over the longest ranges."""
 	rows = [r for r in (results.get(c[0]) for c in TREND) if r and not r.get('SQL')]
@@ -316,7 +333,7 @@ def _leftOut(results):
 		return ''
 	return ('Not run on the SQL Historian: %s. With PostgreSQL it loads every value of the range into the gateway\'s memory and '
 		'averages them there: %s values, more than is safe on this gateway. TimescaleDB averages in the database.') % (
-		' and '.join(r['label'] for r in rows), ' and '.join(_count(r['values']) for r in rows))
+		_and([r['label'] for r in rows]), _and([_count(r['values']) for r in rows]))
 
 
 def _same(row):
@@ -389,7 +406,9 @@ def page():
 	step = min(_state.get('step') or 0, len(CASES) - 1)
 	out = {'running': busy, 'canRun': not busy and not pause, 'hasResult': bool(report), 'progress': 0, 'note': '',
 		'runText': 'Run the benchmark', 'status': 'Not measured yet: press Run.',
-		'tiles': [], 'trend': [], 'leftOut': '', 'onePen': [], 'pens': [], 'raw': [], 'same': '', 'disk': [], 'held': '', 'table': [], 'versions': ''}
+		'tiles': [], 'trend': [], 'leftOut': '',
+		'longRange': _rows([(r['key'], r['label']) for r in LONG['results']], dict((r['key'], r) for r in LONG['results'])), 'longNote': LONG['note'],
+		'onePen': [], 'pens': [], 'raw': [], 'same': '', 'disk': [], 'held': '', 'table': [], 'versions': ''}
 	if report:
 		seconds = (report['finished'] - report['started']) // 1000
 		out['status'] = 'Measured %s, in %s.' % (_ago(report['finished'], now),
