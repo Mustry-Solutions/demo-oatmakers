@@ -456,6 +456,10 @@ def chartLibrary(provider, now=None):
 	fast = _report('fast')
 	fastEnd = fast.get('end') or now - HOUR
 	everyone = ('admin', 'alice', 'bob', 'carol')
+	# The SQL Historian loads every value of the range into the gateway's memory to average it:
+	# 30 days of one-second values take more than the gateway has. Migration 000017 did the same
+	# for the chart an existing database already holds.
+	dailyDays = 7 if provider == 'SQL' else 30
 	return [
 		('demoStartHere001', 'admin', '', 'Start here: the plant at a glance', 'everyone', [],
 			_chart([_pen(1 + 3 * (n - 1) + k, P, n, s) for n in LINES for k, s in enumerate(('Throughput', 'Moisture', 'State'))],
@@ -486,10 +490,10 @@ def chartLibrary(provider, now=None):
 				+ [_calc(n, '{p%d} / {p%d} * 1000' % (2 * n - 1, 2 * n), '%s kWh/t' % LINE_NAMES[n], 'kWh/t', '0.0')
 					for n in LINES], now - 3 * DAY, now, True, 'now-3d', onePlot=True, stacked=False),
 			('admin', 'carol')),
-		('demoDailyOut0001', 'carol', 'Production', 'Daily average output, last 30 days', 'everyone', [],
+		('demoDailyOut0001', 'carol', 'Production', 'Daily average output, last %d days' % dailyDays, 'everyone', [],
 			_chart([_pen(n, P, n, 'Throughput', style='bar', name='%s daily average' % LINE_NAMES[n],
 				bars={'every': 1, 'unit': 'day', 'value': 'avg'}) for n in LINES],
-				now - 30 * DAY, now, True, 'now-30d', onePlot=True, stacked=False), ('alice', 'carol')),
+				now - dailyDays * DAY, now, True, 'now-%dd' % dailyDays, onePlot=True, stacked=False), ('alice', 'carol')),
 		('demoRollerDrive1', 'carol', 'Maintenance', 'Roller drive at one-second resolution', 'everyone', [],
 			_chart([{'id': 'p1', 'kind': 'tag', 'path': fastPath(P, 'Vibration'), 'visible': True, 'axis': 'auto',
 				'line': 'linear', 'limits': {'hi': 2.6, 'hihi': 2.8, 'draw': 'band'}},
