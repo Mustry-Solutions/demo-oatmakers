@@ -3,8 +3,9 @@
 -- With PostgreSQL the SQL Historian loads every value of the range into the gateway's memory and
 -- averages there. The demo stores a value about every second since 10 December 2026, so 30 days of
 -- three lines take an estimated 2.2 GB from about 9 January 2027: more than the gateway's heap, for
--- one visitor. 7 days take about 0.5 GB. The same chart on the TimescaleDB page keeps its 30 days:
--- TimescaleDB averages in the database.
+-- one visitor. 7 days take about 0.5 GB. The same chart on the TimescaleDB page keeps its 30 days,
+-- although it reads stored values as well: the chart only asks for averages above 2 million values
+-- per pen (Mustry-Solutions/ignition-powerchart-ultra-module#55).
 --
 -- application.historians writes the saved charts once, at a database's first setup, so the chart
 -- a database already holds is changed here. On a fresh database the table does not exist yet.
